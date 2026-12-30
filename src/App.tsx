@@ -438,12 +438,18 @@ export default function App() {
     (brief: SessionBrief) => {
       if (!activeSetup) return;
       const updated = updateBrief(activeSetup, brief);
+      const adjusted = (Object.keys(updated.params) as ParamKey[]).some(
+        (key) => updated.params[key] !== activeSetup.params[key],
+      );
       setActiveSnapshot(activeSetup, updated);
-      showToast('Session brief saved', {
-        tone: 'success',
-        actionLabel: 'Undo',
-        onAction: undoLast,
-      });
+      showToast(
+        adjusted ? 'Session brief saved. Setup values moved inside the limits.' : 'Session brief saved',
+        {
+          tone: 'success',
+          actionLabel: 'Undo',
+          onAction: undoLast,
+        },
+      );
     },
     [activeSetup, setActiveSnapshot, showToast, undoLast],
   );

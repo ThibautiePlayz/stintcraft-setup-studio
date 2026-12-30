@@ -302,8 +302,8 @@ export function BriefModal({
               <span className="eyebrow">Season / BOP limits</span>
               <h3>Allowed minimum and maximum</h3>
               <p>
-                Leave a box empty for no limit. If a limit is set, Quick Fix stops at it and never suggests a value
-                below the minimum or above the maximum.
+                Leave a box empty for no limit. Saving the brief moves current setup values inside the limits.
+                Quick Fix and Setup Lab never set a value below the minimum or above the maximum.
               </p>
             </div>
             <button

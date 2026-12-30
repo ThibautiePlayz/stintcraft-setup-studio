@@ -178,6 +178,15 @@ const saved = updateBrief(base, normalizeBrief({ season: '2026 S1', bopNote: 'GT
 check('brief: updateBrief saves', saved.brief.season === '2026 S1' && saved.brief.limits.tirePsiLF?.min === 23);
 
 // 5b. Raw file fields and baseline resets also stay inside the brief limits.
+const limitClamped = updateBrief(base, normalizeBrief({ limits: { tirePsiLF: { min: 25, max: null } } }));
+const clampedRawPsi = limitClamped.rawFields.find((field) => field.name === 'lfTireColdPressPa');
+check(
+  'brief: saving a higher minimum raises the current setup value',
+  limitClamped.params.tirePsiLF === 25 &&
+    !!clampedRawPsi &&
+    Math.abs(clampedRawPsi.value - 25 * 6894.757293168) < 0.01,
+  `${limitClamped.params.tirePsiLF} | ${clampedRawPsi?.value}`,
+);
 const rawPsiIndex = saved.rawFields.findIndex((field) => field.name === 'lfTireColdPressPa');
 const rawPsiLow = updateRawField(saved, rawPsiIndex, 22 * 6894.757293168);
 check(

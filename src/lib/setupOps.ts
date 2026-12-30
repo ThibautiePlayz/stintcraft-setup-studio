@@ -148,7 +148,22 @@ export function setParam(setup: SavedSetup, key: ParamKey, value: number): Saved
 }
 
 export function updateBrief(setup: SavedSetup, brief: SessionBrief): SavedSetup {
-  return { ...setup, brief: normalizeBrief(brief), updatedAt: Date.now() };
+  const clean = normalizeBrief(brief);
+  const nextSetup: SavedSetup = { ...setup, brief: clean };
+  const params = { ...setup.params };
+  let rawFields = setup.rawFields;
+  for (const key of PARAM_KEYS) {
+    const limit = clean.limits[key];
+    const value = setup.params[key];
+    if (!limit || value === null || !Number.isFinite(value)) continue;
+    const below = limit.min !== null && value < limit.min - 1e-9;
+    const above = limit.max !== null && value > limit.max + 1e-9;
+    if (!below && !above) continue;
+    const clamped = clampToLimits(nextSetup, key, value);
+    params[key] = clamped;
+    rawFields = writeParamsToRaw(rawFields, { [key]: clamped } as Partial<SetupParams>);
+  }
+  return { ...nextSetup, params, rawFields, updatedAt: Date.now() };
 }
 
 export function resetParam(setup: SavedSetup, key: ParamKey): SavedSetup {

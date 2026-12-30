@@ -1,9 +1,17 @@
 import { buildPlan, feedbackStatsFor, summarizeFeedback, carFeedbackKey, ruleInfoBySignature, type Recommendation } from '../src/lib/advice';
 import { computeBalance } from '../src/lib/analysis';
+import { importSetupFolder } from '../src/lib/batchImport';
+import { normalizeBrief } from '../src/lib/brief';
 import { computeConditionEffect, DEFAULT_CONDITIONS } from '../src/lib/conditions';
+import {
+  compareForecastToTelemetry,
+  createForecastCheckRecord,
+  tuneForecastFromCheck,
+} from '../src/lib/forecastCheck';
 import { matchDebriefText } from '../src/lib/nlp';
 import { buildGaragePacket, mergeGarages, parseGaragePacket } from '../src/lib/packet';
-import { createRunEntry, parseLapTime, formatLapTime, compareRunEntries } from '../src/lib/runs';
+import { createRunEntry, parseLapTime, formatLapTime, compareRunEntries, restoreSetupFromRun } from '../src/lib/runs';
+import { encodeSto } from '../src/lib/sto';
 import { computeBalanceSetupForTest } from './helpers';
 import {
   buildEncryptedTeamFile,
@@ -173,6 +181,130 @@ const runA = createRunEntry(baseSetup, { label: 'Baseline run', lapTimeMs: 83456
 const runB = { ...runA, id: 'run-b', params: { ...runA.params, arbFront: (runA.params.arbFront ?? 0) + 1 }, lapTimeMs: 82900 };
 const runCmp = compareRunEntries(baseSetup, runA, runB);
 check('run compare', runCmp.diffs.length === 1 && runCmp.lapDeltaMs === -556, `diffs=${runCmp.diffs.length} lapDelta=${runCmp.lapDeltaMs}`);
+
+// --- restore run clamps to current season/BOP limits ---
+const limitedSetup: SavedSetup = {
+  ...baseSetup,
+  brief: normalizeBrief({
+    limits: {
+      tirePsiLF: { min: 25, max: null },
+      rearWing: { min: null, max: 2 },
+    },
+  }),
+};
+const restoredRun = restoreSetupFromRun(limitedSetup, runA);
+const restoredPsiRaw = restoredRun.rawFields.find((field) => field.name === 'lfTireColdPressPa')?.value ?? 0;
+const restoredWingRaw = restoredRun.rawFields.find((field) => field.name === 'rWingSetting')?.value ?? 0;
+check(
+  'run restore: clamps mapped values to current limits',
+  Math.abs((restoredRun.params.tirePsiLF ?? 0) - 25) < 0.001 &&
+    restoredRun.params.rearWing === 2 &&
+    Math.abs(restoredPsiRaw - 25 * 6894.757293168) < 0.01 &&
+    Math.abs(restoredWingRaw - 2) < 0.001,
+  `${restoredRun.params.tirePsiLF} ${restoredRun.params.rearWing} ${restoredPsiRaw} ${restoredWingRaw}`,
+);
+check(
+  'run restore: keeps run debrief and conditions',
+  restoredRun.debrief.length === runA.debrief.length &&
+    restoredRun.conditions.trackState === runA.conditions.trackState,
+);
+
+// --- forecast checks against telemetry ---
+if (csvRes.ok) {
+  const fakePrediction = {
+    ...noCondBalance,
+    phases: noCondBalance.phases.map((phase) => ({
+      ...phase,
+      value: phase.key === 'entry' ? -30 : phase.key === 'exit' ? 20 : 0,
+    })),
+  };
+  const fakeTelemetry = {
+    ...csvRes.summary,
+    phaseHint: { entry: 2, midLow: 0, midHigh: 0, exit: -2 },
+  };
+  const cmp = compareForecastToTelemetry(fakePrediction, fakeTelemetry);
+  check(
+    'forecast check: spots missed phases',
+    !!cmp && cmp.missed.includes('entry') && cmp.missed.includes('exit') && cmp.matched.length === 0,
+    cmp?.summary ?? 'no comparison',
+  );
+  const record = createForecastCheckRecord(fakePrediction, fakeTelemetry, { id: 'run-1', label: 'Qualifying' });
+  check(
+    'forecast check: record stores misses and target run',
+    record.missedPhases.length === 2 && record.runLabel === 'Qualifying' && record.runId === 'run-1',
+    `${record.missedPhases.join(',')} ${record.runLabel}`,
+  );
+  const tuned = tuneForecastFromCheck(undefined, fakePrediction, fakeTelemetry);
+  check(
+    'forecast tuning: moves missed phases toward clue',
+    tuned.phaseBias.entry > 0 &&
+      tuned.phaseBias.exit < 0 &&
+      Math.abs(tuned.phaseBias.entry) <= 25 &&
+      Math.abs(tuned.phaseBias.exit) <= 25 &&
+      tuned.checks === 1,
+    JSON.stringify(tuned.phaseBias),
+  );
+  const tunedBalance = computeBalance(baseSetup.params, baseSetup.reference.params, 'base', undefined, tuned);
+  check(
+    'forecast tuning: balance marks tuned forecast',
+    tunedBalance.tuned && tunedBalance.tuningNote !== null,
+    `${tunedBalance.tuned} ${tunedBalance.tuningNote}`,
+  );
+  const quietTelemetry = {
+    ...fakeTelemetry,
+    phaseHint: { entry: 0, midLow: 0, midHigh: 0, exit: 0 },
+  };
+  const quiet = tuneForecastFromCheck(tuned, fakePrediction, quietTelemetry);
+  check(
+    'forecast tuning: no clear clue keeps bias',
+    quiet.phaseBias.entry === tuned.phaseBias.entry && quiet.checks === 2,
+    `${quiet.phaseBias.entry} checks=${quiet.checks}`,
+  );
+}
+
+// --- folder / multi-file import ---
+const stoCarPath = baseSetup.stoMeta?.carPath ?? 'cars/ferrari296gt3';
+const stoFieldsB = baseSetup.rawFields.map((field) =>
+  field.name === 'rWingSetting' ? { ...field, value: field.value + 1 } : field,
+);
+const [stoA, stoACopy, stoB] = await Promise.all([
+  encodeSto({ carPath: stoCarPath, contentVersion: '2026.1', fields: baseSetup.rawFields, notes: 'A' }),
+  encodeSto({ carPath: stoCarPath, contentVersion: '2026.1', fields: baseSetup.rawFields, notes: 'Copy' }),
+  encodeSto({ carPath: stoCarPath, contentVersion: '2026.1', fields: stoFieldsB, notes: 'B' }),
+]);
+const folderFile = (bytes: Uint8Array, name: string, relativePath: string): File => {
+  const file = new File([bytes.buffer as ArrayBuffer], name, { type: 'application/octet-stream' });
+  Object.defineProperty(file, 'webkitRelativePath', { value: relativePath });
+  return file;
+};
+const fileStoA = folderFile(stoA, 'qual.sto', 'setups/Ferrari/spa/qual.sto');
+const fileStoACopy = folderFile(stoACopy, 'qual-copy.sto', 'setups/Ferrari/spa/qual-copy.sto');
+const fileStoB = folderFile(stoB, 'race.sto', 'setups/Ferrari/spa/race.sto');
+const brokenSto = folderFile(new Uint8Array([1, 2, 3, 4]), 'broken.sto', 'setups/Ferrari/spa/broken.sto');
+const folderBatch = await importSetupFolder([fileStoA, fileStoACopy, fileStoB, brokenSto], []);
+check(
+  'folder import: imports new files and skips duplicates',
+  folderBatch.imported === 2 && folderBatch.duplicates === 1 && folderBatch.failed === 1 && folderBatch.total === 4,
+  JSON.stringify({ imported: folderBatch.imported, dup: folderBatch.duplicates, failed: folderBatch.failed }),
+);
+check(
+  'folder import: groups by car and track',
+  folderBatch.groups.length === 1 && folderBatch.groups[0].count === 2 && folderBatch.groups[0].track === 'spa',
+  JSON.stringify(folderBatch.groups),
+);
+check(
+  'folder import: unique names in the batch',
+  folderBatch.importedSetups.length === 2 &&
+    folderBatch.importedSetups[0].name !== folderBatch.importedSetups[1].name,
+  folderBatch.importedSetups.map((setup) => setup.name).join(' | '),
+);
+const existingSto = { ...baseSetup, id: 'existing-sto', source: { kind: 'sto' as const, fileName: 'spa-qual.sto' } };
+const existingBatch = await importSetupFolder([fileStoA, fileStoB, new File(['notes'], 'readme.txt')], [existingSto]);
+check(
+  'folder import: detects garage duplicates and skips other files',
+  existingBatch.imported === 1 && existingBatch.duplicates === 1 && existingBatch.skipped === 1 && existingBatch.total === 3,
+  JSON.stringify({ imported: existingBatch.imported, dup: existingBatch.duplicates, skipped: existingBatch.skipped }),
+);
 
 // --- trust preflight ---
 const cleanChecks = getPreflightChecks(baseSetup);

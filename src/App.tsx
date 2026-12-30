@@ -13,8 +13,10 @@ import { Sidebar } from './components/Sidebar';
 import { TeamModal, type BackupPanelState } from './components/TeamModal';
 import { Toast, type ToastData } from './components/Toast';
 import { createSampleSetups } from './data/samples';
-import { computeBalance } from './lib/analysis';
+import { computeBalance, type BalanceResult } from './lib/analysis';
 import { applyRecommendation, carFeedbackKey, type Recommendation } from './lib/advice';
+import { importSetupFolder, type BatchImportResult } from './lib/batchImport';
+import { createForecastCheckRecord, tuneForecastFromCheck } from './lib/forecastCheck';
 import {
   buildGarageBackup,
   connectedBackupFolder,
@@ -520,8 +522,39 @@ export default function App() {
     (run: RunEntry) => {
       if (!activeSetup) return;
       const updated = restoreSetupFromRun(activeSetup, run);
+      const clamped = (Object.keys(run.params) as ParamKey[]).some((key) => {
+        const before = run.params[key];
+        const after = updated.params[key];
+        return before !== null && after !== null && Math.abs(before - after) > 1e-6;
+      });
       setActiveSnapshot(activeSetup, updated);
-      showToast(`Restored snapshot “${run.label}”`, {
+      showToast(
+        clamped
+          ? `Restored snapshot “${run.label}” inside the season/BOP limits`
+          : `Restored snapshot “${run.label}”`,
+        {
+          tone: 'success',
+          actionLabel: 'Undo',
+          onAction: undoLast,
+        },
+      );
+    },
+    [activeSetup, setActiveSnapshot, showToast, undoLast],
+  );
+
+  const handleTuneForecast = useCallback(
+    (run: RunEntry | null, prediction: BalanceResult) => {
+      if (!activeSetup?.telemetry?.phaseHint) return;
+      const check = createForecastCheckRecord(prediction, activeSetup.telemetry, run);
+      const tuning = tuneForecastFromCheck(activeSetup.forecastTuning, prediction, activeSetup.telemetry);
+      const updated: SavedSetup = {
+        ...activeSetup,
+        forecastChecks: [check, ...(activeSetup.forecastChecks ?? [])].slice(0, 20),
+        forecastTuning: tuning,
+        updatedAt: Date.now(),
+      };
+      setActiveSnapshot(activeSetup, updated);
+      showToast('Forecast check saved. Phase bias tuned from telemetry.', {
         tone: 'success',
         actionLabel: 'Undo',
         onAction: undoLast,
@@ -529,6 +562,21 @@ export default function App() {
     },
     [activeSetup, setActiveSnapshot, showToast, undoLast],
   );
+
+  const handleResetForecastTuning = useCallback(() => {
+    if (!activeSetup || (!activeSetup.forecastTuning && !(activeSetup.forecastChecks?.length))) return;
+    const updated: SavedSetup = {
+      ...activeSetup,
+      forecastTuning: undefined,
+      forecastChecks: [],
+      updatedAt: Date.now(),
+    };
+    setActiveSnapshot(activeSetup, updated);
+    showToast('Forecast tuning reset', {
+      actionLabel: 'Undo',
+      onAction: undoLast,
+    });
+  }, [activeSetup, setActiveSnapshot, showToast, undoLast]);
 
   const handleOpenDetails = useCallback(() => setDetailsOpen(true), []);
 
@@ -681,6 +729,28 @@ export default function App() {
       }
     },
     [handleMergeBundle, setups, showToast],
+  );
+
+  const handleImportMany = useCallback(
+    async (files: File[], onProgress?: (done: number, total: number) => void): Promise<BatchImportResult> => {
+      const result = await importSetupFolder(files, setups, onProgress);
+      if (result.importedSetups.length) {
+        setSetups((list) => [...result.importedSetups, ...list]);
+        setActiveId(result.importedSetups[0].id);
+        setPage('garage');
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        showToast(
+          `Imported ${result.imported} setup${result.imported === 1 ? '' : 's'}${result.duplicates ? ` · ${result.duplicates} duplicate${result.duplicates === 1 ? '' : 's'} skipped` : ''}`,
+          { tone: 'success' },
+        );
+      } else if (result.duplicates > 0) {
+        showToast(`No new setups. ${result.duplicates} duplicate${result.duplicates === 1 ? '' : 's'} skipped.`);
+      } else if (result.failed > 0) {
+        showToast('No setups imported. Check the file errors in the import window.', { tone: 'error' });
+      }
+      return result;
+    },
+    [setups, showToast],
   );
 
   const handleAddComment = useCallback(
@@ -842,6 +912,7 @@ export default function App() {
       activeSetup.reference.params,
       activeSetup.reference.label,
       activeSetup.conditions,
+      activeSetup.forecastTuning,
     );
   }, [activeSetup]);
 
@@ -963,6 +1034,8 @@ export default function App() {
               onAddRun={handleAddRun}
               onDeleteRun={handleDeleteRun}
               onRestoreRun={handleRestoreRun}
+              onTuneForecast={handleTuneForecast}
+              onResetForecastTuning={handleResetForecastTuning}
               onOpenPrint={() => setPrintOpen(true)}
               onGoToEngineer={() => handleNavigate('engineer')}
               onOpenBrief={() => setBriefOpen(true)}
@@ -984,7 +1057,12 @@ export default function App() {
         </main>
       </div>
 
-      <ImportModal open={importOpen} onClose={() => setImportOpen(false)} onImport={handleImport} />
+      <ImportModal
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        onImport={handleImport}
+        onImportMany={handleImportMany}
+      />
       <CustomizeModal
         open={customizeOpen}
         prefs={prefs}

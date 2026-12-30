@@ -1,7 +1,9 @@
 import { cloneTempReadings } from '../data/samples';
-import type { RunEntry, SavedSetup, TelemetrySummary } from '../types';
+import { PARAM_KEYS, type RunEntry, type SavedSetup, type SetupParams, type TelemetrySummary } from '../types';
 import { computeBalance, getParamDiffs, type BalanceResult, type ParamDiff } from './analysis';
+import { getEffectiveLimits } from './brief';
 import { cloneConditions } from './conditions';
+import { PARAM_META, deriveParams, writeParamsToRaw } from './params';
 import { newId } from './setupOps';
 
 export interface RunDraft {
@@ -65,10 +67,23 @@ export function createRunEntry(setup: SavedSetup, draft: RunDraft): RunEntry {
 }
 
 export function restoreSetupFromRun(setup: SavedSetup, run: RunEntry): SavedSetup {
+  let rawFields = run.rawFields.map((field) => ({ ...field }));
+  let params = deriveParams(rawFields);
+  for (const key of PARAM_KEYS) {
+    const value = params[key];
+    if (value === null || !Number.isFinite(value)) continue;
+    const limits = getEffectiveLimits(key, setup.reference.params[key], setup.brief);
+    if (value >= limits.min - 1e-9 && value <= limits.max + 1e-9) continue;
+    const clamped = Number(
+      Math.min(limits.max, Math.max(limits.min, value)).toFixed(PARAM_META[key].precision),
+    );
+    rawFields = writeParamsToRaw(rawFields, { [key]: clamped } as Partial<SetupParams>);
+    params = deriveParams(rawFields);
+  }
   return {
     ...setup,
-    params: { ...run.params },
-    rawFields: run.rawFields.map((field) => ({ ...field })),
+    params,
+    rawFields,
     debrief: [...run.debrief],
     appliedRules: [...run.appliedRules],
     tempReadings: cloneTempReadings(run.tempReadings),
@@ -78,7 +93,13 @@ export function restoreSetupFromRun(setup: SavedSetup, run: RunEntry): SavedSetu
 }
 
 export function runBalance(setup: SavedSetup, run: RunEntry): BalanceResult {
-  return computeBalance(run.params, setup.reference.params, setup.reference.label, run.conditions);
+  return computeBalance(
+    run.params,
+    setup.reference.params,
+    setup.reference.label,
+    run.conditions,
+    setup.forecastTuning,
+  );
 }
 
 export interface RunComparison {
@@ -93,8 +114,8 @@ export function compareRunEntries(setup: SavedSetup, runA: RunEntry, runB: RunEn
   const diffs = getParamDiffs(runB.params, runA.params);
   const lapDeltaMs =
     runA.lapTimeMs !== null && runB.lapTimeMs !== null ? runB.lapTimeMs - runA.lapTimeMs : null;
-  const balanceA = computeBalance(runA.params, setup.reference.params, 'baseline', runA.conditions).overall;
-  const balanceB = computeBalance(runB.params, setup.reference.params, 'baseline', runB.conditions).overall;
+  const balanceA = computeBalance(runA.params, setup.reference.params, 'baseline', runA.conditions, setup.forecastTuning).overall;
+  const balanceB = computeBalance(runB.params, setup.reference.params, 'baseline', runB.conditions, setup.forecastTuning).overall;
   return { balanceShift, diffs, lapDeltaMs, balanceDelta: balanceB - balanceA };
 }
 

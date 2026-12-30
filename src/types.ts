@@ -196,6 +196,24 @@ export interface TelemetrySummary {
   notes: string[];
 }
 
+export interface ForecastTuning {
+  phaseBias: Record<PhaseKey, number>;
+  checks: number;
+  updatedAt: number;
+}
+
+export interface ForecastCheckEntry {
+  id: string;
+  runId: string | null;
+  runLabel: string;
+  telemetryFileName: string;
+  createdAt: number;
+  phasePredictions: Record<PhaseKey, number>;
+  phaseHints: TelemetryPhaseHint | null;
+  missedPhases: PhaseKey[];
+  summary: string;
+}
+
 export interface SavedSetup {
   schema: 1;
   id: string;
@@ -221,6 +239,8 @@ export interface SavedSetup {
   brief: SessionBrief;
   runs: RunEntry[];
   telemetry: TelemetrySummary | null;
+  forecastTuning?: ForecastTuning;
+  forecastChecks?: ForecastCheckEntry[];
   teamComments: TeamComment[];
 }
 

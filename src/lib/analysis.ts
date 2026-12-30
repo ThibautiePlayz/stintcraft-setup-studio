@@ -1,6 +1,7 @@
 import {
   PARAM_KEYS,
   type CornerId,
+  type ForecastTuning,
   type ParamKey,
   type PhaseKey,
   type RawField,
@@ -51,6 +52,8 @@ export interface BalanceResult {
   phases: PhaseSummary[];
   drivers: BalanceDriver[];
   conditionEffect: ConditionEffect;
+  tuned: boolean;
+  tuningNote: string | null;
 }
 
 export const PHASE_DEFS: Record<
@@ -127,6 +130,7 @@ export function computeBalance(
   reference: SetupParams,
   referenceLabel = 'baseline',
   conditions?: SessionConditions | null,
+  tuning?: ForecastTuning | null,
 ): BalanceResult {
   const acc: Record<PhaseKey, number> = { entry: 0, midLow: 0, midHigh: 0, exit: 0 };
   const drivers: BalanceDriver[] = [];
@@ -372,26 +376,40 @@ export function computeBalance(
     }
   }
 
+  const bias = tuning?.phaseBias;
+  const biasActive =
+    !!bias &&
+    (tuning?.checks ?? 0) > 0 &&
+    PHASE_ORDER.some((key) => Math.abs(bias[key] ?? 0) > 0.001);
   const phasesRaw: Record<PhaseKey, number> = {
     entry: cleanZero(clamp(acc.entry, -100, 100), 0),
     midLow: cleanZero(clamp(acc.midLow, -100, 100), 0),
     midHigh: cleanZero(clamp(acc.midHigh, -100, 100), 0),
     exit: cleanZero(clamp(acc.exit, -100, 100), 0),
   };
+  const phasesTuned: Record<PhaseKey, number> = { ...phasesRaw };
+  if (biasActive && bias) {
+    for (const key of PHASE_ORDER) {
+      phasesTuned[key] = cleanZero(clamp(phasesRaw[key] + (bias[key] ?? 0), -100, 100), 0);
+    }
+  }
   const overallRaw =
     acc.entry * PHASE_WEIGHTS.entry +
     acc.midLow * PHASE_WEIGHTS.midLow +
     acc.midHigh * PHASE_WEIGHTS.midHigh +
-    acc.exit * PHASE_WEIGHTS.exit;
+    acc.exit * PHASE_WEIGHTS.exit +
+    (biasActive && bias
+      ? PHASE_ORDER.reduce((sum, key) => sum + (bias[key] ?? 0) * PHASE_WEIGHTS[key], 0)
+      : 0);
   const overall = cleanZero(clamp(overallRaw, -100, 100), 0);
 
   const phases: PhaseSummary[] = PHASE_ORDER.map((key) => ({
     key,
     label: PHASE_DEFS[key].label,
     short: PHASE_DEFS[key].short,
-    value: Math.round(phasesRaw[key]),
-    word: balanceWord(phasesRaw[key]),
-    tone: balanceTone(phasesRaw[key]),
+    value: Math.round(phasesTuned[key]),
+    word: balanceWord(phasesTuned[key]),
+    tone: balanceTone(phasesTuned[key]),
     speed: PHASE_DEFS[key].speed,
   }));
 
@@ -444,6 +462,8 @@ export function computeBalance(
     phases,
     drivers: drivers.slice(0, 5),
     conditionEffect,
+    tuned: biasActive,
+    tuningNote: biasActive ? 'Phase bias from saved telemetry checks is included in this forecast.' : null,
   };
 }
 

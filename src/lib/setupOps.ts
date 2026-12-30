@@ -16,6 +16,7 @@ import {
 } from '../types';
 import { briefingCsvLines, getEffectiveLimits, normalizeBrief } from './brief';
 import { cloneConditions, normalizeConditions } from './conditions';
+import { normalizeForecastChecks, normalizeForecastTuning } from './forecastCheck';
 import { normalizeRuns } from './runs';
 import { cloneTelemetrySummary } from './telemetry';
 import {
@@ -305,6 +306,14 @@ export function duplicateSetup(setup: SavedSetup, existing: SavedSetup[]): Saved
     brief: normalizeBrief(setup.brief),
     runs: [],
     telemetry: cloneTelemetrySummary(setup.telemetry),
+    forecastTuning: setup.forecastTuning
+      ? {
+          phaseBias: { ...setup.forecastTuning.phaseBias },
+          checks: setup.forecastTuning.checks,
+          updatedAt: setup.forecastTuning.updatedAt,
+        }
+      : undefined,
+    forecastChecks: [],
     teamComments: [],
     createdAt: now,
     updatedAt: now,
@@ -367,6 +376,8 @@ function normalizeLoadedSetup(candidate: SavedSetup): SavedSetup | null {
     brief: normalizeBrief(candidate.brief),
     runs: normalizeRuns(candidate.runs),
     telemetry: normalizeStoredTelemetry(candidate.telemetry),
+    forecastTuning: normalizeForecastTuning(candidate.forecastTuning),
+    forecastChecks: normalizeForecastChecks(candidate.forecastChecks),
     teamComments: normalizeComments(candidate.teamComments),
     createdAt: candidate.createdAt || Date.now(),
     updatedAt: candidate.updatedAt || Date.now(),

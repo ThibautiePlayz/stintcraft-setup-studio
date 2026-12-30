@@ -929,7 +929,13 @@ export function buildPlan(
   const selected = new Set(debrief);
   const applied = new Set(setup.appliedRules);
   const carKey = carFeedbackKey(setup);
-  const balanceResult = computeBalance(setup.params, setup.reference.params, 'baseline', setup.conditions);
+  const balanceResult = computeBalance(
+    setup.params,
+    setup.reference.params,
+    'baseline',
+    setup.conditions,
+    setup.forecastTuning,
+  );
   const groups = new Map<
     string,
     {
@@ -989,7 +995,13 @@ export function buildPlan(
       changeDetails: resolved.details,
       limitNote: resolved.limitNote,
       balanceBefore: balanceResult.overall,
-      balanceAfter: computeBalance(resolved.nextParams, setup.reference.params, 'baseline', setup.conditions).overall,
+      balanceAfter: computeBalance(
+        resolved.nextParams,
+        setup.reference.params,
+        'baseline',
+        setup.conditions,
+        setup.forecastTuning,
+      ).overall,
       feedbackStats,
     };
     recommendations.push(rec);

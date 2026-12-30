@@ -31,6 +31,7 @@ import {
   runBalance,
   type RunDraft,
 } from '../lib/runs';
+import { compareForecastToTelemetry } from '../lib/forecastCheck';
 import { downloadBlob } from '../lib/setupOps';
 import { TELEMETRY_CSV_HEADERS, buildExampleTelemetryCsv, parseTelemetryFile } from '../lib/telemetry';
 import type {
@@ -75,7 +76,7 @@ function formatWhen(time: number): string {
 
 function hintAgreement(forecast: number, hint: number): { label: string; tone: 'agree' | 'conflict' | 'unclear' } {
   const forecastStrong = Math.abs(forecast) >= 12;
-  const hintStrong = Math.abs(hint) >= 0.15;
+  const hintStrong = Math.abs(hint) >= 0.4;
   if (!forecastStrong) {
     return {
       label: hintStrong ? (hint > 0 ? 'Rotation clue · forecast neutral' : 'Push clue · forecast neutral') : 'Unclear',
@@ -93,6 +94,26 @@ function formatHint(value: number): string {
   return `${value > 0 ? '+' : '−'}${Math.abs(value).toFixed(2)}`;
 }
 
+function formatIndex(value: number): string {
+  const rounded = Math.round(value);
+  if (rounded > 0) return `+${rounded}`;
+  if (rounded < 0) return `−${Math.abs(rounded)}`;
+  return '0';
+}
+
+const CHECK_PHASE_ROWS: { key: PhaseKey; label: string }[] = [
+  { key: 'entry', label: 'Entry' },
+  { key: 'midLow', label: 'Mid slow' },
+  { key: 'midHigh', label: 'Mid fast' },
+  { key: 'exit', label: 'Exit' },
+];
+
+function clueWord(hint: number): string {
+  if (hint >= 0.4) return 'rotation clue';
+  if (hint <= -0.4) return 'push clue';
+  return 'no clear clue';
+}
+
 export function Weekend({
   setup,
   balance,
@@ -102,6 +123,8 @@ export function Weekend({
   onAddRun,
   onDeleteRun,
   onRestoreRun,
+  onTuneForecast,
+  onResetForecastTuning,
   onOpenPrint,
   onGoToEngineer,
   onOpenBrief,
@@ -114,6 +137,8 @@ export function Weekend({
   onAddRun: (draft: RunDraft) => void;
   onDeleteRun: (runId: string) => void;
   onRestoreRun: (run: RunEntry) => void;
+  onTuneForecast: (run: RunEntry | null, prediction: BalanceResult) => void;
+  onResetForecastTuning: () => void;
   onOpenPrint: () => void;
   onGoToEngineer: () => void;
   onOpenBrief: () => void;
@@ -136,6 +161,7 @@ export function Weekend({
 
   const [runAId, setRunAId] = useState('');
   const [runBId, setRunBId] = useState('');
+  const [checkRunId, setCheckRunId] = useState('');
 
   useEffect(() => {
     setTlmError(null);
@@ -143,6 +169,7 @@ export function Weekend({
     setRunSaved(false);
     setRunAId('');
     setRunBId('');
+    setCheckRunId('');
   }, [setup.id]);
 
   const updateConditions = (patch: Partial<SavedSetup['conditions']>) => {
@@ -204,6 +231,18 @@ export function Weekend({
     for (const phase of balance.phases) out[phase.key] = phase.value;
     return out;
   }, [balance.phases]);
+
+  const selectedCheckRun = runs.find((run) => run.id === checkRunId) ?? null;
+  const checkPrediction = useMemo(
+    () => (selectedCheckRun ? runBalance(setup, selectedCheckRun) : balance),
+    [setup, selectedCheckRun, balance],
+  );
+  const checkComparison = useMemo(
+    () => compareForecastToTelemetry(checkPrediction, telemetry),
+    [checkPrediction, telemetry],
+  );
+  const tuning = setup.forecastTuning;
+  const tuningActive = !!tuning && tuning.checks > 0;
 
   return (
     <div className="page weekend-page">
@@ -581,6 +620,126 @@ export function Weekend({
               )}
             </div>
           </div>
+        )}
+      </section>
+
+      <section className="wk-card forecast-check-card">
+        <div className="wk-card-head">
+          <div>
+            <span className="eyebrow">Forecast check</span>
+            <h3>Compare the forecast with the car</h3>
+          </div>
+          {telemetry && (
+            <label className="forecast-check-select">
+              <span>Check against</span>
+              <select value={checkRunId} onChange={(event) => setCheckRunId(event.target.value)}>
+                <option value="">Current setup</option>
+                {runs.map((run) => (
+                  <option key={run.id} value={run.id}>
+                    {run.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+
+        {!telemetry ? (
+          <div className="run-empty">
+            <p>
+              Import telemetry for this setup to compare the predicted balance with what the car did. Saved runs appear
+              here as check targets.
+            </p>
+          </div>
+        ) : !telemetry.phaseHint || !checkComparison ? (
+          <div className="run-empty">
+            <p>This telemetry file has no clear balance clue yet. Import a longer run with corners and try again.</p>
+          </div>
+        ) : (
+          <>
+            <p className="forecast-check-summary">{checkComparison.summary}</p>
+            {selectedCheckRun?.telemetryFileName && selectedCheckRun.telemetryFileName !== telemetry.fileName && (
+              <p className="tlm-note">
+                This run logged {selectedCheckRun.telemetryFileName}. The check uses the current telemetry file{' '}
+                {telemetry.fileName}.
+              </p>
+            )}
+            <div className="forecast-check-table">
+              <div className="forecast-check-row forecast-check-head-row">
+                <span>Phase</span>
+                <span>Forecast</span>
+                <span>Telemetry clue</span>
+                <span>Verdict</span>
+              </div>
+              {checkComparison.phases.map((phase) => (
+                <div className={`forecast-check-row is-${phase.verdict}`} key={phase.key}>
+                  <span className="forecast-check-phase">{phase.label}</span>
+                  <span className="forecast-check-pred">{formatIndex(phase.predicted)}</span>
+                  <span className="forecast-check-actual">
+                    {formatHint(phase.hint)} <em>{clueWord(phase.hint)}</em>
+                  </span>
+                  <span className={`forecast-check-verdict is-${phase.verdict}`}>
+                    {phase.verdict === 'match' && <Check size={12} />}
+                    {phase.verdict === 'miss' && <TriangleAlert size={12} />}
+                    {phase.verdictLabel}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="forecast-check-actions">
+              <button
+                type="button"
+                className="btn btn-ink btn-sm"
+                onClick={() => onTuneForecast(selectedCheckRun, checkPrediction)}
+              >
+                <Check size={14} />
+                Save check &amp; tune forecast
+              </button>
+              {tuningActive && (
+                <button type="button" className="btn btn-ghost btn-sm" onClick={onResetForecastTuning}>
+                  <RotateCcw size={14} />
+                  Reset tuning
+                </button>
+              )}
+            </div>
+            {tuningActive && tuning ? (
+              <div className="forecast-check-tuning">
+                <span className="forecast-check-label">
+                  Phase bias from {tuning.checks} check{tuning.checks === 1 ? '' : 's'} (max ±25)
+                </span>
+                <div className="forecast-check-chips">
+                  {CHECK_PHASE_ROWS.map((row) => (
+                    <span key={row.key}>
+                      {row.label} <b>{signed(tuning.phaseBias[row.key], 1)}</b>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            <p className="tlm-note">
+              Saving a check records where the forecast missed. A clear telemetry clue that conflicts with a strong
+              forecast moves that phase bias toward the clue by 35% of the gap, capped at ±25 points. Close phases settle
+              back slowly. Undo or Reset tuning can remove it.
+            </p>
+            {setup.forecastChecks && setup.forecastChecks.length > 0 && (
+              <div className="forecast-check-history">
+                <span className="forecast-check-label">Saved checks</span>
+                <ul>
+                  {setup.forecastChecks.slice(0, 3).map((check) => (
+                    <li key={check.id}>
+                      <div>
+                        <strong>{check.runLabel}</strong>
+                        <span>
+                          {formatWhen(check.createdAt)} · {check.telemetryFileName}
+                        </span>
+                      </div>
+                      <em>{check.summary}</em>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </>
         )}
       </section>
 

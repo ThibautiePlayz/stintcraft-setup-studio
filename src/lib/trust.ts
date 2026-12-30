@@ -227,6 +227,13 @@ export function preflightSummary(checks: PreflightCheck[]): {
   return { errors, warnings, passed, hasIssues: errors + warnings > 0, blocking: errors > 0 };
 }
 
+function formatSignedBias(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  if (rounded > 0) return `+${rounded.toFixed(1)}`;
+  if (rounded < 0) return `−${Math.abs(rounded).toFixed(1)}`;
+  return '0.0';
+}
+
 export interface ForecastExplanation {
   drivers: BalanceResult['drivers'];
   changedDrivers: { key: ParamKey; label: string; deltaText: string; effect: number }[];
@@ -250,9 +257,11 @@ export function explainForecast(setup: SavedSetup, balance: BalanceResult): Fore
       ? `Conditions are included: ${describeConditions(setup.conditions)}.`
       : 'Conditions sit at the baseline: dry track, medium rubber, 28°C, fresh tyres.',
     'The forecast is a static estimate of balance from setup values. It does not measure grip, aero load or driver input.',
-    setup.telemetry
-      ? `Telemetry from ${setup.telemetry.fileName} is shown as a separate measured view. It does not feed this forecast.`
-      : 'No telemetry is linked to this setup yet. Measured data shows up on the Weekend page after import.',
+    setup.forecastTuning && setup.forecastTuning.checks > 0
+      ? `Telemetry checks tuned the phase bias (${setup.forecastTuning.checks} saved check${setup.forecastTuning.checks === 1 ? '' : 's'}). Entry ${formatSignedBias(setup.forecastTuning.phaseBias.entry)}, mid slow ${formatSignedBias(setup.forecastTuning.phaseBias.midLow)}, mid fast ${formatSignedBias(setup.forecastTuning.phaseBias.midHigh)}, exit ${formatSignedBias(setup.forecastTuning.phaseBias.exit)}.`
+      : setup.telemetry
+        ? `Telemetry from ${setup.telemetry.fileName} is used on the Weekend page to check this forecast. Save a check there to tune phase bias.`
+        : 'No telemetry is linked to this setup yet. Measured data shows up on the Weekend page after import.',
   ];
   return {
     drivers: balance.drivers,

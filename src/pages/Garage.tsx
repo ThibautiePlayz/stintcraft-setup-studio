@@ -57,8 +57,15 @@ function SetupCard({
   onDelete: () => void;
 }) {
   const balance = useMemo(
-    () => computeBalance(setup.params, setup.reference.params, setup.reference.label, setup.conditions),
-    [setup.params, setup.reference, setup.conditions],
+    () =>
+      computeBalance(
+        setup.params,
+        setup.reference.params,
+        setup.reference.label,
+        setup.conditions,
+        setup.forecastTuning,
+      ),
+    [setup.params, setup.reference, setup.conditions, setup.forecastTuning],
   );
   const diffs = useMemo(
     () => getParamDiffs(setup.params, setup.reference.params),

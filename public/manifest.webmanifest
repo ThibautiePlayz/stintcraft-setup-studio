@@ -2,20 +2,20 @@
   "name": "Stintcraft — iRacing Setup Studio",
   "short_name": "Stintcraft",
   "description": "Shape, solve and compare iRacing setups. Type a problem and get a fix. Works offline.",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#111411",
   "theme_color": "#111411",
   "icons": [
     {
-      "src": "/icons/icon-192.png",
+      "src": "icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-512.png",
+      "src": "icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

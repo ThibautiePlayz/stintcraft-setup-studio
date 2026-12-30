@@ -1,16 +1,25 @@
 const CACHE_NAME = 'stintcraft-shell-v1';
+const APP_ROOT = new URL('./', self.location.href).pathname;
+const ASSET_PREFIX = `${APP_ROOT}assets/`;
 const CORE_ASSETS = [
-  '/',
-  '/favicon.svg',
-  '/manifest.webmanifest',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
+  APP_ROOT,
+  `${APP_ROOT}favicon.svg`,
+  `${APP_ROOT}manifest.webmanifest`,
+  `${APP_ROOT}icons/icon-192.png`,
+  `${APP_ROOT}icons/icon-512.png`,
 ];
 
 async function warmAssets(cache, html) {
-  const urls = new Set(CORE_ASSETS.filter((url) => url !== '/'));
-  for (const match of html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)) {
-    urls.add(match[1]);
+  const urls = new Set(CORE_ASSETS.filter((url) => url !== APP_ROOT));
+  for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+    const raw = match[1];
+    if (!raw || raw.startsWith('data:') || raw.startsWith('http')) continue;
+    try {
+      const path = new URL(raw, new URL(APP_ROOT, self.location.origin)).pathname;
+      if (path.startsWith(ASSET_PREFIX)) urls.add(path);
+    } catch {
+      // Ignore malformed URLs in the HTML.
+    }
   }
 
   // Fetch stylesheets first and collect the font files they reference.
@@ -52,13 +61,13 @@ async function warmShell() {
   const cache = await caches.open(CACHE_NAME);
   try {
     // Fetch the HTML without the cache so the newest build is stored.
-    const response = await fetch('/', { cache: 'no-store' });
+    const response = await fetch(APP_ROOT, { cache: 'no-store' });
     if (!response.ok) {
       await Promise.allSettled(CORE_ASSETS.map((url) => cache.add(url)));
       return;
     }
     const html = await response.clone().text();
-    await cache.put('/', response);
+    await cache.put(APP_ROOT, response);
     await warmAssets(cache, html);
   } catch {
     // Keep whatever is already cached. The app still works online.
@@ -90,7 +99,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   // Team sync and API calls are never cached.
-  if (url.pathname.startsWith('/api/')) return;
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith(`${APP_ROOT}api/`)) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(
@@ -98,12 +107,12 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();
-            event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put('/', copy)));
+            event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(APP_ROOT, copy)));
           }
           return response;
         })
         .catch(async () => {
-          const cached = (await caches.match('/')) || (await caches.match(request));
+          const cached = (await caches.match(APP_ROOT)) || (await caches.match(request));
           return cached || Response.error();
         }),
     );

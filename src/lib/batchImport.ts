@@ -43,7 +43,7 @@ export interface BatchImportResult {
 const TRACK_ALIASES: string[] = [
   'spa',
   'monza',
-  'lemans',
+  'le mans',
   'sarthe',
   'indianapolis',
   'brickyard',
@@ -105,12 +105,95 @@ export function normalizeTrackName(value: string): string {
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]/g, '');
-  for (const alias of TRACK_ALIASES) {
-    if (base.includes(alias)) return alias;
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .replace(/\s+/g, ' ');
+  if (!base) return '';
+  const compact = base.replace(/\s+/g, '');
+  // A long name that is only a known phrase maps to its short name.
+  if (compact === 'circuitdes24heuresdumans') return 'le mans';
+  if (compact === '24hoursoflemans' || compact === 'lemans') return 'le mans';
+  if (compact === 'autodromojosecarlospace') return 'interlagos';
+  if (compact === 'okadainternationalcircuit') return 'okada';
+  if (compact === 'mountpanoramacircuitbathurst') return 'bathurst';
+  if (compact.startsWith('spafrancorchamps')) return 'spa';
+  // Long names keep the venue in the middle, so try the whole name and every
+  // piece left after taking years and venue words off the ends.
+  const candidates: string[] = [compact];
+  const drop = (word: string) => /^(19|20)\d{2}$/.test(word) || VENUE_WORDS.has(word);
+  let trimmed = base.split(' ');
+  let changed = true;
+  while (changed && trimmed.length > 1) {
+    changed = false;
+    if (trimmed.length > 2 && drop(trimmed[0])) {
+      trimmed = trimmed.slice(1);
+      changed = true;
+    }
+    if (trimmed.length > 2 && drop(trimmed[trimmed.length - 1])) {
+      trimmed = trimmed.slice(0, -1);
+      changed = true;
+    }
+    if (trimmed.length > 2 && drop(trimmed[trimmed.length - 1])) {
+      trimmed = trimmed.slice(0, -1);
+      changed = true;
+    }
   }
-  return base;
+  candidates.push(trimmed.join('').replace(/\s+/g, ''));
+  for (let count = 1; count < trimmed.length; count += 1) {
+    candidates.push(trimmed.slice(count).join('').replace(/\s+/g, ''));
+    candidates.push(trimmed.slice(0, trimmed.length - count).join('').replace(/\s+/g, ''));
+  }
+  for (const candidate of candidates) {
+    if (candidate.length < 4) continue;
+    if (TRACK_ALIASES.includes(candidate)) return candidate;
+  }
+  return compact;
 }
+
+/**
+ * Words that only name the kind of venue, not the track itself.
+ */
+const VENUE_WORDS = new Set([
+  'circuit',
+  'raceway',
+  'speedway',
+  'park',
+  'international',
+  'motorsport',
+  'motorsenter',
+  'lap',
+  'street',
+  'course',
+  'grandprix',
+  'grand',
+  'prix',
+  'gp',
+  'sports',
+  'club',
+  'ring',
+  'oval',
+  'loop',
+  'center',
+  'centre',
+  'autodrome',
+  'autodromo',
+  'nazionale',
+  'heures',
+  'piste',
+  'road',
+  'straat',
+  'kurs',
+  'sprint',
+  'endurance',
+  'challenge',
+  'fixed',
+  'setup',
+  'qual',
+  'the',
+  'and',
+  'of',
+  'strecke',
+]);
 
 // Aliases for callers and tests that use other names.
 export const normalizeTrack = normalizeTrackName;
@@ -202,8 +285,6 @@ export async function importSetupFolder(
         fileName: file.name,
         status: 'duplicate',
         name: result.setup.name,
-        carName: result.setup.carName,
-        carClass: result.setup.carClass,
         track: result.setup.track,
       });
       continue;

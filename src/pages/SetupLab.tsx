@@ -450,8 +450,8 @@ export function SetupLab({
                   <span className="eyebrow">STO file fields</span>
                   <h2>Raw setup values</h2>
                   <p>
-                    Every value written to the setup file. Editing a mapped field updates its garage control. File-only
-                    fields stay untouched unless you change them here.
+                    Every value written to the setup file. Editing a mapped field updates its garage control and stays
+                    inside its Season/BOP limits. File-only fields stay untouched unless you change them here.
                   </p>
                 </div>
                 <label className="search-field">

@@ -1,5 +1,5 @@
 import { Minus, Plus } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 function editableText(value: number, precision: number): string {
   const fixed = value.toFixed(precision);
@@ -15,12 +15,19 @@ function useDraftNumber(
 ) {
   const [draft, setDraft] = useState(() => editableText(value, precision));
   const [focused, setFocused] = useState(false);
+  const cancelRef = useRef(false);
 
   useEffect(() => {
     if (!focused) setDraft(editableText(value, precision));
   }, [value, precision, focused]);
 
   const commit = () => {
+    if (cancelRef.current) {
+      cancelRef.current = false;
+      setDraft(editableText(value, precision));
+      setFocused(false);
+      return;
+    }
     const normalized = draft.trim().replace(',', '.');
     const parsed = Number(normalized);
     if (normalized !== '' && Number.isFinite(parsed)) {
@@ -32,13 +39,25 @@ function useDraftNumber(
     setFocused(false);
   };
 
+  const startEdit = () => {
+    cancelRef.current = false;
+    setFocused(true);
+  };
+
+  const cancel = () => {
+    cancelRef.current = true;
+    setDraft(editableText(value, precision));
+    setFocused(false);
+  };
+
   return {
     draft,
     setDraft,
     focused,
     setFocused,
     commit,
-    reset: () => setDraft(editableText(value, precision)),
+    startEdit,
+    cancel,
   };
 }
 
@@ -92,7 +111,7 @@ export function StepperInput({
           aria-label={ariaLabel}
           disabled={disabled}
           onFocus={(event) => {
-            draft.setFocused(true);
+            draft.startEdit();
             event.currentTarget.select();
           }}
           onChange={(event) => draft.setDraft(event.target.value)}
@@ -101,8 +120,7 @@ export function StepperInput({
             if (event.key === 'Enter') {
               event.currentTarget.blur();
             } else if (event.key === 'Escape') {
-              draft.reset();
-              draft.setFocused(false);
+              draft.cancel();
               event.currentTarget.blur();
             } else if (event.key === 'ArrowUp') {
               event.preventDefault();
@@ -168,8 +186,7 @@ export function BareNumberInput({
       onKeyDown={(event) => {
         if (event.key === 'Enter') event.currentTarget.blur();
         if (event.key === 'Escape') {
-          draft.reset();
-          draft.setFocused(false);
+          draft.cancel();
           event.currentTarget.blur();
         }
       }}
@@ -194,12 +211,19 @@ export function OptionalNumberInput({
   const format = (input: number | null) => (input === null ? '' : String(Math.round(input * 10) / 10));
   const [draft, setDraft] = useState(() => format(value));
   const [focused, setFocused] = useState(false);
+  const cancelRef = useRef(false);
 
   useEffect(() => {
     if (!focused) setDraft(format(value));
   }, [value, focused]);
 
   const commit = () => {
+    if (cancelRef.current) {
+      cancelRef.current = false;
+      setDraft(format(value));
+      setFocused(false);
+      return;
+    }
     const normalized = draft.trim().replace(',', '.');
     if (normalized === '') {
       onCommit(null);
@@ -211,6 +235,17 @@ export function OptionalNumberInput({
     setFocused(false);
   };
 
+  const startEdit = () => {
+    cancelRef.current = false;
+    setFocused(true);
+  };
+
+  const cancel = () => {
+    cancelRef.current = true;
+    setDraft(format(value));
+    setFocused(false);
+  };
+
   return (
     <input
       className={`bare-number optional-number ${className}`}
@@ -219,7 +254,7 @@ export function OptionalNumberInput({
       aria-label={ariaLabel}
       placeholder={placeholder}
       onFocus={(event) => {
-        setFocused(true);
+        startEdit();
         event.currentTarget.select();
       }}
       onChange={(event) => setDraft(event.target.value)}
@@ -227,8 +262,7 @@ export function OptionalNumberInput({
       onKeyDown={(event) => {
         if (event.key === 'Enter') event.currentTarget.blur();
         if (event.key === 'Escape') {
-          setDraft(format(value));
-          setFocused(false);
+          cancel();
           event.currentTarget.blur();
         }
       }}

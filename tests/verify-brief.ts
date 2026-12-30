@@ -9,7 +9,15 @@ import {
   resolveDownforce,
 } from '../src/lib/brief';
 import { getParamLimits } from '../src/lib/params';
-import { buildJsonExport, buildCsvExport, setParam, updateBrief } from '../src/lib/setupOps';
+import {
+  buildJsonExport,
+  buildCsvExport,
+  resetParam,
+  resetSetupToBaseline,
+  setParam,
+  updateBrief,
+  updateRawField,
+} from '../src/lib/setupOps';
 import { solveIssue } from '../src/lib/solver';
 import { getPreflightChecks } from '../src/lib/trust';
 import { buildGaragePacket, parseGaragePacket } from '../src/lib/packet';
@@ -168,6 +176,38 @@ const clamped = setParam(at232, 'tirePsiLF', 22.5);
 check('lab: slider edit clamps to the 23.0 psi minimum', clamped.params.tirePsiLF === 23, String(clamped.params.tirePsiLF));
 const saved = updateBrief(base, normalizeBrief({ season: '2026 S1', bopNote: 'GT3 +10 kg', weatherNote: 'Air 24C', downforce: 'high', limits: psiLimits }));
 check('brief: updateBrief saves', saved.brief.season === '2026 S1' && saved.brief.limits.tirePsiLF?.min === 23);
+
+// 5b. Raw file fields and baseline resets also stay inside the brief limits.
+const rawPsiIndex = saved.rawFields.findIndex((field) => field.name === 'lfTireColdPressPa');
+const rawPsiLow = updateRawField(saved, rawPsiIndex, 22 * 6894.757293168);
+check(
+  'lab: raw file field clamps to the 23.0 psi minimum',
+  rawPsiIndex >= 0 && (rawPsiLow.params.tirePsiLF ?? 0) >= 23 - 1e-6 && Math.abs(rawPsiLow.rawFields[rawPsiIndex].value - 23 * 6894.757293168) < 0.01,
+  String(rawPsiLow.params.tirePsiLF),
+);
+const rawWingIndex = wingMax.rawFields.findIndex((field) => field.name === 'rWingSetting');
+const rawWingHigh = updateRawField(wingMax, rawWingIndex, 9);
+check(
+  'lab: raw file field clamps to the 5.0 rear wing maximum',
+  rawWingIndex >= 0 && rawWingHigh.params.rearWing === 5 && rawWingHigh.rawFields[rawWingIndex].value === 5,
+  String(rawWingHigh.params.rearWing),
+);
+const baselinePsi = base.reference.params.tirePsiLF as number;
+const raisedMin = Number((baselinePsi + 1).toFixed(1));
+const resetSetup = withSetup({ tirePsiLF: raisedMin + 1 }, [], { tirePsiLF: { min: raisedMin, max: null } });
+const resetPsi = resetParam(resetSetup, 'tirePsiLF');
+check(
+  'lab: reset to baseline stops at the season/BOP minimum',
+  resetPsi.params.tirePsiLF === raisedMin,
+  String(resetPsi.params.tirePsiLF),
+);
+const bulkReset = resetSetupToBaseline(resetSetup);
+const bulkPsi = bulkReset.params.tirePsiLF ?? 0;
+check(
+  'lab: reset setup to baseline stops at the season/BOP minimum',
+  Math.abs(bulkPsi - raisedMin) < 1e-6,
+  String(bulkPsi),
+);
 
 // 6. Preflight check.
 const illegalChecks = getPreflightChecks(illegal);

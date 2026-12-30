@@ -286,10 +286,17 @@ export default function App() {
       const updated = resetParam(activeSetup, key);
       if (updated === activeSetup) return;
       setActiveSnapshot(activeSetup, updated);
-      showToast(`Reset ${PARAM_META[key].short} to baseline`, {
-        actionLabel: 'Undo',
-        onAction: undoLast,
-      });
+      const baseline = activeSetup.reference.params[key];
+      const clamped = baseline !== null && updated.params[key] !== baseline;
+      showToast(
+        clamped
+          ? `Reset ${PARAM_META[key].short} to the season/BOP limit`
+          : `Reset ${PARAM_META[key].short} to baseline`,
+        {
+          actionLabel: 'Undo',
+          onAction: undoLast,
+        },
+      );
     },
     [activeSetup, setActiveSnapshot, showToast, undoLast],
   );
@@ -306,11 +313,21 @@ export default function App() {
       return;
     }
     setActiveSnapshot(activeSetup, updated);
-    showToast(`Restored “${activeSetup.reference.label}”`, {
-      tone: 'success',
-      actionLabel: 'Undo',
-      onAction: undoLast,
+    const clampedByLimit = (Object.keys(updated.params) as ParamKey[]).some((key) => {
+      const baseline = activeSetup.reference.params[key];
+      const next = updated.params[key];
+      return baseline !== null && next !== null && Math.abs(baseline - next) > 1e-6;
     });
+    showToast(
+      clampedByLimit
+        ? 'Reset to baseline inside the season/BOP limits'
+        : `Restored “${activeSetup.reference.label}”`,
+      {
+        tone: 'success',
+        actionLabel: 'Undo',
+        onAction: undoLast,
+      },
+    );
   }, [activeSetup, setActiveSnapshot, showToast, undoLast]);
 
   const handleToggleSymptom = useCallback(

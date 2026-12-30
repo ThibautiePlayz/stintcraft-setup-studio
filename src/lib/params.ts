@@ -708,7 +708,11 @@ const RAW_FIELD_TO_PARAM: Record<string, ParamKey> = {
   coastRampAngle: 'coastRamp',
 };
 
+export function paramKeyForRawName(name: string): ParamKey | null {
+  return RAW_FIELD_TO_PARAM[name] ?? null;
+}
+
 export function mappedLabelForRawName(name: string): string | null {
-  const key = RAW_FIELD_TO_PARAM[name];
+  const key = paramKeyForRawName(name);
   return key ? PARAM_META[key].short : null;
 }

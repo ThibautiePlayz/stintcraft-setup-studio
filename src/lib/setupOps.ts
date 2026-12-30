@@ -22,6 +22,7 @@ import {
   PARAM_META,
   deriveParams,
   formatParamValue,
+  paramKeyForRawName,
   writeParamsToRaw,
 } from './params';
 import { StoDecodeError, decodeSto, encodeSto } from './sto';
@@ -127,10 +128,20 @@ export function uniqueName(desired: string, existing: SavedSetup[], ignoreId?: s
   return `${base} ${counter}`;
 }
 
+function isOutsideLimits(setup: SavedSetup, key: ParamKey, value: number): boolean {
+  const limits = getEffectiveLimits(key, setup.reference.params[key], setup.brief);
+  return value < limits.min - 1e-9 || value > limits.max + 1e-9;
+}
+
+function clampToLimits(setup: SavedSetup, key: ParamKey, value: number): number {
+  const limits = getEffectiveLimits(key, setup.reference.params[key], setup.brief);
+  const clamped = Math.min(limits.max, Math.max(limits.min, value));
+  return Number(clamped.toFixed(PARAM_META[key].precision));
+}
+
 export function setParam(setup: SavedSetup, key: ParamKey, value: number): SavedSetup {
-  const baseline = setup.reference.params[key];
-  const limits = getEffectiveLimits(key, baseline, setup.brief);
-  const clamped = Number(Math.min(limits.max, Math.max(limits.min, value)).toFixed(PARAM_META[key].precision));
+  if (!Number.isFinite(value)) return setup;
+  const clamped = clampToLimits(setup, key, value);
   const params = { ...setup.params, [key]: clamped };
   const rawFields = writeParamsToRaw(setup.rawFields, { [key]: clamped } as Partial<SetupParams>);
   return { ...setup, params, rawFields, updatedAt: Date.now() };
@@ -143,19 +154,30 @@ export function updateBrief(setup: SavedSetup, brief: SessionBrief): SavedSetup 
 export function resetParam(setup: SavedSetup, key: ParamKey): SavedSetup {
   const referenceValue = setup.reference.params[key];
   if (referenceValue === null) return setup;
-  const params = { ...setup.params, [key]: referenceValue };
+  const value = isOutsideLimits(setup, key, referenceValue)
+    ? clampToLimits(setup, key, referenceValue)
+    : referenceValue;
+  const params = { ...setup.params, [key]: value };
   const rawFields = writeParamsToRaw(setup.rawFields, {
-    [key]: referenceValue,
+    [key]: value,
   } as Partial<SetupParams>);
   return { ...setup, params, rawFields, updatedAt: Date.now() };
 }
 
 export function resetSetupToBaseline(setup: SavedSetup): SavedSetup {
-  const rawFields = cloneRaw(setup.reference.rawFields);
+  let rawFields = cloneRaw(setup.reference.rawFields);
+  let params = deriveParams(rawFields);
+  for (const key of PARAM_KEYS) {
+    const value = params[key];
+    if (value === null || !Number.isFinite(value) || !isOutsideLimits(setup, key, value)) continue;
+    const clamped = clampToLimits(setup, key, value);
+    rawFields = writeParamsToRaw(rawFields, { [key]: clamped } as Partial<SetupParams>);
+    params = deriveParams(rawFields);
+  }
   return {
     ...setup,
     rawFields,
-    params: deriveParams(rawFields),
+    params,
     appliedRules: [],
     updatedAt: Date.now(),
   };
@@ -178,9 +200,17 @@ export function applyRawChanges(
 
 export function updateRawField(setup: SavedSetup, index: number, value: number): SavedSetup {
   if (!Number.isFinite(value) || index < 0 || index >= setup.rawFields.length) return setup;
-  const rawFields = setup.rawFields.map((field, i) =>
+  let rawFields = setup.rawFields.map((field, i) =>
     i === index ? { ...field, value: Math.round(value * 1e6) / 1e6 } : field,
   );
+  const key = paramKeyForRawName(setup.rawFields[index].name);
+  if (key) {
+    const parsed = deriveParams(rawFields)[key];
+    if (parsed !== null && isOutsideLimits(setup, key, parsed)) {
+      const clamped = clampToLimits(setup, key, parsed);
+      rawFields = writeParamsToRaw(rawFields, { [key]: clamped } as Partial<SetupParams>);
+    }
+  }
   return {
     ...setup,
     rawFields,

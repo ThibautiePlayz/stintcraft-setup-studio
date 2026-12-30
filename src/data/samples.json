@@ -1,0 +1,3539 @@
+[
+  {
+    "id": "sample-ferrari-spa",
+    "name": "Spa-Francorchamps",
+    "carPath": "ferrarievogt3",
+    "carName": "Ferrari 488 GT3 Evo",
+    "carClass": "GT3",
+    "track": "Spa-Francorchamps",
+    "sourceFile": "Spa-Francorchamps.sto",
+    "credit": "Pavlo Ivanichenko · MIT",
+    "contentVersion": "1",
+    "notes": "CC-2023-S3\r\n\r\nIf the setup fails tech inspection, it is likely the ride heights require adjustment. This is performed by using the spring perch offsets at either end of the car. Right clicks (positive) will reduce the ride height while left clicks (negative) will increase the ride height. \r\n\r\nIn the iRacing Setups folder you will find 11 setups.\r\n\r\nBaseline is a 50% fuel load setup which is intended solely for loading the car at every possible track. As such, this setup should always pass tech inspection at every fuel load and track but will not provide ultimate performance.\r\n\r\nSetups labeled '_sprint' have a 50% fuel load, a more aggressive balance and are intended for use where there is either a fuel limitation OR race lengths are approximately 25 to 30 minutes in length. These setups are intended to be used in competition. \r\n\r\nSetups labeled '_endurance' have a 100% fuel load and are for use where no fuel restriction is present and/or race lengths are approximately 1 hour or more in length.\r\n\r\nThe setup titled 'fixed' is the setup used in the fixed setup series and is similar to the high_downforce_sprint setup.\r\n\r\nSetups labeled 'nurburgring_' are built with 70 mm minimum ride heights and are for use solely on Nürburgring Nordschleife configurations.\r\n\r\nThe setup titled 'challenge' is the setup used in the Ferrari Challenge fixed setup series.\r\n\r\nWhile most tracks will trend towards favoring more downforce there can be some instances where reducing rear wing angle for less drag may be beneficial. As a rough guide, you can expect the following downforce trims at the following tracks:\r\n\r\nAutodromo Jose Carlos Pace -  High/Medium\r\nAutodromo Nazionale Monza -  Medium\r\nBarber Motorsports Park -  High\r\nBrands Hatch Circuit -  High\r\nCircuit de Barcelona Catalunya -  High\r\nCircuit de Nevers Magny-Cours -  High/Medium\r\nCircuit de Spa-Francorchamps -  Medium\r\nCircuit des 24 Heures Du Mans -  Medium\r\nDaytona International Speedway -  Low/Medium\r\nDetroit Grand Prix at Belle Isle -  High\r\nFuji International Speedway -  High/Medium\r\nHungaroring -  High\r\nIndianapolis Motor Speedway -  Medium\r\nLime Rock Park -  High\r\nLong Beach Street Circuit -  High\r\nMotorsports Arena Oschersleben -  High\r\nMount Panorama Circuit -  High/Medium\r\nNürburgring Grand-Prix-Strecke -  High\r\nOkayama International Circuit -  High\r\nRoad America -  High/Medium\r\nRudskogen Motorsenter -  High\r\nSebring International Raceway -  High\r\nSilverstone Circuit -  High/Medium\r\nSonoma Raceway -  High\r\nSummit Point Raceway -  High\r\nVirginia International Raceway -  High/Medium\r\nWatkins Glen International -  High/Medium\r\nWeatherTech Raceway at Laguna Seca -  High\r\n\r\nShould you wish to drive at a track not listed it is recommended to start out with the High Downforce setup first before evaluating the other downforce level options. A good indicator of if a track may benefit from a reduction in downforce trim is the maximum speed reached. \r\n\r\nThe following boundaries are suggestions for what trim level may be optimal but please note that other factors such as track design (number of high speed corners, etc), altitude and ambient conditions will also impact your decision here with higher altitude tracks and hotter ambient conditions favoring more downforce. \r\n\r\nMax Speed under 250 km/h (155 mph) - High Downforce\r\nMax Speed 250 to 270 km/h - Medium Downforce \r\nMax Speed over 270 km/h (167 mph) - Low to Minimum Downforce\r\n\r\n===Aerodynamic Targets and Adjustments===\r\n\r\nGT3 cars are very sensitive to small variations in ride heights at both the front and rear axle and this must be kept in mind when making setup adjustments such as static ride heights, corner spring rates and rear wing angle. \r\n\r\nThe optimal configuration for most total downforce is as follows:\r\nRear Wing Angle: +6\r\nDynamic Front Ride Height: 37.5 mm (+/-2.5 mm)\r\nDynamic Rear Ride Height: 80.0 mm (+/-2.5 mm)\r\n\r\nShould you go over or under the ride height targets stated above you will begin to lose overall downforce. It is very important to consider all aspects of the track when aiming for this maximum downforce target. Consider that if the rear ride height increases beyond the target during braking, you will experience both a balance shift forwards and a loss in overall downforce resulting in a destabilizing situation. It is these braking considerations that will govern how closely you can approach this maximum in a real world situation. \r\n\r\nThe optimal configuration for the least total drag is as follows:\r\nRear Wing Angle: -2\r\nDynamic Front Ride Height: 17.5 mm (+/- 2.5 mm)\r\nDynamic Rear Ride Height: 17.5 mm (+/- 2.5 mm)\r\n\r\nFor the majority of tracks, it will be difficult to achieve ride heights low enough to hit these drag targets; however, it is possible at a track such as Daytona. Please keep in mind that your absolute minimums are governed by the road surface and that while aerodynamic drag will decrease as you approach these targets, overall drag may increase if the car starts to make ground contact. It should also be stated that this low drag trim is neither optimal for total downforce nor handling balance. \r\n\r\nWhen adjusting the rear wing angle, the following adjustments should be made to retain aerodynamic balance: \r\n\r\nRear Wing Angle: +1\r\nFront Ride Height: -1.5 mm\r\nOR\r\nRear Ride Height: +4.5 mm\r\n\r\nRear Wing Angle: -1 \r\nFront Ride Height: +1.5 mm\r\nOR \r\nRear Ride Height: -4.5 mm\r\n\r\nIt is also possible to combine adjustments of front and rear ride height together if necessary (such as when lower rear heights cannot be easily achieved), this can result in more overall downforce being retained when reducing wing angle without detrimentally impacting the balance but at the cost of slightly increased aerodynamic drag. \r\n\r\nThese reference values are provided as targets to aim for, however, overall car balance should remain the priority. It may not be possible to achieve a good balance at these targets in certain situations and as such, you should elect to sacrifice some raw performance for a better balance. \r\n\r\nLower Rear Wing Angle = More oversteer, less downforce, less drag, lower cornering speed, higher straight line speed. \r\n\r\nHigher Rear Wing Angle = More understeer, more downforce, more drag, higher cornering speed, lower straight line speed. \r\n\r\n===Chassis Adjustments===\r\n\r\nShould you wish to adjust the underpinning balance of the car without impacting the aero platform significantly in pitch and heave, or adjusting the differential then front and rear adjustable anti-roll bars are available.\r\n\r\nStiffer front ARB -> More Understeer\r\n\r\nSofter front ARB -> More Oversteer\r\n\r\nStiffer rear ARB -> More Oversteer\r\n\r\nSofter rear ARB -> More Understeer\r\n\r\nSofter front AND rear ARB -> Reduced aerodynamic performance, more mechanical grip (good for rough surfaces) and slower response to inputs.\r\n\r\nStiffer front AND rear ARB -> Increased aerodynamic performance (good for fast sweeping corners), less mechanical grip and increased response to inputs.\r\n\r\n===Differential Adjustments===\r\n\r\nTwo adjustment options are available for the differential.   \r\n\r\nMore friction faces -> More off throttle understeer, more on throttle oversteer, less inside wheelspin-up on rough surfaces and kerb strikes.\r\n\r\nLess friction faces -> Less off throttle understeer, less on throttle oversteer, more inside wheelspin-up on rough surfaces and kerb strikes. Typically better at tracks like Spa or those with smooth surfaces and flat kerbing. \r\n\r\nFriction faces are dominant at high input torques such as full throttle, sustained braking or pure coastdown.\r\n\r\nPreload is additive to the total locking torque of the differential and acts as an offset torque which is always present, even at zero input torque. This means that it is more dominant during transition behavior where the differential input torque is near zero, such as at throttle lift and/or during initial trail braking.  \r\n\r\nMore preload -> Less liftoff oversteer, more corner entry stability, more off throttle understeer, more on throttle oversteer. \r\n\r\nLess preload -> More liftoff oversteer, less corner entry stability, less off throttle understeer, less on throttle oversteer.\r\n",
+    "fields": [
+      {
+        "name": "fuelFillToKg",
+        "value": 73.477501
+      },
+      {
+        "name": "leftNightLEDcolorSetting",
+        "value": 2
+      },
+      {
+        "name": "rightNightLEDcolorSetting",
+        "value": 2
+      },
+      {
+        "name": "displayPageSetting",
+        "value": 0
+      },
+      {
+        "name": "rWingSetting",
+        "value": 3
+      },
+      {
+        "name": "aeroDownforceScalar",
+        "value": 1
+      },
+      {
+        "name": "CPxzOffset",
+        "value": -0.02
+      },
+      {
+        "name": "aero_cx_offset",
+        "value": 0.02
+      },
+      {
+        "name": "engineTorqueScalar",
+        "value": 1.07
+      },
+      {
+        "name": "fBarSetting",
+        "value": 10
+      },
+      {
+        "name": "rBarSetting",
+        "value": 10
+      },
+      {
+        "name": "fBarIndex",
+        "value": 0
+      },
+      {
+        "name": "rBarIndex",
+        "value": 0
+      },
+      {
+        "name": "fToeIn",
+        "value": 0.0096
+      },
+      {
+        "name": "lrToeIn",
+        "value": 0.0072
+      },
+      {
+        "name": "rrToeIn",
+        "value": 0.0072
+      },
+      {
+        "name": "fBrakeBarBias",
+        "value": 53
+      },
+      {
+        "name": "brakeMasterCylIndexF",
+        "value": 2
+      },
+      {
+        "name": "brakeMasterCylIndexR",
+        "value": 2
+      },
+      {
+        "name": "brakeMasterCylDiaFm",
+        "value": 0.0178
+      },
+      {
+        "name": "brakeMasterCylDiaRm",
+        "value": 0.0178
+      },
+      {
+        "name": "brakeTorque",
+        "value": 1
+      },
+      {
+        "name": "frictionFaces",
+        "value": 8
+      },
+      {
+        "name": "preLoadDiff",
+        "value": 95
+      },
+      {
+        "name": "driveRampAngle",
+        "value": 65
+      },
+      {
+        "name": "coastRampAngle",
+        "value": 30
+      },
+      {
+        "name": "lfTireColdPressPa",
+        "value": 165387.84375
+      },
+      {
+        "name": "rfTireColdPressPa",
+        "value": 165387.84375
+      },
+      {
+        "name": "lrTireColdPressPa",
+        "value": 165387.84375
+      },
+      {
+        "name": "rrTireColdPressPa",
+        "value": 165387.84375
+      },
+      {
+        "name": "lfSpringRateNpm",
+        "value": 300000
+      },
+      {
+        "name": "rfSpringRateNpm",
+        "value": 300000
+      },
+      {
+        "name": "lrSpringRateNpm",
+        "value": 240000
+      },
+      {
+        "name": "rrSpringRateNpm",
+        "value": 240000
+      },
+      {
+        "name": "lfPerchOffsetm",
+        "value": 0.046
+      },
+      {
+        "name": "rfPerchOffsetm",
+        "value": 0.046
+      },
+      {
+        "name": "lrPerchOffsetm",
+        "value": 0.035
+      },
+      {
+        "name": "rrPerchOffsetm",
+        "value": 0.035
+      },
+      {
+        "name": "lfLowSpeedCompDampSetting",
+        "value": 3
+      },
+      {
+        "name": "rfLowSpeedCompDampSetting",
+        "value": 3
+      },
+      {
+        "name": "lrLowSpeedCompDampSetting",
+        "value": 3
+      },
+      {
+        "name": "rrLowSpeedCompDampSetting",
+        "value": 3
+      },
+      {
+        "name": "lfHighSpeedCompDampSetting",
+        "value": 3
+      },
+      {
+        "name": "rfHighSpeedCompDampSetting",
+        "value": 3
+      },
+      {
+        "name": "lrHighSpeedCompDampSetting",
+        "value": 3
+      },
+      {
+        "name": "rrHighSpeedCompDampSetting",
+        "value": 3
+      },
+      {
+        "name": "lfHSSlopeCompDampSetting",
+        "value": 3
+      },
+      {
+        "name": "rfHSSlopeCompDampSetting",
+        "value": 3
+      },
+      {
+        "name": "lrHSSlopeCompDampSetting",
+        "value": 10
+      },
+      {
+        "name": "rrHSSlopeCompDampSetting",
+        "value": 10
+      },
+      {
+        "name": "lfLowSpeedRbdDampSetting",
+        "value": 3
+      },
+      {
+        "name": "rfLowSpeedRbdDampSetting",
+        "value": 3
+      },
+      {
+        "name": "lrLowSpeedRbdDampSetting",
+        "value": 3
+      },
+      {
+        "name": "rrLowSpeedRbdDampSetting",
+        "value": 3
+      },
+      {
+        "name": "lfHighSpeedRbdDampSetting",
+        "value": 3
+      },
+      {
+        "name": "rfHighSpeedRbdDampSetting",
+        "value": 3
+      },
+      {
+        "name": "lrHighSpeedRbdDampSetting",
+        "value": 3
+      },
+      {
+        "name": "rrHighSpeedRbdDampSetting",
+        "value": 3
+      },
+      {
+        "name": "lfHSSlopeRbdDampSetting",
+        "value": 5
+      },
+      {
+        "name": "rfHSSlopeRbdDampSetting",
+        "value": 5
+      },
+      {
+        "name": "lrHSSlopeRbdDampSetting",
+        "value": 10
+      },
+      {
+        "name": "rrHSSlopeRbdDampSetting",
+        "value": 10
+      },
+      {
+        "name": "lfhubDroll",
+        "value": 7.2
+      },
+      {
+        "name": "lrhubDroll",
+        "value": 3.7
+      },
+      {
+        "name": "rfhubDroll",
+        "value": -7.2
+      },
+      {
+        "name": "rrhubDroll",
+        "value": -3.7
+      },
+      {
+        "name": "lfhubDpitch",
+        "value": -6.5
+      },
+      {
+        "name": "rfhubDpitch",
+        "value": -6.5
+      },
+      {
+        "name": "gearStackSelected",
+        "value": 2
+      },
+      {
+        "name": "tracControlSlip",
+        "value": 7
+      },
+      {
+        "name": "absSlip",
+        "value": 8
+      },
+      {
+        "name": "boostMapSetting",
+        "value": 0
+      },
+      {
+        "name": "fuelMixSetting",
+        "value": 0
+      },
+      {
+        "name": "throttleMapSetting",
+        "value": 0
+      },
+      {
+        "name": "clutchBitePointSetting",
+        "value": 55
+      },
+      {
+        "name": "clutchDisengageDuration",
+        "value": 0.125
+      },
+      {
+        "name": "targetFRHm",
+        "value": 0.046
+      },
+      {
+        "name": "targetRRHm",
+        "value": 0.073
+      }
+    ],
+    "reference": {
+      "label": "iRacing baseline",
+      "contentVersion": "1",
+      "notes": "CC-2023-S1\r\n\r\nIf the setup fails tech inspection, it is likely the ride heights require adjustment. This is performed by using the spring perch offsets at either end of the car. Right clicks (positive) will reduce the ride height while left clicks (negative) will increase the ride height. \r\n\r\nIn the iRacing Setups folder you will find 11 setups.\r\n\r\nBaseline is a 50% fuel load setup which is intended to be safe and versatile for newcomers to the car. This setup will pass tech inspection at all possible fuel loads but does not offer maximum performance.\r\n\r\nSetups labeled '_sprint' have a 45% fuel load, a more aggressive balance and are intended for use where there is either a fuel limitation OR race lengths are approximately 25 to 30 minutes in length. These setups are intended to be used in competition. \r\n\r\nSetups labeled '_endurance' have a 100% fuel load and are for use where no fuel restriction is present and/or race lengths are approximately 1 hour or more in length.\r\n\r\nThe setup titled 'fixed' is the setup used in the fixed setup series and is similar to the high_downforce_sprint setup.\r\n\r\nSetups labeled 'nurburgring_' are built with 70 mm minimum ride heights and are for use solely on the Nürburgring Nordschleife. \r\n\r\nThe setup titled ‘challenge’ is the setup used in the Ferrari Challenge fixed setup series.\r\n\r\nWhile most tracks will trend towards favoring more downforce there can be some instances where reducing rear wing angle for less drag may be beneficial. As a rough guide, you can expect the following downforce trims at the following tracks:\r\n\r\nAutodromo Jose Carlos Pace -  High/Medium\r\nAutodromo Nazionale Monza -  Medium\r\nBarber Motorsports Park -  High\r\nBrands Hatch Circuit -  High\r\nCircuit de Barcelona Catalunya -  High\r\nCircuit de Nevers Magny-Cours -  High/Medium\r\nCircuit de Spa-Francorchamps -  Medium\r\nCircuit des 24 Heures Du Mans -  Medium\r\nDaytona International Speedway -  Low/Medium\r\nDetroit Grand Prix at Belle Isle -  High\r\nFuji International Speedway -  High/Medium\r\nHungaroring -  High\r\nIndianapolis Motor Speedway -  Medium\r\nLime Rock Park -  High\r\nLong Beach Street Circuit -  High\r\nMotorsports Arena Oschersleben -  High\r\nMount Panorama Circuit -  High/Medium\r\nNürburgring Grand-Prix-Strecke -  High\r\nOkayama International Circuit -  High\r\nRoad America -  High/Medium\r\nRudskogen Motorsenter -  High\r\nSebring International Raceway -  High\r\nSilverstone Circuit -  High/Medium\r\nSonoma Raceway -  High\r\nSummit Point Raceway -  High\r\nVirginia International Raceway -  High/Medium\r\nWatkins Glen International -  High/Medium\r\nWeatherTech Raceway at Laguna Seca -  High\r\n\r\nShould you wish to drive at a track not listed it is recommended to start out with the High Downforce setup first before evaluating the other downforce level options. A good indicator of if a track may benefit from a reduction in downforce trim is the maximum speed reached. \r\n\r\nThe following boundaries are suggestions for what trim level may be optimal but please note that other factors such as track design (number of high speed corners, etc), altitude and ambient conditions will also impact your decision here with higher altitude tracks and hotter ambient conditions favoring more downforce. \r\n\r\nMax Speed under 250 km/h (155 mph) - High Downforce\r\nMax Speed 250 to 270 km/h - Medium Downforce \r\nMax Speed over 270 km/h (167 mph) - Low to Minimum Downforce\r\n\r\n===Aerodynamic Targets and Adjustments===\r\n\r\nGT3 cars are very sensitive to small variations in ride heights at both the front and rear axle and this must be kept in mind when making setup adjustments such as static ride heights, corner spring rates and rear wing angle. \r\n\r\nThe optimal configuration for most total downforce is as follows:\r\nRear Wing Angle: +6\r\nDynamic Front Ride Height: 37.5 mm (+/-2.5 mm)\r\nDynamic Rear Ride Height: 80.0 mm (+/-2.5 mm)\r\n\r\nShould you go over or under the ride height targets stated above you will begin to lose overall downforce. It is very important to consider all aspects of the track when aiming for this maximum downforce target. Consider that if the rear ride height increases beyond the target during braking, you will experience both a balance shift forwards and a loss in overall downforce resulting in a destabilizing situation. It is these braking considerations that will govern how closely you can approach this maximum in a real world situation. \r\n\r\nThe optimal configuration for the least total drag is as follows:\r\nRear Wing Angle: -2\r\nDynamic Front Ride Height: 17.5 mm (+/- 2.5 mm)\r\nDynamic Rear Ride Height: 17.5 mm (+/- 2.5 mm)\r\n\r\nFor the majority of tracks, it will be difficult to achieve ride heights low enough to hit these drag targets; however, it is possible at a track such as Daytona. Please keep in mind that your absolute minimums are governed by the road surface and that while aerodynamic drag will decrease as you approach these targets, overall drag may increase if the car starts to make ground contact. It should also be stated that this low drag trim is neither optimal for total downforce nor handling balance. \r\n\r\nWhen adjusting the rear wing angle, the following adjustments should be made to retain aerodynamic balance: \r\n\r\nRear Wing Angle: +1\r\nFront Ride Height: -2.5 mm\r\nOR\r\nRear Ride Height: +5.0 mm\r\n\r\nRear Wing Angle: -1 \r\nFront Ride Height: +2.5 mm\r\nOR \r\nRear Ride Height: -5.0 mm\r\n\r\nIt is also possible to combine adjustments of front and rear ride height together if necessary (such as when lower rear heights cannot be easily achieved), this can result in more overall downforce being retained when reducing wing angle without detrimentally impacting the balance but at the cost of slightly increased aerodynamic drag. \r\n\r\nThese reference values are provided as targets to aim for, however, overall car balance should remain the priority. It may not be possible to achieve a good balance at these targets in certain situations and as such, you should elect to sacrifice some raw performance for a better balance. \r\n\r\nLower Rear Wing Angle = More oversteer, less downforce, less drag, lower cornering speed, higher straight line speed. \r\n\r\nHigher Rear Wing Angle = More understeer, more downforce, more drag, higher cornering speed, lower straight line speed. \r\n\r\n===Chassis Adjustments===\r\n\r\nShould you wish to adjust the underpinning balance of the car without impacting the aero platform significantly in pitch and heave, or adjusting the differential then front and rear adjustable anti-roll bars are available.\r\n\r\nStiffer front ARB -> More Understeer\r\n\r\nSofter front ARB -> More Oversteer\r\n\r\nStiffer rear ARB -> More Oversteer\r\n\r\nSofter rear ARB -> More Understeer\r\n\r\nSofter front AND rear ARB -> Reduced aerodynamic performance, more mechanical grip (good for rough surfaces) and slower response to inputs.\r\n\r\nStiffer front AND rear ARB -> Increased aerodynamic performance (good for fast sweeping corners), less mechanical grip and increased response to inputs.\r\n\r\n===Differential Adjustments===\r\n\r\nTwo adjustment options are available for the differential.   \r\n\r\nMore clutch plates -> More off throttle understeer, more on throttle oversteer, less inside wheelspin-up on rough surfaces and kerb strikes.\r\n\r\nLess clutch plates -> Less off throttle understeer, less on throttle oversteer, more inside wheelspin-up on rough surfaces and kerb strikes. Typically better at tracks like Spa or those with smooth surfaces and flat kerbing. \r\n\r\nClutch plates are dominant at high input torques such as full throttle, sustained braking or pure coastdown.\r\n\r\nPreload is additive to the total locking torque of the differential and acts as an offset torque which is always present, even at zero input torque. This means that it is more dominant during transition behavior where the differential input torque is near zero, such as at throttle lift and/or during initial trail braking.  \r\n\r\nMore preload -> Less liftoff oversteer, more corner entry stability, more off throttle understeer, more on throttle oversteer. \r\n\r\nLess preload -> More liftoff oversteer, less corner entry stability, less off throttle understeer, less on throttle oversteer.\r\n",
+      "fields": [
+        {
+          "name": "fuelFillToKg",
+          "value": 39
+        },
+        {
+          "name": "leftNightLEDcolorSetting",
+          "value": 2
+        },
+        {
+          "name": "rightNightLEDcolorSetting",
+          "value": 2
+        },
+        {
+          "name": "displayPageSetting",
+          "value": 0
+        },
+        {
+          "name": "rWingSetting",
+          "value": 5
+        },
+        {
+          "name": "aeroDownforceScalar",
+          "value": 1
+        },
+        {
+          "name": "CPxzOffset",
+          "value": -0.02
+        },
+        {
+          "name": "aero_cx_offset",
+          "value": 0.02
+        },
+        {
+          "name": "engineTorqueScalar",
+          "value": 1.07
+        },
+        {
+          "name": "fBarSetting",
+          "value": 5
+        },
+        {
+          "name": "rBarSetting",
+          "value": 8
+        },
+        {
+          "name": "fBarIndex",
+          "value": 0
+        },
+        {
+          "name": "rBarIndex",
+          "value": 0
+        },
+        {
+          "name": "fToeIn",
+          "value": 0.002
+        },
+        {
+          "name": "lrToeIn",
+          "value": 0.0082
+        },
+        {
+          "name": "rrToeIn",
+          "value": 0.0082
+        },
+        {
+          "name": "fBrakeBarBias",
+          "value": 53
+        },
+        {
+          "name": "brakeMasterCylIndexF",
+          "value": 2
+        },
+        {
+          "name": "brakeMasterCylIndexR",
+          "value": 2
+        },
+        {
+          "name": "brakeMasterCylDiaFm",
+          "value": 0.0178
+        },
+        {
+          "name": "brakeMasterCylDiaRm",
+          "value": 0.0178
+        },
+        {
+          "name": "brakeTorque",
+          "value": 1
+        },
+        {
+          "name": "numDiffClutchPack",
+          "value": 4
+        },
+        {
+          "name": "preLoadDiff",
+          "value": 65
+        },
+        {
+          "name": "driveRampAngle",
+          "value": 65
+        },
+        {
+          "name": "coastRampAngle",
+          "value": 30
+        },
+        {
+          "name": "lfTireColdPressPa",
+          "value": 165387.84375
+        },
+        {
+          "name": "rfTireColdPressPa",
+          "value": 165387.84375
+        },
+        {
+          "name": "lrTireColdPressPa",
+          "value": 165387.84375
+        },
+        {
+          "name": "rrTireColdPressPa",
+          "value": 165387.84375
+        },
+        {
+          "name": "lfSpringRateNpm",
+          "value": 270000
+        },
+        {
+          "name": "rfSpringRateNpm",
+          "value": 270000
+        },
+        {
+          "name": "lrSpringRateNpm",
+          "value": 210000
+        },
+        {
+          "name": "rrSpringRateNpm",
+          "value": 210000
+        },
+        {
+          "name": "lfPerchOffsetm",
+          "value": 0.0465
+        },
+        {
+          "name": "rfPerchOffsetm",
+          "value": 0.0465
+        },
+        {
+          "name": "lrPerchOffsetm",
+          "value": 0.0265
+        },
+        {
+          "name": "rrPerchOffsetm",
+          "value": 0.0265
+        },
+        {
+          "name": "lfLowSpeedCompDampSetting",
+          "value": 3
+        },
+        {
+          "name": "rfLowSpeedCompDampSetting",
+          "value": 3
+        },
+        {
+          "name": "lrLowSpeedCompDampSetting",
+          "value": 3
+        },
+        {
+          "name": "rrLowSpeedCompDampSetting",
+          "value": 3
+        },
+        {
+          "name": "lfHighSpeedCompDampSetting",
+          "value": 3
+        },
+        {
+          "name": "rfHighSpeedCompDampSetting",
+          "value": 3
+        },
+        {
+          "name": "lrHighSpeedCompDampSetting",
+          "value": 3
+        },
+        {
+          "name": "rrHighSpeedCompDampSetting",
+          "value": 3
+        },
+        {
+          "name": "lfHSSlopeCompDampSetting",
+          "value": 3
+        },
+        {
+          "name": "rfHSSlopeCompDampSetting",
+          "value": 3
+        },
+        {
+          "name": "lrHSSlopeCompDampSetting",
+          "value": 10
+        },
+        {
+          "name": "rrHSSlopeCompDampSetting",
+          "value": 10
+        },
+        {
+          "name": "lfLowSpeedRbdDampSetting",
+          "value": 3
+        },
+        {
+          "name": "rfLowSpeedRbdDampSetting",
+          "value": 3
+        },
+        {
+          "name": "lrLowSpeedRbdDampSetting",
+          "value": 3
+        },
+        {
+          "name": "rrLowSpeedRbdDampSetting",
+          "value": 3
+        },
+        {
+          "name": "lfHighSpeedRbdDampSetting",
+          "value": 3
+        },
+        {
+          "name": "rfHighSpeedRbdDampSetting",
+          "value": 3
+        },
+        {
+          "name": "lrHighSpeedRbdDampSetting",
+          "value": 3
+        },
+        {
+          "name": "rrHighSpeedRbdDampSetting",
+          "value": 3
+        },
+        {
+          "name": "lfHSSlopeRbdDampSetting",
+          "value": 5
+        },
+        {
+          "name": "rfHSSlopeRbdDampSetting",
+          "value": 5
+        },
+        {
+          "name": "lrHSSlopeRbdDampSetting",
+          "value": 10
+        },
+        {
+          "name": "rrHSSlopeRbdDampSetting",
+          "value": 10
+        },
+        {
+          "name": "lfhubDroll",
+          "value": 5.9
+        },
+        {
+          "name": "lrhubDroll",
+          "value": 4.4
+        },
+        {
+          "name": "rfhubDroll",
+          "value": -5.9
+        },
+        {
+          "name": "rrhubDroll",
+          "value": -4.4
+        },
+        {
+          "name": "lfhubDpitch",
+          "value": -3.7
+        },
+        {
+          "name": "rfhubDpitch",
+          "value": -3.7
+        },
+        {
+          "name": "FirstGearIndex",
+          "value": 1
+        },
+        {
+          "name": "SecondGearIndex",
+          "value": 1
+        },
+        {
+          "name": "ThirdGearIndex",
+          "value": 1
+        },
+        {
+          "name": "FourthGearIndex",
+          "value": 1
+        },
+        {
+          "name": "FifthGearIndex",
+          "value": 5
+        },
+        {
+          "name": "SixthGearIndex",
+          "value": 10
+        },
+        {
+          "name": "gearStackSelected",
+          "value": 0
+        },
+        {
+          "name": "tracControlSlip",
+          "value": 5
+        },
+        {
+          "name": "absSlip",
+          "value": 7
+        },
+        {
+          "name": "boostMapSetting",
+          "value": 0
+        },
+        {
+          "name": "fuelMixSetting",
+          "value": 0
+        },
+        {
+          "name": "throttleMapSetting",
+          "value": 0
+        },
+        {
+          "name": "clutchBitePointSetting",
+          "value": 55
+        },
+        {
+          "name": "clutchDisengageDuration",
+          "value": 0.125
+        },
+        {
+          "name": "targetFRHm",
+          "value": 0.045
+        },
+        {
+          "name": "targetRRHm",
+          "value": 0.063
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-mercedes-road-america",
+    "name": "Road America",
+    "carPath": "mercedesamgevogt3",
+    "carName": "Mercedes-AMG GT3 Evo",
+    "carClass": "GT3",
+    "track": "Road America",
+    "sourceFile": "Road America.sto",
+    "credit": "Pavlo Ivanichenko · MIT",
+    "contentVersion": "2",
+    "notes": "CC-2023-S2\r\n\r\nIf the setup fails tech inspection, it is likely the ride heights require adjustment. This is performed by using the spring perch offsets at either end of the car. Right clicks (positive) will reduce the ride height while left clicks (negative) will increase the ride height. \r\n\r\nIn the iRacing Setups folder you will find 10 setups.\r\n\r\nBaseline is a 50% fuel load setup which is intended to be safe and versatile for newcomers to the car. This setup will pass tech inspection at all possible fuel loads but does not offer maximum performance.\r\n\r\nSetups labeled '_sprint' have a 45% fuel load, a more aggressive balance and are intended for use where there is either a fuel limitation OR race lengths are approximately 25 to 30 minutes in length. These setups are intended to be used in competition. \r\n\r\nSetups labeled '_endurance' have a 100% fuel load and are for use where no fuel restriction is present and/or race lengths are approximately 1 hour or more in length.\r\n\r\nThe setup titled 'fixed' is the setup used in the fixed setup series and is similar to the high_downforce_sprint setup.\r\n\r\nSetups labeled 'nurburgring_' are built with 70 mm minimum ride heights and are for use solely on the Nürburgring Nordschleife. \r\n\r\nWhile most tracks will trend towards favoring more downforce there can be some instances where reducing rear wing angle for less drag may be beneficial. As a rough guide, you can expect the following downforce trims at the following tracks:\r\n\r\nAutodromo Jose Carlos Pace -  High/Medium\r\nAutodromo Nazionale Monza -  Medium\r\nBarber Motorsports Park -  High\r\nBrands Hatch Circuit -  High\r\nCircuit de Barcelona Catalunya -  High\r\nCircuit de Nevers Magny-Cours -  High/Medium\r\nCircuit de Spa-Francorchamps -  Medium\r\nCircuit des 24 Heures Du Mans -  Medium\r\nDaytona International Speedway -  Low/Medium\r\nDetroit Grand Prix at Belle Isle -  High\r\nFuji International Speedway -  High/Medium\r\nHungaroring -  High\r\nIndianapolis Motor Speedway -  Medium\r\nLime Rock Park -  High\r\nLong Beach Street Circuit -  High\r\nMotorsports Arena Oschersleben -  High\r\nMount Panorama Circuit -  High/Medium\r\nNürburgring Grand-Prix-Strecke -  High\r\nOkayama International Circuit -  High\r\nRoad America -  High/Medium\r\nRudskogen Motorsenter -  High\r\nSebring International Raceway -  High\r\nSilverstone Circuit -  High/Medium\r\nSonoma Raceway -  High\r\nSummit Point Raceway -  High\r\nVirginia International Raceway -  High/Medium\r\nWatkins Glen International -  High/Medium\r\nWeatherTech Raceway at Laguna Seca -  High\r\n\r\nShould you wish to drive at a track not listed it is recommended to start out with the High Downforce setup first before evaluating the other downforce level options. A good indicator of if a track may benefit from a reduction in downforce trim is the maximum speed reached. \r\n\r\nThe following boundaries are suggestions for what trim level may be optimal but please note that other factors such as track design (number of high speed corners, etc), altitude and ambient conditions will also impact your decision here with higher altitude tracks and hotter ambient conditions favoring more downforce. \r\n\r\nMax Speed under 250 km/h (155 mph) - High Downforce\r\nMax Speed 250 to 270 km/h - Medium Downforce \r\nMax Speed over 270 km/h (167 mph) - Low to Minimum Downforce\r\n\r\n===Aerodynamic Targets and Adjustments===\r\n\r\nGT3 cars are very sensitive to small variations in ride heights at both the front and rear axle and this must be kept in mind when making setup adjustments such as static ride heights, corner spring rates and rear wing angle. \r\n\r\nThe optimal configuration for most total downforce is as follows:\r\nRear Wing Angle: +9\r\nDynamic Front Ride Height: 45.0 mm (+/-2.5 mm)\r\nDynamic Rear Ride Height: 67.5 mm (+/-2.5 mm)\r\n\r\nShould you go over or under the ride height targets stated above you will begin to lose overall downforce. It is very important to consider all aspects of the track when aiming for this maximum downforce target. Consider that if the rear ride height increases beyond the target during braking, you will experience both a balance shift forwards and a loss in overall downforce resulting in a destabilizing situation. It is these braking considerations that will govern how closely you can approach this maximum in a real world situation. \r\n\r\nThe optimal configuration for the least total drag is as follows:\r\nRear Wing Angle: -1\r\nDynamic Front Ride Height: 17.5 mm (+/- 2.5 mm)\r\nDynamic Rear Ride Height: 17.5 mm (+/- 2.5 mm)\r\n\r\nFor the majority of tracks, it will be difficult to achieve ride heights low enough to hit these drag targets; however, it is possible at a track such as Daytona. Please keep in mind that your absolute minimums are governed by the road surface and that while aerodynamic drag will decrease as you approach these targets, overall drag may increase if the car starts to make ground contact. It should also be stated that this low drag trim is neither optimal for total downforce nor handling balance. \r\n\r\nWhen adjusting the rear wing angle, the following adjustments should be made to retain aerodynamic balance: \r\n\r\nRear Wing Angle: +1\r\nFront Ride Height: -2.0 mm\r\nOR\r\nRear Ride Height: +4.0 mm\r\n\r\nRear Wing Angle: -1 \r\nFront Ride Height: +2.0 mm\r\nOR \r\nRear Ride Height: -4.0 mm\r\n\r\nIt is also possible to combine adjustments of front and rear ride height together if necessary (such as when lower rear heights cannot be easily achieved), this can result in more overall downforce being retained when reducing wing angle without detrimentally impacting the balance but at the cost of slightly increased aerodynamic drag. \r\n\r\nThese reference values are provided as targets to aim for, however, overall car balance should remain the priority. It may not be possible to achieve a good balance at these targets in certain situations and as such, you should elect to sacrifice some raw performance for a better balance. \r\n\r\nLower Rear Wing Angle = More oversteer, less downforce, less drag, lower cornering speed, higher straight line speed. \r\n\r\nHigher Rear Wing Angle = More understeer, more downforce, more drag, higher cornering speed, lower straight line speed. \r\n\r\n===Chassis Adjustments===\r\n\r\nShould you wish to adjust the underpinning balance of the car without impacting the aero platform significantly in pitch and heave, or adjusting the differential then front and rear adjustable anti-roll bars are available.\r\n\r\nStiffer front ARB -> More Understeer\r\n\r\nSofter front ARB -> More Oversteer\r\n\r\nStiffer rear ARB -> More Oversteer\r\n\r\nSofter rear ARB -> More Understeer\r\n\r\nSofter front AND rear ARB -> Reduced aerodynamic performance, more mechanical grip (good for rough surfaces) and slower response to inputs.\r\n\r\nStiffer front AND rear ARB -> Increased aerodynamic performance (good for fast sweeping corners), less mechanical grip and increased response to inputs.\r\n\r\n===Differential Adjustments===\r\n\r\nTwo adjustment options are available for the differential.   \r\n\r\nMore clutch plates -> More off throttle understeer, more on throttle oversteer, less inside wheelspin-up on rough surfaces and kerb strikes.\r\n\r\nLess clutch plates -> Less off throttle understeer, less on throttle oversteer, more inside wheelspin-up on rough surfaces and kerb strikes. Typically better at tracks like Spa or those with smooth surfaces and flat kerbing. \r\n\r\nClutch plates are dominant at high input torques such as full throttle, sustained braking or pure coastdown.\r\n\r\nPreload is additive to the total locking torque of the differential and acts as an offset torque which is always present, even at zero input torque. This means that it is more dominant during transition behavior where the differential input torque is near zero, such as at throttle lift and/or during initial trail braking.  \r\n\r\nMore preload -> Less liftoff oversteer, more corner entry stability, more off throttle understeer, more on throttle oversteer. \r\n\r\nLess preload -> More liftoff oversteer, less corner entry stability, less off throttle understeer, less on throttle oversteer.\r\n",
+    "fields": [
+      {
+        "name": "fuelFillToKg",
+        "value": 35.774998
+      },
+      {
+        "name": "rWingSetting",
+        "value": 4.4
+      },
+      {
+        "name": "fBarSetting",
+        "value": 0
+      },
+      {
+        "name": "rBarSetting",
+        "value": 6
+      },
+      {
+        "name": "fToeIn",
+        "value": 0.0047
+      },
+      {
+        "name": "lrToeIn",
+        "value": 0.0043
+      },
+      {
+        "name": "rrToeIn",
+        "value": 0.0043
+      },
+      {
+        "name": "fBrakeBarBias",
+        "value": 52
+      },
+      {
+        "name": "brakeMasterCylIndexF",
+        "value": 4
+      },
+      {
+        "name": "brakeMasterCylIndexR",
+        "value": 4
+      },
+      {
+        "name": "brakeMasterCylDiaFm",
+        "value": 0.0206
+      },
+      {
+        "name": "brakeMasterCylDiaRm",
+        "value": 0.0206
+      },
+      {
+        "name": "brakeTorque",
+        "value": 0
+      },
+      {
+        "name": "numClutches",
+        "value": 4
+      },
+      {
+        "name": "diffPreload",
+        "value": 90
+      },
+      {
+        "name": "driveRampAngle",
+        "value": 60
+      },
+      {
+        "name": "coastRampAngle",
+        "value": 30
+      },
+      {
+        "name": "lfTireColdPressPa",
+        "value": 165388
+      },
+      {
+        "name": "rfTireColdPressPa",
+        "value": 165388
+      },
+      {
+        "name": "lrTireColdPressPa",
+        "value": 165388
+      },
+      {
+        "name": "rrTireColdPressPa",
+        "value": 165388
+      },
+      {
+        "name": "lfSpringRateNpm",
+        "value": 375000
+      },
+      {
+        "name": "rfSpringRateNpm",
+        "value": 375000
+      },
+      {
+        "name": "lrSpringRateNpm",
+        "value": 275000
+      },
+      {
+        "name": "rrSpringRateNpm",
+        "value": 275000
+      },
+      {
+        "name": "lfPerchOffsetm",
+        "value": 0.048
+      },
+      {
+        "name": "rfPerchOffsetm",
+        "value": 0.048
+      },
+      {
+        "name": "lrPerchOffsetm",
+        "value": 0.112
+      },
+      {
+        "name": "rrPerchOffsetm",
+        "value": 0.112
+      },
+      {
+        "name": "lfLowSpeedCompDampSetting",
+        "value": 3
+      },
+      {
+        "name": "rfLowSpeedCompDampSetting",
+        "value": 3
+      },
+      {
+        "name": "lrLowSpeedCompDampSetting",
+        "value": 3
+      },
+      {
+        "name": "rrLowSpeedCompDampSetting",
+        "value": 3
+      },
+      {
+        "name": "lfHighSpeedCompDampSetting",
+        "value": 5
+      },
+      {
+        "name": "rfHighSpeedCompDampSetting",
+        "value": 5
+      },
+      {
+        "name": "lrHighSpeedCompDampSetting",
+        "value": 5
+      },
+      {
+        "name": "rrHighSpeedCompDampSetting",
+        "value": 5
+      },
+      {
+        "name": "lfHSSlopeCompDampSetting",
+        "value": 7
+      },
+      {
+        "name": "rfHSSlopeCompDampSetting",
+        "value": 7
+      },
+      {
+        "name": "lrHSSlopeCompDampSetting",
+        "value": 7
+      },
+      {
+        "name": "rrHSSlopeCompDampSetting",
+        "value": 7
+      },
+      {
+        "name": "lfLowSpeedRbdDampSetting",
+        "value": 7
+      },
+      {
+        "name": "rfLowSpeedRbdDampSetting",
+        "value": 7
+      },
+      {
+        "name": "lrLowSpeedRbdDampSetting",
+        "value": 4
+      },
+      {
+        "name": "rrLowSpeedRbdDampSetting",
+        "value": 4
+      },
+      {
+        "name": "lfHighSpeedRbdDampSetting",
+        "value": 4
+      },
+      {
+        "name": "rfHighSpeedRbdDampSetting",
+        "value": 4
+      },
+      {
+        "name": "lrHighSpeedRbdDampSetting",
+        "value": 5
+      },
+      {
+        "name": "rrHighSpeedRbdDampSetting",
+        "value": 5
+      },
+      {
+        "name": "lfHSSlopeRbdDampSetting",
+        "value": 7
+      },
+      {
+        "name": "rfHSSlopeRbdDampSetting",
+        "value": 7
+      },
+      {
+        "name": "lrHSSlopeRbdDampSetting",
+        "value": 7
+      },
+      {
+        "name": "rrHSSlopeRbdDampSetting",
+        "value": 7
+      },
+      {
+        "name": "lfhubDroll",
+        "value": 2.4
+      },
+      {
+        "name": "lrhubDroll",
+        "value": 4.2
+      },
+      {
+        "name": "rfhubDroll",
+        "value": -2.4
+      },
+      {
+        "name": "rrhubDroll",
+        "value": -4.2
+      },
+      {
+        "name": "lfhubDpitch",
+        "value": 1.8
+      },
+      {
+        "name": "rfhubDpitch",
+        "value": 1.8
+      },
+      {
+        "name": "tracControlSlip",
+        "value": 3
+      },
+      {
+        "name": "absSlip",
+        "value": 3
+      },
+      {
+        "name": "tpsSetting",
+        "value": 11
+      },
+      {
+        "name": "mapSetting",
+        "value": 2
+      },
+      {
+        "name": "clutchBitePointSetting",
+        "value": 55
+      },
+      {
+        "name": "clutchDisengageDuration",
+        "value": 0.125
+      },
+      {
+        "name": "targetFRHm",
+        "value": 0.046
+      },
+      {
+        "name": "targetRRHm",
+        "value": 0.067
+      },
+      {
+        "name": "aero_clf_offset",
+        "value": 0.045
+      },
+      {
+        "name": "engineTorqueScalar",
+        "value": 1.044
+      },
+      {
+        "name": "aero_cx_offset",
+        "value": 0.11
+      },
+      {
+        "name": "aeroDownforceScalar",
+        "value": 0.9972
+      },
+      {
+        "name": "CPxzOffset",
+        "value": -0.112
+      },
+      {
+        "name": "bopMassChange",
+        "value": 0
+      },
+      {
+        "name": "fBarDia",
+        "value": 0
+      },
+      {
+        "name": "rBarDia",
+        "value": 0
+      },
+      {
+        "name": "leftNightLEDcolorSetting",
+        "value": 0
+      },
+      {
+        "name": "rightNightLEDcolorSetting",
+        "value": 0
+      },
+      {
+        "name": "absSwitch",
+        "value": 1
+      },
+      {
+        "name": "displayPageSetting1",
+        "value": 0
+      },
+      {
+        "name": "displayPageSetting",
+        "value": 2
+      },
+      {
+        "name": "enduranceLightPkgSetting",
+        "value": 1
+      },
+      {
+        "name": "driversteeringRatio",
+        "value": 15
+      }
+    ],
+    "reference": {
+      "label": "Hockenheimring setup",
+      "contentVersion": "2",
+      "notes": "CC-2023-S2\r\n\r\nIf the setup fails tech inspection, it is likely the ride heights require adjustment. This is performed by using the spring perch offsets at either end of the car. Right clicks (positive) will reduce the ride height while left clicks (negative) will increase the ride height. \r\n\r\nIn the iRacing Setups folder you will find 10 setups.\r\n\r\nBaseline is a 50% fuel load setup which is intended to be safe and versatile for newcomers to the car. This setup will pass tech inspection at all possible fuel loads but does not offer maximum performance.\r\n\r\nSetups labeled '_sprint' have a 45% fuel load, a more aggressive balance and are intended for use where there is either a fuel limitation OR race lengths are approximately 25 to 30 minutes in length. These setups are intended to be used in competition. \r\n\r\nSetups labeled '_endurance' have a 100% fuel load and are for use where no fuel restriction is present and/or race lengths are approximately 1 hour or more in length.\r\n\r\nThe setup titled 'fixed' is the setup used in the fixed setup series and is similar to the high_downforce_sprint setup.\r\n\r\nSetups labeled 'nurburgring_' are built with 70 mm minimum ride heights and are for use solely on the Nürburgring Nordschleife. \r\n\r\nWhile most tracks will trend towards favoring more downforce there can be some instances where reducing rear wing angle for less drag may be beneficial. As a rough guide, you can expect the following downforce trims at the following tracks:\r\n\r\nAutodromo Jose Carlos Pace -  High/Medium\r\nAutodromo Nazionale Monza -  Medium\r\nBarber Motorsports Park -  High\r\nBrands Hatch Circuit -  High\r\nCircuit de Barcelona Catalunya -  High\r\nCircuit de Nevers Magny-Cours -  High/Medium\r\nCircuit de Spa-Francorchamps -  Medium\r\nCircuit des 24 Heures Du Mans -  Medium\r\nDaytona International Speedway -  Low/Medium\r\nDetroit Grand Prix at Belle Isle -  High\r\nFuji International Speedway -  High/Medium\r\nHungaroring -  High\r\nIndianapolis Motor Speedway -  Medium\r\nLime Rock Park -  High\r\nLong Beach Street Circuit -  High\r\nMotorsports Arena Oschersleben -  High\r\nMount Panorama Circuit -  High/Medium\r\nNürburgring Grand-Prix-Strecke -  High\r\nOkayama International Circuit -  High\r\nRoad America -  High/Medium\r\nRudskogen Motorsenter -  High\r\nSebring International Raceway -  High\r\nSilverstone Circuit -  High/Medium\r\nSonoma Raceway -  High\r\nSummit Point Raceway -  High\r\nVirginia International Raceway -  High/Medium\r\nWatkins Glen International -  High/Medium\r\nWeatherTech Raceway at Laguna Seca -  High\r\n\r\nShould you wish to drive at a track not listed it is recommended to start out with the High Downforce setup first before evaluating the other downforce level options. A good indicator of if a track may benefit from a reduction in downforce trim is the maximum speed reached. \r\n\r\nThe following boundaries are suggestions for what trim level may be optimal but please note that other factors such as track design (number of high speed corners, etc), altitude and ambient conditions will also impact your decision here with higher altitude tracks and hotter ambient conditions favoring more downforce. \r\n\r\nMax Speed under 250 km/h (155 mph) - High Downforce\r\nMax Speed 250 to 270 km/h - Medium Downforce \r\nMax Speed over 270 km/h (167 mph) - Low to Minimum Downforce\r\n\r\n===Aerodynamic Targets and Adjustments===\r\n\r\nGT3 cars are very sensitive to small variations in ride heights at both the front and rear axle and this must be kept in mind when making setup adjustments such as static ride heights, corner spring rates and rear wing angle. \r\n\r\nThe optimal configuration for most total downforce is as follows:\r\nRear Wing Angle: +9\r\nDynamic Front Ride Height: 45.0 mm (+/-2.5 mm)\r\nDynamic Rear Ride Height: 67.5 mm (+/-2.5 mm)\r\n\r\nShould you go over or under the ride height targets stated above you will begin to lose overall downforce. It is very important to consider all aspects of the track when aiming for this maximum downforce target. Consider that if the rear ride height increases beyond the target during braking, you will experience both a balance shift forwards and a loss in overall downforce resulting in a destabilizing situation. It is these braking considerations that will govern how closely you can approach this maximum in a real world situation. \r\n\r\nThe optimal configuration for the least total drag is as follows:\r\nRear Wing Angle: -1\r\nDynamic Front Ride Height: 17.5 mm (+/- 2.5 mm)\r\nDynamic Rear Ride Height: 17.5 mm (+/- 2.5 mm)\r\n\r\nFor the majority of tracks, it will be difficult to achieve ride heights low enough to hit these drag targets; however, it is possible at a track such as Daytona. Please keep in mind that your absolute minimums are governed by the road surface and that while aerodynamic drag will decrease as you approach these targets, overall drag may increase if the car starts to make ground contact. It should also be stated that this low drag trim is neither optimal for total downforce nor handling balance. \r\n\r\nWhen adjusting the rear wing angle, the following adjustments should be made to retain aerodynamic balance: \r\n\r\nRear Wing Angle: +1\r\nFront Ride Height: -2.0 mm\r\nOR\r\nRear Ride Height: +4.0 mm\r\n\r\nRear Wing Angle: -1 \r\nFront Ride Height: +2.0 mm\r\nOR \r\nRear Ride Height: -4.0 mm\r\n\r\nIt is also possible to combine adjustments of front and rear ride height together if necessary (such as when lower rear heights cannot be easily achieved), this can result in more overall downforce being retained when reducing wing angle without detrimentally impacting the balance but at the cost of slightly increased aerodynamic drag. \r\n\r\nThese reference values are provided as targets to aim for, however, overall car balance should remain the priority. It may not be possible to achieve a good balance at these targets in certain situations and as such, you should elect to sacrifice some raw performance for a better balance. \r\n\r\nLower Rear Wing Angle = More oversteer, less downforce, less drag, lower cornering speed, higher straight line speed. \r\n\r\nHigher Rear Wing Angle = More understeer, more downforce, more drag, higher cornering speed, lower straight line speed. \r\n\r\n===Chassis Adjustments===\r\n\r\nShould you wish to adjust the underpinning balance of the car without impacting the aero platform significantly in pitch and heave, or adjusting the differential then front and rear adjustable anti-roll bars are available.\r\n\r\nStiffer front ARB -> More Understeer\r\n\r\nSofter front ARB -> More Oversteer\r\n\r\nStiffer rear ARB -> More Oversteer\r\n\r\nSofter rear ARB -> More Understeer\r\n\r\nSofter front AND rear ARB -> Reduced aerodynamic performance, more mechanical grip (good for rough surfaces) and slower response to inputs.\r\n\r\nStiffer front AND rear ARB -> Increased aerodynamic performance (good for fast sweeping corners), less mechanical grip and increased response to inputs.\r\n\r\n===Differential Adjustments===\r\n\r\nTwo adjustment options are available for the differential.   \r\n\r\nMore clutch plates -> More off throttle understeer, more on throttle oversteer, less inside wheelspin-up on rough surfaces and kerb strikes.\r\n\r\nLess clutch plates -> Less off throttle understeer, less on throttle oversteer, more inside wheelspin-up on rough surfaces and kerb strikes. Typically better at tracks like Spa or those with smooth surfaces and flat kerbing. \r\n\r\nClutch plates are dominant at high input torques such as full throttle, sustained braking or pure coastdown.\r\n\r\nPreload is additive to the total locking torque of the differential and acts as an offset torque which is always present, even at zero input torque. This means that it is more dominant during transition behavior where the differential input torque is near zero, such as at throttle lift and/or during initial trail braking.  \r\n\r\nMore preload -> Less liftoff oversteer, more corner entry stability, more off throttle understeer, more on throttle oversteer. \r\n\r\nLess preload -> More liftoff oversteer, less corner entry stability, less off throttle understeer, less on throttle oversteer.\r\n",
+      "fields": [
+        {
+          "name": "fuelFillToKg",
+          "value": 35.774998
+        },
+        {
+          "name": "rWingSetting",
+          "value": 4.4
+        },
+        {
+          "name": "fBarSetting",
+          "value": 0
+        },
+        {
+          "name": "rBarSetting",
+          "value": 6
+        },
+        {
+          "name": "fToeIn",
+          "value": 0.0047
+        },
+        {
+          "name": "lrToeIn",
+          "value": 0.0043
+        },
+        {
+          "name": "rrToeIn",
+          "value": 0.0043
+        },
+        {
+          "name": "fBrakeBarBias",
+          "value": 52
+        },
+        {
+          "name": "brakeMasterCylIndexF",
+          "value": 4
+        },
+        {
+          "name": "brakeMasterCylIndexR",
+          "value": 4
+        },
+        {
+          "name": "brakeMasterCylDiaFm",
+          "value": 0.0206
+        },
+        {
+          "name": "brakeMasterCylDiaRm",
+          "value": 0.0206
+        },
+        {
+          "name": "brakeTorque",
+          "value": 0
+        },
+        {
+          "name": "numClutches",
+          "value": 4
+        },
+        {
+          "name": "diffPreload",
+          "value": 80
+        },
+        {
+          "name": "driveRampAngle",
+          "value": 60
+        },
+        {
+          "name": "coastRampAngle",
+          "value": 30
+        },
+        {
+          "name": "lfTireColdPressPa",
+          "value": 165388
+        },
+        {
+          "name": "rfTireColdPressPa",
+          "value": 165388
+        },
+        {
+          "name": "lrTireColdPressPa",
+          "value": 165388
+        },
+        {
+          "name": "rrTireColdPressPa",
+          "value": 165388
+        },
+        {
+          "name": "lfSpringRateNpm",
+          "value": 375000
+        },
+        {
+          "name": "rfSpringRateNpm",
+          "value": 375000
+        },
+        {
+          "name": "lrSpringRateNpm",
+          "value": 275000
+        },
+        {
+          "name": "rrSpringRateNpm",
+          "value": 275000
+        },
+        {
+          "name": "lfPerchOffsetm",
+          "value": 0.0485
+        },
+        {
+          "name": "rfPerchOffsetm",
+          "value": 0.0485
+        },
+        {
+          "name": "lrPerchOffsetm",
+          "value": 0.113
+        },
+        {
+          "name": "rrPerchOffsetm",
+          "value": 0.113
+        },
+        {
+          "name": "lfLowSpeedCompDampSetting",
+          "value": 3
+        },
+        {
+          "name": "rfLowSpeedCompDampSetting",
+          "value": 3
+        },
+        {
+          "name": "lrLowSpeedCompDampSetting",
+          "value": 3
+        },
+        {
+          "name": "rrLowSpeedCompDampSetting",
+          "value": 3
+        },
+        {
+          "name": "lfHighSpeedCompDampSetting",
+          "value": 5
+        },
+        {
+          "name": "rfHighSpeedCompDampSetting",
+          "value": 5
+        },
+        {
+          "name": "lrHighSpeedCompDampSetting",
+          "value": 5
+        },
+        {
+          "name": "rrHighSpeedCompDampSetting",
+          "value": 5
+        },
+        {
+          "name": "lfHSSlopeCompDampSetting",
+          "value": 7
+        },
+        {
+          "name": "rfHSSlopeCompDampSetting",
+          "value": 7
+        },
+        {
+          "name": "lrHSSlopeCompDampSetting",
+          "value": 7
+        },
+        {
+          "name": "rrHSSlopeCompDampSetting",
+          "value": 7
+        },
+        {
+          "name": "lfLowSpeedRbdDampSetting",
+          "value": 7
+        },
+        {
+          "name": "rfLowSpeedRbdDampSetting",
+          "value": 7
+        },
+        {
+          "name": "lrLowSpeedRbdDampSetting",
+          "value": 4
+        },
+        {
+          "name": "rrLowSpeedRbdDampSetting",
+          "value": 4
+        },
+        {
+          "name": "lfHighSpeedRbdDampSetting",
+          "value": 4
+        },
+        {
+          "name": "rfHighSpeedRbdDampSetting",
+          "value": 4
+        },
+        {
+          "name": "lrHighSpeedRbdDampSetting",
+          "value": 5
+        },
+        {
+          "name": "rrHighSpeedRbdDampSetting",
+          "value": 5
+        },
+        {
+          "name": "lfHSSlopeRbdDampSetting",
+          "value": 7
+        },
+        {
+          "name": "rfHSSlopeRbdDampSetting",
+          "value": 7
+        },
+        {
+          "name": "lrHSSlopeRbdDampSetting",
+          "value": 7
+        },
+        {
+          "name": "rrHSSlopeRbdDampSetting",
+          "value": 7
+        },
+        {
+          "name": "lfhubDroll",
+          "value": 2.4
+        },
+        {
+          "name": "lrhubDroll",
+          "value": 4.2
+        },
+        {
+          "name": "rfhubDroll",
+          "value": -2.4
+        },
+        {
+          "name": "rrhubDroll",
+          "value": -4.2
+        },
+        {
+          "name": "lfhubDpitch",
+          "value": 1.8
+        },
+        {
+          "name": "rfhubDpitch",
+          "value": 1.8
+        },
+        {
+          "name": "tracControlSlip",
+          "value": 3
+        },
+        {
+          "name": "absSlip",
+          "value": 3
+        },
+        {
+          "name": "tpsSetting",
+          "value": 11
+        },
+        {
+          "name": "mapSetting",
+          "value": 2
+        },
+        {
+          "name": "clutchBitePointSetting",
+          "value": 55
+        },
+        {
+          "name": "clutchDisengageDuration",
+          "value": 0.125
+        },
+        {
+          "name": "targetFRHm",
+          "value": 0.046
+        },
+        {
+          "name": "targetRRHm",
+          "value": 0.067
+        },
+        {
+          "name": "aero_clf_offset",
+          "value": 0.045
+        },
+        {
+          "name": "engineTorqueScalar",
+          "value": 1.044
+        },
+        {
+          "name": "aero_cx_offset",
+          "value": 0.11
+        },
+        {
+          "name": "aeroDownforceScalar",
+          "value": 0.9972
+        },
+        {
+          "name": "CPxzOffset",
+          "value": -0.112
+        },
+        {
+          "name": "bopMassChange",
+          "value": 0
+        },
+        {
+          "name": "fBarDia",
+          "value": 0
+        },
+        {
+          "name": "rBarDia",
+          "value": 0
+        },
+        {
+          "name": "leftNightLEDcolorSetting",
+          "value": 6
+        },
+        {
+          "name": "rightNightLEDcolorSetting",
+          "value": 6
+        },
+        {
+          "name": "absSwitch",
+          "value": 1
+        },
+        {
+          "name": "displayPageSetting1",
+          "value": 0
+        },
+        {
+          "name": "displayPageSetting",
+          "value": 2
+        },
+        {
+          "name": "enduranceLightPkgSetting",
+          "value": 1
+        },
+        {
+          "name": "driversteeringRatio",
+          "value": 15
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-porsche-daytona",
+    "name": "Daytona Road",
+    "carPath": "porsche911rgt3",
+    "carName": "Porsche 911 GT3 R",
+    "carClass": "GT3",
+    "track": "Daytona Road Course",
+    "sourceFile": "Daytona Road.sto",
+    "credit": "Pavlo Ivanichenko · MIT",
+    "contentVersion": "1",
+    "notes": "CC-2023-S2\r\n\r\nIf the setup fails tech inspection, it is likely the ride heights require adjustment. This is performed by using the spring perch offsets at either end of the car. Right clicks (positive) will reduce the ride height while left clicks (negative) will increase the ride height. \r\n\r\nIn the iRacing Setups folder you will find 10 setups.\r\n\r\nBaseline is a 50% fuel load setup which is intended to be safe and versatile for newcomers to the car. This setup will pass tech inspection at all possible fuel loads but does not offer maximum performance.\r\n\r\nSetups labeled '_sprint' have a 45% fuel load, a more aggressive balance and are intended for use where there is either a fuel limitation OR race lengths are approximately 25 to 30 minutes in length. These setups are intended to be used in competition. \r\n\r\nSetups labeled '_endurance' have a 100% fuel load and are for use where no fuel restriction is present and/or race lengths are approximately 1 hour or more in length.\r\n\r\nThe setup titled 'fixed' is the setup used in the fixed setup series and is similar to the high_downforce_sprint setup.\r\n\r\nSetups labeled 'nurburgring_' are built with 70 mm minimum ride heights and are for use solely on the Nürburgring Nordschleife. \r\n\r\nWhile most tracks will trend towards favoring more downforce there can be some instances where reducing rear wing angle for less drag may be beneficial. As a rough guide, you can expect the following downforce trims at the following tracks:\r\n\r\nAutodromo Jose Carlos Pace -  High/Medium\r\nAutodromo Nazionale Monza -  Medium\r\nBarber Motorsports Park -  High\r\nBrands Hatch Circuit -  High\r\nCircuit de Barcelona Catalunya -  High\r\nCircuit de Nevers Magny-Cours -  High/Medium\r\nCircuit de Spa-Francorchamps -  Medium\r\nCircuit des 24 Heures Du Mans -  Medium\r\nDaytona International Speedway -  Low/Medium\r\nDetroit Grand Prix at Belle Isle -  High\r\nFuji International Speedway -  High/Medium\r\nHungaroring -  High\r\nIndianapolis Motor Speedway -  Medium\r\nLime Rock Park -  High\r\nLong Beach Street Circuit -  High\r\nMotorsports Arena Oschersleben -  High\r\nMount Panorama Circuit -  High/Medium\r\nNürburgring Grand-Prix-Strecke -  High\r\nOkayama International Circuit -  High\r\nRoad America -  High/Medium\r\nRudskogen Motorsenter -  High\r\nSebring International Raceway -  High\r\nSilverstone Circuit -  High/Medium\r\nSonoma Raceway -  High\r\nSummit Point Raceway -  High\r\nVirginia International Raceway -  High/Medium\r\nWatkins Glen International -  High/Medium\r\nWeatherTech Raceway at Laguna Seca -  High\r\n\r\nShould you wish to drive at a track not listed it is recommended to start out with the High Downforce setup first before evaluating the other downforce level options. A good indicator of if a track may benefit from a reduction in downforce trim is the maximum speed reached. \r\n\r\nThe following boundaries are suggestions for what trim level may be optimal but please note that other factors such as track design (number of high speed corners, etc), altitude and ambient conditions will also impact your decision here with higher altitude tracks and hotter ambient conditions favoring more downforce. \r\n\r\nMax Speed under 250 km/h (155 mph) - High Downforce\r\nMax Speed 250 to 270 km/h - Medium Downforce \r\nMax Speed over 270 km/h (167 mph) - Low to Minimum Downforce\r\n\r\n===Aerodynamic Targets and Adjustments===\r\n\r\nGT3 cars are very sensitive to small variations in ride heights at both the front and rear axle and this must be kept in mind when making setup adjustments such as static ride heights, corner spring rates and rear wing angle. \r\n\r\nThe optimal configuration for most total downforce is as follows:\r\nRear Wing Angle: +9\r\nDynamic Front Ride Height: 40.0 mm (+/-2.5 mm)\r\nDynamic Rear Ride Height: 70.0 mm (+/-2.5 mm)\r\n\r\nShould you go over or under the ride height targets stated above you will begin to lose overall downforce. It is very important to consider all aspects of the track when aiming for this maximum downforce target. Consider that if the rear ride height increases beyond the target during braking, you will experience both a balance shift forwards and a loss in overall downforce resulting in a destabilizing situation. It is these braking considerations that will govern how closely you can approach this maximum in a real world situation. \r\n\r\nThe optimal configuration for the least total drag is as follows:\r\nRear Wing Angle: -1\r\nDynamic Front Ride Height: 17.5 mm (+/- 2.5 mm)\r\nDynamic Rear Ride Height: 17.5 mm (+/- 2.5 mm)\r\n\r\nFor the majority of tracks, it will be difficult to achieve ride heights low enough to hit these drag targets; however, it is possible at a track such as Daytona. Please keep in mind that your absolute minimums are governed by the road surface and that while aerodynamic drag will decrease as you approach these targets, overall drag may increase if the car starts to make ground contact. It should also be stated that this low drag trim is neither optimal for total downforce nor handling balance. \r\n\r\nWhen adjusting the rear wing angle, the following adjustments should be made to retain aerodynamic balance: \r\n\r\nRear Wing Angle: +1\r\nFront Ride Height: -2.0 mm\r\nOR\r\nRear Ride Height: +4.0 mm\r\n\r\nRear Wing Angle: -1 \r\nFront Ride Height: +2.0 mm\r\nOR \r\nRear Ride Height: -4.0 mm\r\n\r\nIt is also possible to combine adjustments of front and rear ride height together if necessary (such as when lower rear heights cannot be easily achieved), this can result in more overall downforce being retained when reducing wing angle without detrimentally impacting the balance but at the cost of slightly increased aerodynamic drag. \r\n\r\nThese reference values are provided as targets to aim for, however, overall car balance should remain the priority. It may not be possible to achieve a good balance at these targets in certain situations and as such, you should elect to sacrifice some raw performance for a better balance. \r\n\r\nLower Rear Wing Angle = More oversteer, less downforce, less drag, lower cornering speed, higher straight line speed. \r\n\r\nHigher Rear Wing Angle = More understeer, more downforce, more drag, higher cornering speed, lower straight line speed. \r\n\r\n===Chassis Adjustments===\r\n\r\nShould you wish to adjust the underpinning balance of the car without impacting the aero platform significantly in pitch and heave, or adjusting the differential then front and rear adjustable anti-roll bars are available.\r\n\r\nStiffer front ARB -> More Understeer\r\n\r\nSofter front ARB -> More Oversteer\r\n\r\nStiffer rear ARB -> More Oversteer\r\n\r\nSofter rear ARB -> More Understeer\r\n\r\nSofter front AND rear ARB -> Reduced aerodynamic performance, more mechanical grip (good for rough surfaces) and slower response to inputs.\r\n\r\nStiffer front AND rear ARB -> Increased aerodynamic performance (good for fast sweeping corners), less mechanical grip and increased response to inputs.\r\n\r\n===Differential Adjustments===\r\n\r\nTwo adjustment options are available for the differential.   \r\n\r\nMore clutch plates -> More off throttle understeer, more on throttle oversteer, less inside wheelspin-up on rough surfaces and kerb strikes.\r\n\r\nLess clutch plates -> Less off throttle understeer, less on throttle oversteer, more inside wheelspin-up on rough surfaces and kerb strikes. Typically better at tracks like Spa or those with smooth surfaces and flat kerbing. \r\n\r\nClutch plates are dominant at high input torques such as full throttle, sustained braking or pure coastdown.\r\n\r\nPreload is additive to the total locking torque of the differential and acts as an offset torque which is always present, even at zero input torque. This means that it is more dominant during transition behavior where the differential input torque is near zero, such as at throttle lift and/or during initial trail braking.  \r\n\r\nMore preload -> Less liftoff oversteer, more corner entry stability, more off throttle understeer, more on throttle oversteer. \r\n\r\nLess preload -> More liftoff oversteer, less corner entry stability, less off throttle understeer, less on throttle oversteer.\r\n",
+    "fields": [
+      {
+        "name": "fuelFillToKg",
+        "value": 33.075001
+      },
+      {
+        "name": "fuelUsedLapTargetKg",
+        "value": 2.775
+      },
+      {
+        "name": "nightLEDcolorSetting",
+        "value": 2
+      },
+      {
+        "name": "displayPageSetting",
+        "value": 1
+      },
+      {
+        "name": "throttleShapeSetting",
+        "value": 4
+      },
+      {
+        "name": "rWingSetting",
+        "value": 0.4
+      },
+      {
+        "name": "rWingGfSetting",
+        "value": 0
+      },
+      {
+        "name": "aeroDownforceScalar",
+        "value": 1.007
+      },
+      {
+        "name": "CPxzOffset",
+        "value": -0.297
+      },
+      {
+        "name": "aero_cx_offset",
+        "value": 0.03
+      },
+      {
+        "name": "engineTorqueScalar",
+        "value": 1.05
+      },
+      {
+        "name": "fBarDia",
+        "value": 0
+      },
+      {
+        "name": "rBarDia",
+        "value": 0
+      },
+      {
+        "name": "fBarSetting",
+        "value": 6
+      },
+      {
+        "name": "rBarSetting",
+        "value": 6
+      },
+      {
+        "name": "fToeIn",
+        "value": 0.005
+      },
+      {
+        "name": "lrToeIn",
+        "value": 0.0067
+      },
+      {
+        "name": "rrToeIn",
+        "value": 0.0067
+      },
+      {
+        "name": "fBrakeBarBias",
+        "value": 50
+      },
+      {
+        "name": "brakeMasterCylIndexF",
+        "value": 4
+      },
+      {
+        "name": "brakeMasterCylIndexR",
+        "value": 4
+      },
+      {
+        "name": "brakeMasterCylDiaFm",
+        "value": 0.0206
+      },
+      {
+        "name": "brakeMasterCylDiaRm",
+        "value": 0.0206
+      },
+      {
+        "name": "brakeTorque",
+        "value": 1
+      },
+      {
+        "name": "numClutches",
+        "value": 4
+      },
+      {
+        "name": "diffPreload",
+        "value": 110
+      },
+      {
+        "name": "driveRampAngle",
+        "value": 70
+      },
+      {
+        "name": "coastRampAngle",
+        "value": 26
+      },
+      {
+        "name": "lfTireColdPressPa",
+        "value": 165387.84375
+      },
+      {
+        "name": "rfTireColdPressPa",
+        "value": 165387.84375
+      },
+      {
+        "name": "lrTireColdPressPa",
+        "value": 165387.84375
+      },
+      {
+        "name": "rrTireColdPressPa",
+        "value": 165387.84375
+      },
+      {
+        "name": "lfSpringRateNpm",
+        "value": 200000
+      },
+      {
+        "name": "rfSpringRateNpm",
+        "value": 200000
+      },
+      {
+        "name": "lrSpringRateNpm",
+        "value": 400000
+      },
+      {
+        "name": "rrSpringRateNpm",
+        "value": 400000
+      },
+      {
+        "name": "lfPerchOffsetm",
+        "value": 0.0585
+      },
+      {
+        "name": "rfPerchOffsetm",
+        "value": 0.0585
+      },
+      {
+        "name": "lrPerchOffsetm",
+        "value": 0.0935
+      },
+      {
+        "name": "rrPerchOffsetm",
+        "value": 0.0935
+      },
+      {
+        "name": "lfPackerThicknessm",
+        "value": 0
+      },
+      {
+        "name": "rfPackerThicknessm",
+        "value": 0
+      },
+      {
+        "name": "lrPackerThicknessm",
+        "value": 0
+      },
+      {
+        "name": "rrPackerThicknessm",
+        "value": 0
+      },
+      {
+        "name": "lfLowSpeedCompDampSetting",
+        "value": 0
+      },
+      {
+        "name": "rfLowSpeedCompDampSetting",
+        "value": 0
+      },
+      {
+        "name": "lrLowSpeedCompDampSetting",
+        "value": -3
+      },
+      {
+        "name": "rrLowSpeedCompDampSetting",
+        "value": -3
+      },
+      {
+        "name": "lfHighSpeedCompDampSetting",
+        "value": -12
+      },
+      {
+        "name": "rfHighSpeedCompDampSetting",
+        "value": -12
+      },
+      {
+        "name": "lrHighSpeedCompDampSetting",
+        "value": -12
+      },
+      {
+        "name": "rrHighSpeedCompDampSetting",
+        "value": -12
+      },
+      {
+        "name": "lfLowSpeedRbdDampSetting",
+        "value": -3
+      },
+      {
+        "name": "rfLowSpeedRbdDampSetting",
+        "value": -3
+      },
+      {
+        "name": "lrLowSpeedRbdDampSetting",
+        "value": 0
+      },
+      {
+        "name": "rrLowSpeedRbdDampSetting",
+        "value": 0
+      },
+      {
+        "name": "lfHighSpeedRbdDampSetting",
+        "value": -12
+      },
+      {
+        "name": "rfHighSpeedRbdDampSetting",
+        "value": -12
+      },
+      {
+        "name": "lrHighSpeedRbdDampSetting",
+        "value": -12
+      },
+      {
+        "name": "rrHighSpeedRbdDampSetting",
+        "value": -12
+      },
+      {
+        "name": "lfHSSlopeCompDampSetting",
+        "value": 3
+      },
+      {
+        "name": "rfHSSlopeCompDampSetting",
+        "value": 3
+      },
+      {
+        "name": "lrHSSlopeCompDampSetting",
+        "value": 10
+      },
+      {
+        "name": "rrHSSlopeCompDampSetting",
+        "value": 10
+      },
+      {
+        "name": "lfHSSlopeRbdDampSetting",
+        "value": 5
+      },
+      {
+        "name": "rfHSSlopeRbdDampSetting",
+        "value": 5
+      },
+      {
+        "name": "lrHSSlopeRbdDampSetting",
+        "value": 10
+      },
+      {
+        "name": "rrHSSlopeRbdDampSetting",
+        "value": 10
+      },
+      {
+        "name": "lfhubDroll",
+        "value": 3.9
+      },
+      {
+        "name": "lrhubDroll",
+        "value": 2.4
+      },
+      {
+        "name": "rfhubDroll",
+        "value": -3.9
+      },
+      {
+        "name": "rrhubDroll",
+        "value": -2.4
+      },
+      {
+        "name": "lfhubDpitch",
+        "value": -3.6
+      },
+      {
+        "name": "rfhubDpitch",
+        "value": -3.6
+      },
+      {
+        "name": "SixthGearIndex",
+        "value": 0
+      },
+      {
+        "name": "FinalDriveIndex",
+        "value": 0
+      },
+      {
+        "name": "tracControlSlip",
+        "value": 5
+      },
+      {
+        "name": "tracControlLatSlip",
+        "value": 5
+      },
+      {
+        "name": "absSlip",
+        "value": 7
+      },
+      {
+        "name": "fuelMapSetting",
+        "value": 4
+      },
+      {
+        "name": "clutchBitePointSetting",
+        "value": 55
+      },
+      {
+        "name": "clutchDisengageDuration",
+        "value": 0.125
+      },
+      {
+        "name": "targetFRHm",
+        "value": 0.044
+      },
+      {
+        "name": "targetRRHm",
+        "value": 0.039
+      }
+    ],
+    "reference": {
+      "label": "Long Beach setup",
+      "contentVersion": "1",
+      "notes": "CC-2023-S1\r\n\r\nIf the setup fails tech inspection, it is likely the ride heights require adjustment. This is performed by using the spring perch offsets at either end of the car. Right clicks (positive) will reduce the ride height while left clicks (negative) will increase the ride height. \r\n\r\nIn the iRacing Setups folder you will find 10 setups.\r\n\r\nBaseline is a 50% fuel load setup which is intended to be safe and versatile for newcomers to the car. This setup will pass tech inspection at all possible fuel loads but does not offer maximum performance.\r\n\r\nSetups labeled '_sprint' have a 45% fuel load, a more aggressive balance and are intended for use where there is either a fuel limitation OR race lengths are approximately 25 to 30 minutes in length. These setups are intended to be used in competition. \r\n\r\nSetups labeled '_endurance' have a 100% fuel load and are for use where no fuel restriction is present and/or race lengths are approximately 1 hour or more in length.\r\n\r\nThe setup titled 'fixed' is the setup used in the fixed setup series and is similar to the high_downforce_sprint setup.\r\n\r\nSetups labeled 'nurburgring_' are built with 70 mm minimum ride heights and are for use solely on the Nürburgring Nordschleife. \r\n\r\nWhile most tracks will trend towards favoring more downforce there can be some instances where reducing rear wing angle for less drag may be beneficial. As a rough guide, you can expect the following downforce trims at the following tracks:\r\n\r\nAutodromo Jose Carlos Pace -  High/Medium\r\nAutodromo Nazionale Monza -  Medium\r\nBarber Motorsports Park -  High\r\nBrands Hatch Circuit -  High\r\nCircuit de Barcelona Catalunya -  High\r\nCircuit de Nevers Magny-Cours -  High/Medium\r\nCircuit de Spa-Francorchamps -  Medium\r\nCircuit des 24 Heures Du Mans -  Medium\r\nDaytona International Speedway -  Low/Medium\r\nDetroit Grand Prix at Belle Isle -  High\r\nFuji International Speedway -  High/Medium\r\nHungaroring -  High\r\nIndianapolis Motor Speedway -  Medium\r\nLime Rock Park -  High\r\nLong Beach Street Circuit -  High\r\nMotorsports Arena Oschersleben -  High\r\nMount Panorama Circuit -  High/Medium\r\nNürburgring Grand-Prix-Strecke -  High\r\nOkayama International Circuit -  High\r\nRoad America -  High/Medium\r\nRudskogen Motorsenter -  High\r\nSebring International Raceway -  High\r\nSilverstone Circuit -  High/Medium\r\nSonoma Raceway -  High\r\nSummit Point Raceway -  High\r\nVirginia International Raceway -  High/Medium\r\nWatkins Glen International -  High/Medium\r\nWeatherTech Raceway at Laguna Seca -  High\r\n\r\nShould you wish to drive at a track not listed it is recommended to start out with the High Downforce setup first before evaluating the other downforce level options. A good indicator of if a track may benefit from a reduction in downforce trim is the maximum speed reached. \r\n\r\nThe following boundaries are suggestions for what trim level may be optimal but please note that other factors such as track design (number of high speed corners, etc), altitude and ambient conditions will also impact your decision here with higher altitude tracks and hotter ambient conditions favoring more downforce. \r\n\r\nMax Speed under 250 km/h (155 mph) - High Downforce\r\nMax Speed 250 to 270 km/h - Medium Downforce \r\nMax Speed over 270 km/h (167 mph) - Low to Minimum Downforce\r\n\r\n===Aerodynamic Targets and Adjustments===\r\n\r\nGT3 cars are very sensitive to small variations in ride heights at both the front and rear axle and this must be kept in mind when making setup adjustments such as static ride heights, corner spring rates and rear wing angle. \r\n\r\nThe optimal configuration for most total downforce is as follows:\r\nRear Wing Angle: +9\r\nDynamic Front Ride Height: 40.0 mm (+/-2.5 mm)\r\nDynamic Rear Ride Height: 70.0 mm (+/-2.5 mm)\r\n\r\nShould you go over or under the ride height targets stated above you will begin to lose overall downforce. It is very important to consider all aspects of the track when aiming for this maximum downforce target. Consider that if the rear ride height increases beyond the target during braking, you will experience both a balance shift forwards and a loss in overall downforce resulting in a destabilizing situation. It is these braking considerations that will govern how closely you can approach this maximum in a real world situation. \r\n\r\nThe optimal configuration for the least total drag is as follows:\r\nRear Wing Angle: -1\r\nDynamic Front Ride Height: 17.5 mm (+/- 2.5 mm)\r\nDynamic Rear Ride Height: 17.5 mm (+/- 2.5 mm)\r\n\r\nFor the majority of tracks, it will be difficult to achieve ride heights low enough to hit these drag targets; however, it is possible at a track such as Daytona. Please keep in mind that your absolute minimums are governed by the road surface and that while aerodynamic drag will decrease as you approach these targets, overall drag may increase if the car starts to make ground contact. It should also be stated that this low drag trim is neither optimal for total downforce nor handling balance. \r\n\r\nWhen adjusting the rear wing angle, the following adjustments should be made to retain aerodynamic balance: \r\n\r\nRear Wing Angle: +1\r\nFront Ride Height: -2.0 mm\r\nOR\r\nRear Ride Height: +4.0 mm\r\n\r\nRear Wing Angle: -1 \r\nFront Ride Height: +2.0 mm\r\nOR \r\nRear Ride Height: -4.0 mm\r\n\r\nIt is also possible to combine adjustments of front and rear ride height together if necessary (such as when lower rear heights cannot be easily achieved), this can result in more overall downforce being retained when reducing wing angle without detrimentally impacting the balance but at the cost of slightly increased aerodynamic drag. \r\n\r\nThese reference values are provided as targets to aim for, however, overall car balance should remain the priority. It may not be possible to achieve a good balance at these targets in certain situations and as such, you should elect to sacrifice some raw performance for a better balance. \r\n\r\nLower Rear Wing Angle = More oversteer, less downforce, less drag, lower cornering speed, higher straight line speed. \r\n\r\nHigher Rear Wing Angle = More understeer, more downforce, more drag, higher cornering speed, lower straight line speed. \r\n\r\n===Chassis Adjustments===\r\n\r\nShould you wish to adjust the underpinning balance of the car without impacting the aero platform significantly in pitch and heave, or adjusting the differential then front and rear adjustable anti-roll bars are available.\r\n\r\nStiffer front ARB -> More Understeer\r\n\r\nSofter front ARB -> More Oversteer\r\n\r\nStiffer rear ARB -> More Oversteer\r\n\r\nSofter rear ARB -> More Understeer\r\n\r\nSofter front AND rear ARB -> Reduced aerodynamic performance, more mechanical grip (good for rough surfaces) and slower response to inputs.\r\n\r\nStiffer front AND rear ARB -> Increased aerodynamic performance (good for fast sweeping corners), less mechanical grip and increased response to inputs.\r\n\r\n===Differential Adjustments===\r\n\r\nTwo adjustment options are available for the differential.   \r\n\r\nMore clutch plates -> More off throttle understeer, more on throttle oversteer, less inside wheelspin-up on rough surfaces and kerb strikes.\r\n\r\nLess clutch plates -> Less off throttle understeer, less on throttle oversteer, more inside wheelspin-up on rough surfaces and kerb strikes. Typically better at tracks like Spa or those with smooth surfaces and flat kerbing. \r\n\r\nClutch plates are dominant at high input torques such as full throttle, sustained braking or pure coastdown.\r\n\r\nPreload is additive to the total locking torque of the differential and acts as an offset torque which is always present, even at zero input torque. This means that it is more dominant during transition behavior where the differential input torque is near zero, such as at throttle lift and/or during initial trail braking.  \r\n\r\nMore preload -> Less liftoff oversteer, more corner entry stability, more off throttle understeer, more on throttle oversteer. \r\n\r\nLess preload -> More liftoff oversteer, less corner entry stability, less off throttle understeer, less on throttle oversteer.\r\n",
+      "fields": [
+        {
+          "name": "fuelFillToKg",
+          "value": 33.075001
+        },
+        {
+          "name": "fuelUsedLapTargetKg",
+          "value": 2.775
+        },
+        {
+          "name": "nightLEDcolorSetting",
+          "value": 2
+        },
+        {
+          "name": "displayPageSetting",
+          "value": 1
+        },
+        {
+          "name": "throttleShapeSetting",
+          "value": 4
+        },
+        {
+          "name": "rWingSetting",
+          "value": 4.4
+        },
+        {
+          "name": "rWingGfSetting",
+          "value": 0
+        },
+        {
+          "name": "aeroDownforceScalar",
+          "value": 1.007
+        },
+        {
+          "name": "CPxzOffset",
+          "value": -0.297
+        },
+        {
+          "name": "aero_cx_offset",
+          "value": 0.03
+        },
+        {
+          "name": "engineTorqueScalar",
+          "value": 1.05
+        },
+        {
+          "name": "fBarDia",
+          "value": 0
+        },
+        {
+          "name": "rBarDia",
+          "value": 0
+        },
+        {
+          "name": "fBarSetting",
+          "value": 2
+        },
+        {
+          "name": "rBarSetting",
+          "value": 3
+        },
+        {
+          "name": "fToeIn",
+          "value": 0.0049
+        },
+        {
+          "name": "lrToeIn",
+          "value": 0.0122
+        },
+        {
+          "name": "rrToeIn",
+          "value": 0.0122
+        },
+        {
+          "name": "fBrakeBarBias",
+          "value": 50.5
+        },
+        {
+          "name": "brakeMasterCylIndexF",
+          "value": 4
+        },
+        {
+          "name": "brakeMasterCylIndexR",
+          "value": 4
+        },
+        {
+          "name": "brakeMasterCylDiaFm",
+          "value": 0.0206
+        },
+        {
+          "name": "brakeMasterCylDiaRm",
+          "value": 0.0206
+        },
+        {
+          "name": "brakeTorque",
+          "value": 2
+        },
+        {
+          "name": "numClutches",
+          "value": 6
+        },
+        {
+          "name": "diffPreload",
+          "value": 125
+        },
+        {
+          "name": "driveRampAngle",
+          "value": 70
+        },
+        {
+          "name": "coastRampAngle",
+          "value": 26
+        },
+        {
+          "name": "lfTireColdPressPa",
+          "value": 165387.84375
+        },
+        {
+          "name": "rfTireColdPressPa",
+          "value": 165387.84375
+        },
+        {
+          "name": "lrTireColdPressPa",
+          "value": 165387.84375
+        },
+        {
+          "name": "rrTireColdPressPa",
+          "value": 165387.84375
+        },
+        {
+          "name": "lfSpringRateNpm",
+          "value": 260000
+        },
+        {
+          "name": "rfSpringRateNpm",
+          "value": 260000
+        },
+        {
+          "name": "lrSpringRateNpm",
+          "value": 340000
+        },
+        {
+          "name": "rrSpringRateNpm",
+          "value": 340000
+        },
+        {
+          "name": "lfPerchOffsetm",
+          "value": 0.0635
+        },
+        {
+          "name": "rfPerchOffsetm",
+          "value": 0.0635
+        },
+        {
+          "name": "lrPerchOffsetm",
+          "value": 0.0745
+        },
+        {
+          "name": "rrPerchOffsetm",
+          "value": 0.0745
+        },
+        {
+          "name": "lfPackerThicknessm",
+          "value": 0
+        },
+        {
+          "name": "rfPackerThicknessm",
+          "value": 0
+        },
+        {
+          "name": "lrPackerThicknessm",
+          "value": 0
+        },
+        {
+          "name": "rrPackerThicknessm",
+          "value": 0
+        },
+        {
+          "name": "lfLowSpeedCompDampSetting",
+          "value": -1
+        },
+        {
+          "name": "rfLowSpeedCompDampSetting",
+          "value": -1
+        },
+        {
+          "name": "lrLowSpeedCompDampSetting",
+          "value": -4
+        },
+        {
+          "name": "rrLowSpeedCompDampSetting",
+          "value": -4
+        },
+        {
+          "name": "lfHighSpeedCompDampSetting",
+          "value": -14
+        },
+        {
+          "name": "rfHighSpeedCompDampSetting",
+          "value": -14
+        },
+        {
+          "name": "lrHighSpeedCompDampSetting",
+          "value": -14
+        },
+        {
+          "name": "rrHighSpeedCompDampSetting",
+          "value": -14
+        },
+        {
+          "name": "lfLowSpeedRbdDampSetting",
+          "value": -4
+        },
+        {
+          "name": "rfLowSpeedRbdDampSetting",
+          "value": -4
+        },
+        {
+          "name": "lrLowSpeedRbdDampSetting",
+          "value": -1
+        },
+        {
+          "name": "rrLowSpeedRbdDampSetting",
+          "value": -1
+        },
+        {
+          "name": "lfHighSpeedRbdDampSetting",
+          "value": -14
+        },
+        {
+          "name": "rfHighSpeedRbdDampSetting",
+          "value": -14
+        },
+        {
+          "name": "lrHighSpeedRbdDampSetting",
+          "value": -14
+        },
+        {
+          "name": "rrHighSpeedRbdDampSetting",
+          "value": -14
+        },
+        {
+          "name": "lfHSSlopeCompDampSetting",
+          "value": 3
+        },
+        {
+          "name": "rfHSSlopeCompDampSetting",
+          "value": 3
+        },
+        {
+          "name": "lrHSSlopeCompDampSetting",
+          "value": 10
+        },
+        {
+          "name": "rrHSSlopeCompDampSetting",
+          "value": 10
+        },
+        {
+          "name": "lfHSSlopeRbdDampSetting",
+          "value": 5
+        },
+        {
+          "name": "rfHSSlopeRbdDampSetting",
+          "value": 5
+        },
+        {
+          "name": "lrHSSlopeRbdDampSetting",
+          "value": 10
+        },
+        {
+          "name": "rrHSSlopeRbdDampSetting",
+          "value": 10
+        },
+        {
+          "name": "lfhubDroll",
+          "value": 3.9
+        },
+        {
+          "name": "lrhubDroll",
+          "value": 4.1
+        },
+        {
+          "name": "rfhubDroll",
+          "value": -3.9
+        },
+        {
+          "name": "rrhubDroll",
+          "value": -4.1
+        },
+        {
+          "name": "lfhubDpitch",
+          "value": -3.7
+        },
+        {
+          "name": "rfhubDpitch",
+          "value": -3.7
+        },
+        {
+          "name": "SixthGearIndex",
+          "value": 0
+        },
+        {
+          "name": "FinalDriveIndex",
+          "value": 0
+        },
+        {
+          "name": "tracControlSlip",
+          "value": 5
+        },
+        {
+          "name": "tracControlLatSlip",
+          "value": 5
+        },
+        {
+          "name": "absSlip",
+          "value": 6
+        },
+        {
+          "name": "fuelMapSetting",
+          "value": 4
+        },
+        {
+          "name": "clutchBitePointSetting",
+          "value": 55
+        },
+        {
+          "name": "clutchDisengageDuration",
+          "value": 0.125
+        },
+        {
+          "name": "targetFRHm",
+          "value": 0.046
+        },
+        {
+          "name": "targetRRHm",
+          "value": 0.064
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-dallara-watkins-glen",
+    "name": "Watkins Glen",
+    "carPath": "dallarap217",
+    "carName": "Dallara P217",
+    "carClass": "LMP2",
+    "track": "Watkins Glen",
+    "sourceFile": "Watkins Glen.sto",
+    "credit": "Pavlo Ivanichenko · MIT",
+    "contentVersion": "0",
+    "notes": "This setup is intended for use as a base at the majority of tracks. The downforce configuration used here is very versatile and typically provides the best compromise of downforce to drag while producing acceptable levels of overall downforce. This setup will perform well at tracks such as Road Atlanta, Spa, Silverstone, VIR, Monza, etc but will be outclassed at short tracks such as Lime Rock Park by the High Downforce setup and the Low Downforce setup at tracks such as Le Mans and Daytona.\r\n\r\nThis setup is very similar to the Medium Downforce setup but is intended to provide a more stable balance at the cost of some overall performance. Once you are comfortable with the baseline setup it is suggested to move to the Medium Downforce setup.\r\n\r\nThe fuel level in this setup is set to 75 L, which is the maximum tank capacity for this car. \r\n\r\nShould you choose to make adjustments to the setup the easiest way to change the balance of the setup is through adjustment of the rear wing angle.\r\n\r\nLower wing angle = more oversteer, less downforce and higher straightline speed.\r\n\r\nHigher wing angle = more understeer, more downforce and lower straightline speed.\r\n\r\nIn the event the setup fails tech inspection after fuel level or other changes it is likely due to insufficient spring/torsion bar preload or illegal ride heights. This can be solved through use of the third spring perch offsets which are located at the top and bottom of the chassis setup page (front is at the top, rear is at the bottom) as well as torsion bar turns for the front corner assemblies and spring perch offset for the rear corner assemblies.\r\n\r\nRight clicks (positive) on the third spring perch offsets will reduce third spring deflection (and hence preload) while left clicks (negative) will increase third spring deflection.\r\n\r\nRight clicks (positive) on the front 'torsion bar turns' option will reduce both ride height and spring preload (if a third spring is installed at the front) while left clicks (negative) will increase the ride height and increase the spring preload if a third spring is fitted.\r\n\r\nIt should be noted that increasing the spring preload on the third spring will reduce the corner assembly spring/torsion bar preload while the reverse situation is also true. This means it can be necessary to shuffle back and forth between the two to achieve the desired ride heights while passing tech inspection. ",
+    "fields": [
+      {
+        "name": "driversteeringRatio",
+        "value": 11
+      },
+      {
+        "name": "fuelFillToKg",
+        "value": 56.25
+      },
+      {
+        "name": "idLightSetting",
+        "value": 0
+      },
+      {
+        "name": "displayPageSetting",
+        "value": 0
+      },
+      {
+        "name": "rWingSetting",
+        "value": 12
+      },
+      {
+        "name": "DPSetting",
+        "value": 1
+      },
+      {
+        "name": "bGurnSetting",
+        "value": 1
+      },
+      {
+        "name": "wGurnSetting",
+        "value": 1
+      },
+      {
+        "name": "aeroPackageSetting",
+        "value": 0
+      },
+      {
+        "name": "fThirdSpringRateNpm",
+        "value": 190000
+      },
+      {
+        "name": "rThirdSpringRateNpm",
+        "value": 160000
+      },
+      {
+        "name": "torBarDiaIndexF",
+        "value": 10
+      },
+      {
+        "name": "fSideSpringRateNpm",
+        "value": 173546
+      },
+      {
+        "name": "rSideSpringRateNpm",
+        "value": 130000
+      },
+      {
+        "name": "tfPackerThicknessm",
+        "value": 0.05
+      },
+      {
+        "name": "trPackerThicknessm",
+        "value": 0.05
+      },
+      {
+        "name": "lfPackerThicknessm",
+        "value": 0.05
+      },
+      {
+        "name": "rfPackerThicknessm",
+        "value": 0.05
+      },
+      {
+        "name": "lrPackerThicknessm",
+        "value": 0.087
+      },
+      {
+        "name": "rrPackerThicknessm",
+        "value": 0.087
+      },
+      {
+        "name": "fPushRodLengthm",
+        "value": 0.19
+      },
+      {
+        "name": "rPushRodLengthm",
+        "value": 0.1665
+      },
+      {
+        "name": "rThirdPinLengthm",
+        "value": 0.1835
+      },
+      {
+        "name": "fThirdPinLengthm",
+        "value": 0.201
+      },
+      {
+        "name": "tfPerchOffsetm",
+        "value": 0.0455
+      },
+      {
+        "name": "trPerchOffsetm",
+        "value": 0.043
+      },
+      {
+        "name": "lrPerchOffsetm",
+        "value": 0.056
+      },
+      {
+        "name": "rrPerchOffsetm",
+        "value": 0.056
+      },
+      {
+        "name": "lfTorBarTurns",
+        "value": 5.25
+      },
+      {
+        "name": "rfTorBarTurns",
+        "value": 5.25
+      },
+      {
+        "name": "fArbIndex",
+        "value": 1
+      },
+      {
+        "name": "rArbIndex",
+        "value": 2
+      },
+      {
+        "name": "fArbSetting",
+        "value": 3
+      },
+      {
+        "name": "rArbSetting",
+        "value": 1
+      },
+      {
+        "name": "rrToeIn",
+        "value": -0.0019
+      },
+      {
+        "name": "lrToeIn",
+        "value": -0.0019
+      },
+      {
+        "name": "fToeIn",
+        "value": 0.0008
+      },
+      {
+        "name": "fBrakeBarBias",
+        "value": 50.25
+      },
+      {
+        "name": "brakeTorque",
+        "value": 1
+      },
+      {
+        "name": "gearStackIndex",
+        "value": 1
+      },
+      {
+        "name": "rDiffPreload",
+        "value": 70
+      },
+      {
+        "name": "diffRampIndex",
+        "value": 1
+      },
+      {
+        "name": "rNumClutches",
+        "value": 6
+      },
+      {
+        "name": "lfTireColdPressPa",
+        "value": 137895
+      },
+      {
+        "name": "rfTireColdPressPa",
+        "value": 137895
+      },
+      {
+        "name": "lrTireColdPressPa",
+        "value": 137895
+      },
+      {
+        "name": "rrTireColdPressPa",
+        "value": 137895
+      },
+      {
+        "name": "lfLowSpeedCompDampSetting",
+        "value": 2
+      },
+      {
+        "name": "rfLowSpeedCompDampSetting",
+        "value": 2
+      },
+      {
+        "name": "lrLowSpeedCompDampSetting",
+        "value": 4
+      },
+      {
+        "name": "rrLowSpeedCompDampSetting",
+        "value": 4
+      },
+      {
+        "name": "lfHighSpeedCompDampSetting",
+        "value": 7
+      },
+      {
+        "name": "rfHighSpeedCompDampSetting",
+        "value": 7
+      },
+      {
+        "name": "lrHighSpeedCompDampSetting",
+        "value": 7
+      },
+      {
+        "name": "rrHighSpeedCompDampSetting",
+        "value": 7
+      },
+      {
+        "name": "lfHSSlopeCompDampSetting",
+        "value": 3
+      },
+      {
+        "name": "rfHSSlopeCompDampSetting",
+        "value": 3
+      },
+      {
+        "name": "lrHSSlopeCompDampSetting",
+        "value": 3
+      },
+      {
+        "name": "rrHSSlopeCompDampSetting",
+        "value": 3
+      },
+      {
+        "name": "lfLowSpeedRbdDampSetting",
+        "value": 3
+      },
+      {
+        "name": "rfLowSpeedRbdDampSetting",
+        "value": 3
+      },
+      {
+        "name": "lrLowSpeedRbdDampSetting",
+        "value": 5
+      },
+      {
+        "name": "rrLowSpeedRbdDampSetting",
+        "value": 5
+      },
+      {
+        "name": "lfHighSpeedRbdDampSetting",
+        "value": 8
+      },
+      {
+        "name": "rfHighSpeedRbdDampSetting",
+        "value": 8
+      },
+      {
+        "name": "lrHighSpeedRbdDampSetting",
+        "value": 8
+      },
+      {
+        "name": "rrHighSpeedRbdDampSetting",
+        "value": 8
+      },
+      {
+        "name": "lfHSSlopeRbdDampSetting",
+        "value": 5
+      },
+      {
+        "name": "rfHSSlopeRbdDampSetting",
+        "value": 5
+      },
+      {
+        "name": "lrHSSlopeRbdDampSetting",
+        "value": 5
+      },
+      {
+        "name": "rrHSSlopeRbdDampSetting",
+        "value": 5
+      },
+      {
+        "name": "lfhubDroll",
+        "value": 2.4
+      },
+      {
+        "name": "lrhubDroll",
+        "value": 2.1
+      },
+      {
+        "name": "rfhubDroll",
+        "value": -2.4
+      },
+      {
+        "name": "rrhubDroll",
+        "value": -2.1
+      },
+      {
+        "name": "lfhubDpitch",
+        "value": -0.8
+      },
+      {
+        "name": "rfhubDpitch",
+        "value": -0.8
+      },
+      {
+        "name": "throttleShapeSetting",
+        "value": 1
+      },
+      {
+        "name": "fuelCutOffsetSetting",
+        "value": 0
+      },
+      {
+        "name": "multiFunctionKnobSetting",
+        "value": 1
+      },
+      {
+        "name": "fuelMixSetting",
+        "value": 1
+      },
+      {
+        "name": "ibsModeSetting",
+        "value": 1
+      },
+      {
+        "name": "PSSetting",
+        "value": 3
+      },
+      {
+        "name": "rTracControlLongSlipSetting",
+        "value": 6
+      },
+      {
+        "name": "rTracControlLatSlipSetting",
+        "value": 1
+      },
+      {
+        "name": "rTracControlSlip",
+        "value": 2
+      },
+      {
+        "name": "clutchBitePointSetting",
+        "value": 55
+      },
+      {
+        "name": "clutchDisengageDuration",
+        "value": 0.125
+      },
+      {
+        "name": "tracControlTorqueScale",
+        "value": 1
+      },
+      {
+        "name": "TCKnobSetting2",
+        "value": 1
+      },
+      {
+        "name": "tyreSetting",
+        "value": 0
+      },
+      {
+        "name": "frontTargetRideHeight",
+        "value": 0.04
+      },
+      {
+        "name": "rearTargetRideHeight",
+        "value": 0.03
+      }
+    ],
+    "reference": {
+      "label": "Daytona Road setup",
+      "contentVersion": "0",
+      "notes": "Created with default environment settings at Daytona Road.\r\n\r\nThis setup is a track specific setup intended for the Daytona Road Course only. It bears some similarities to the Le Mans and Low Downforce setups but differentiates itself by utilising considerably stiffer springs. This is due to the loads experienced on the banked segments of the track which are not present at Le Mans. This setup prioritises straightline speed and drag reduction above downforce and as such will not perform well at other circuits.\r\n\r\nThe fuel level in this setup is set to 75 L, which is the maximum tank capacity for this car. \r\n\r\nShould you choose to make adjustments to the setup the easiest way to change the balance of the setup is through adjustment of the rear wing angle.\r\n\r\nLower wing angle = more oversteer, less downforce and higher straightline speed.\r\n\r\nHigher wing angle = more understeer, more downforce and lower straightline speed.\r\n\r\nIn the event the setup fails tech inspection after fuel level or other changes it is likely due to insufficient spring/torsion bar preload or illegal ride heights. This can be solved through use of the third spring perch offsets which are located at the top and bottom of the chassis setup page (front is at the top, rear is at the bottom) as well as torsion bar turns for the front corner assemblies and spring perch offset for the rear corner assemblies.\r\n\r\nRight clicks (positive) on the third spring perch offsets will reduce third spring deflection (and hence preload) while left clicks (negative) will increase third spring deflection.\r\n\r\nRight clicks (positive) on the front 'torsion bar turns' option will reduce both ride height and spring preload (if a third spring is installed at the front) while left clicks (negative) will increase the ride height and increase the spring preload if a third spring is fitted.\r\n\r\nIt should be noted that increasing the spring preload on the third spring will reduce the corner assembly spring/torsion bar preload while the reverse situation is also true. This means it can be necessary to shuffle back and forth between the two to achieve the desired ride heights while passing tech inspection. ",
+      "fields": [
+        {
+          "name": "driversteeringRatio",
+          "value": 11
+        },
+        {
+          "name": "fuelFillToKg",
+          "value": 47.8125
+        },
+        {
+          "name": "idLightSetting",
+          "value": 0
+        },
+        {
+          "name": "displayPageSetting",
+          "value": 0
+        },
+        {
+          "name": "rWingSetting",
+          "value": 12
+        },
+        {
+          "name": "DPSetting",
+          "value": 1
+        },
+        {
+          "name": "bGurnSetting",
+          "value": 1
+        },
+        {
+          "name": "wGurnSetting",
+          "value": 0
+        },
+        {
+          "name": "aeroPackageSetting",
+          "value": 1
+        },
+        {
+          "name": "fThirdSpringRateNpm",
+          "value": 200000
+        },
+        {
+          "name": "rThirdSpringRateNpm",
+          "value": 150000
+        },
+        {
+          "name": "torBarDiaIndexF",
+          "value": 10
+        },
+        {
+          "name": "fSideSpringRateNpm",
+          "value": 173546
+        },
+        {
+          "name": "rSideSpringRateNpm",
+          "value": 105000
+        },
+        {
+          "name": "tfPackerThicknessm",
+          "value": 0.05
+        },
+        {
+          "name": "trPackerThicknessm",
+          "value": 0.05
+        },
+        {
+          "name": "lfPackerThicknessm",
+          "value": 0.05
+        },
+        {
+          "name": "rfPackerThicknessm",
+          "value": 0.05
+        },
+        {
+          "name": "lrPackerThicknessm",
+          "value": 0.087
+        },
+        {
+          "name": "rrPackerThicknessm",
+          "value": 0.087
+        },
+        {
+          "name": "fPushRodLengthm",
+          "value": 0.192
+        },
+        {
+          "name": "rPushRodLengthm",
+          "value": 0.169
+        },
+        {
+          "name": "rThirdPinLengthm",
+          "value": 0.181
+        },
+        {
+          "name": "fThirdPinLengthm",
+          "value": 0.201
+        },
+        {
+          "name": "tfPerchOffsetm",
+          "value": 0.0465
+        },
+        {
+          "name": "trPerchOffsetm",
+          "value": 0.041
+        },
+        {
+          "name": "lrPerchOffsetm",
+          "value": 0.0595
+        },
+        {
+          "name": "rrPerchOffsetm",
+          "value": 0.0595
+        },
+        {
+          "name": "lfTorBarTurns",
+          "value": 6.25
+        },
+        {
+          "name": "rfTorBarTurns",
+          "value": 6.25
+        },
+        {
+          "name": "fArbIndex",
+          "value": 2
+        },
+        {
+          "name": "rArbIndex",
+          "value": 2
+        },
+        {
+          "name": "fArbSetting",
+          "value": 4
+        },
+        {
+          "name": "rArbSetting",
+          "value": 0
+        },
+        {
+          "name": "rrToeIn",
+          "value": -0.0016
+        },
+        {
+          "name": "lrToeIn",
+          "value": -0.0016
+        },
+        {
+          "name": "fToeIn",
+          "value": 0.0008
+        },
+        {
+          "name": "fBrakeBarBias",
+          "value": 49.5
+        },
+        {
+          "name": "brakeTorque",
+          "value": 1
+        },
+        {
+          "name": "gearStackIndex",
+          "value": 2
+        },
+        {
+          "name": "rDiffPreload",
+          "value": 60
+        },
+        {
+          "name": "diffRampIndex",
+          "value": 1
+        },
+        {
+          "name": "rNumClutches",
+          "value": 6
+        },
+        {
+          "name": "lfTireColdPressPa",
+          "value": 137895
+        },
+        {
+          "name": "rfTireColdPressPa",
+          "value": 137895
+        },
+        {
+          "name": "lrTireColdPressPa",
+          "value": 137895
+        },
+        {
+          "name": "rrTireColdPressPa",
+          "value": 137895
+        },
+        {
+          "name": "lfLowSpeedCompDampSetting",
+          "value": 2
+        },
+        {
+          "name": "rfLowSpeedCompDampSetting",
+          "value": 2
+        },
+        {
+          "name": "lrLowSpeedCompDampSetting",
+          "value": 4
+        },
+        {
+          "name": "rrLowSpeedCompDampSetting",
+          "value": 4
+        },
+        {
+          "name": "lfHighSpeedCompDampSetting",
+          "value": 7
+        },
+        {
+          "name": "rfHighSpeedCompDampSetting",
+          "value": 7
+        },
+        {
+          "name": "lrHighSpeedCompDampSetting",
+          "value": 7
+        },
+        {
+          "name": "rrHighSpeedCompDampSetting",
+          "value": 7
+        },
+        {
+          "name": "lfHSSlopeCompDampSetting",
+          "value": 3
+        },
+        {
+          "name": "rfHSSlopeCompDampSetting",
+          "value": 3
+        },
+        {
+          "name": "lrHSSlopeCompDampSetting",
+          "value": 3
+        },
+        {
+          "name": "rrHSSlopeCompDampSetting",
+          "value": 3
+        },
+        {
+          "name": "lfLowSpeedRbdDampSetting",
+          "value": 3
+        },
+        {
+          "name": "rfLowSpeedRbdDampSetting",
+          "value": 3
+        },
+        {
+          "name": "lrLowSpeedRbdDampSetting",
+          "value": 5
+        },
+        {
+          "name": "rrLowSpeedRbdDampSetting",
+          "value": 5
+        },
+        {
+          "name": "lfHighSpeedRbdDampSetting",
+          "value": 8
+        },
+        {
+          "name": "rfHighSpeedRbdDampSetting",
+          "value": 8
+        },
+        {
+          "name": "lrHighSpeedRbdDampSetting",
+          "value": 8
+        },
+        {
+          "name": "rrHighSpeedRbdDampSetting",
+          "value": 8
+        },
+        {
+          "name": "lfHSSlopeRbdDampSetting",
+          "value": 5
+        },
+        {
+          "name": "rfHSSlopeRbdDampSetting",
+          "value": 5
+        },
+        {
+          "name": "lrHSSlopeRbdDampSetting",
+          "value": 5
+        },
+        {
+          "name": "rrHSSlopeRbdDampSetting",
+          "value": 5
+        },
+        {
+          "name": "lfhubDroll",
+          "value": 2.4
+        },
+        {
+          "name": "lrhubDroll",
+          "value": 2.2
+        },
+        {
+          "name": "rfhubDroll",
+          "value": -2.4
+        },
+        {
+          "name": "rrhubDroll",
+          "value": -2.2
+        },
+        {
+          "name": "lfhubDpitch",
+          "value": -0.8
+        },
+        {
+          "name": "rfhubDpitch",
+          "value": -0.8
+        },
+        {
+          "name": "throttleShapeSetting",
+          "value": 1
+        },
+        {
+          "name": "fuelCutOffsetSetting",
+          "value": 0
+        },
+        {
+          "name": "multiFunctionKnobSetting",
+          "value": 1
+        },
+        {
+          "name": "fuelMixSetting",
+          "value": 1
+        },
+        {
+          "name": "ibsModeSetting",
+          "value": 1
+        },
+        {
+          "name": "PSSetting",
+          "value": 3
+        },
+        {
+          "name": "rTracControlLongSlipSetting",
+          "value": 6
+        },
+        {
+          "name": "rTracControlLatSlipSetting",
+          "value": 1
+        },
+        {
+          "name": "rTracControlSlip",
+          "value": 2
+        },
+        {
+          "name": "clutchBitePointSetting",
+          "value": 55
+        },
+        {
+          "name": "clutchDisengageDuration",
+          "value": 0.125
+        },
+        {
+          "name": "tracControlTorqueScale",
+          "value": 1
+        },
+        {
+          "name": "TCKnobSetting2",
+          "value": 1
+        },
+        {
+          "name": "tyreSetting",
+          "value": 0
+        },
+        {
+          "name": "frontTargetRideHeight",
+          "value": 0.04
+        },
+        {
+          "name": "rearTargetRideHeight",
+          "value": 0.03
+        }
+      ]
+    }
+  },
+  {
+    "id": "sample-corvette-barcelona",
+    "name": "Barcelona-Catalunya",
+    "carPath": "c8rvettegte",
+    "carName": "Chevrolet Corvette Z06 GT3.R",
+    "carClass": "GT3",
+    "track": "Circuit de Barcelona-Catalunya",
+    "sourceFile": "Barcelona Catalunya.sto",
+    "credit": "Pavlo Ivanichenko · MIT",
+    "contentVersion": "1",
+    "notes": "Created with the default iRacing environment settings at Road Atlanta.\n\rThis baseline setup is a modified version of the medium downforce setup for added stability.\r\r\nIf fuel level needs to be increased or decreased, the following setup adjustments are suggested to maintain chassis heights, and may be necessary to pass tech inspection:\n-Adjust spring perch offset to return ride heights matching it's value with full fuel.\r\rIf conditions change from reference setting, gearing or handling may need to be adjusted.\r -Gearing-\r -- May need to be adjusted track to track as the gearing is set to work at tracks with long straights.\r\r -Handling-\r - High Speed Rotation\r -- A higher rear wing angle will increase overall downforce and move aero balance rearward, decreasing rotation.\r -- A lower rear wing angle will decrease overall downforce and move aero balance forward, increasing rotation.\r\r - Increase Low Speed rotation\r -- Softer front ARB (entry-mid)\r -- Stiffer rear ARB (mid-exit)\r -- More diff coast ramp angle (entry)\r -- Less diff drive ramp angle (exit)\r\r - Decrease Low Speed Rotation\r -- Stiffer front ARB (entry-mid)\r -- Softer rear ARB (mid-exit)\r -- Less diff coast ramp angle (entry)\r -- More diff drive ramp angle (exit)\n",
+    "fields": [
+      {
+        "name": "fuelFillToKg",
+        "value": 54.5625
+      },
+      {
+        "name": "fuelUsedLapTargetKg",
+        "value": 1.5
+      },
+      {
+        "name": "displayPageSetting",
+        "value": 0
+      },
+      {
+        "name": "rWingSetting",
+        "value": 4
+      },
+      {
+        "name": "aeroCxBoPoffset",
+        "value": 0.197
+      },
+      {
+        "name": "fBarDia",
+        "value": 0
+      },
+      {
+        "name": "rBarDia",
+        "value": 1
+      },
+      {
+        "name": "fBarSetting",
+        "value": 3
+      },
+      {
+        "name": "rBarSetting",
+        "value": 8
+      },
+      {
+        "name": "fBarLengthm",
+        "value": 2.3
+      },
+      {
+        "name": "rBarLengthm",
+        "value": 3
+      },
+      {
+        "name": "fToeIn",
+        "value": 0.0109
+      },
+      {
+        "name": "lrToeIn",
+        "value": -0.0007
+      },
+      {
+        "name": "rrToeIn",
+        "value": -0.0007
+      },
+      {
+        "name": "fBrakeBarBias",
+        "value": 53.299999
+      },
+      {
+        "name": "brakeMasterCylIndexF",
+        "value": 2
+      },
+      {
+        "name": "brakeMasterCylIndexR",
+        "value": 2
+      },
+      {
+        "name": "brakeMasterCylDiaFm",
+        "value": 0.0178
+      },
+      {
+        "name": "brakeMasterCylDiaRm",
+        "value": 0.0178
+      },
+      {
+        "name": "brakeTorque",
+        "value": 1
+      },
+      {
+        "name": "numClutches",
+        "value": 6
+      },
+      {
+        "name": "diffPreload",
+        "value": 105
+      },
+      {
+        "name": "driveRampAngle",
+        "value": 70
+      },
+      {
+        "name": "coastRampAngle",
+        "value": 45
+      },
+      {
+        "name": "lfTireColdPressPa",
+        "value": 141342.5
+      },
+      {
+        "name": "rfTireColdPressPa",
+        "value": 141342.5
+      },
+      {
+        "name": "lrTireColdPressPa",
+        "value": 141342.5
+      },
+      {
+        "name": "rrTireColdPressPa",
+        "value": 141342.5
+      },
+      {
+        "name": "lfSpringRateNpm",
+        "value": 280000
+      },
+      {
+        "name": "rfSpringRateNpm",
+        "value": 280000
+      },
+      {
+        "name": "hfSpringRateNpm",
+        "value": 245000
+      },
+      {
+        "name": "lrSpringRateNpm",
+        "value": 227500
+      },
+      {
+        "name": "rrSpringRateNpm",
+        "value": 227500
+      },
+      {
+        "name": "hrSpringRateNpm",
+        "value": 210000
+      },
+      {
+        "name": "lfPerchOffsetm",
+        "value": 0.0905
+      },
+      {
+        "name": "rfPerchOffsetm",
+        "value": 0.0905
+      },
+      {
+        "name": "hfPerchOffsetm",
+        "value": 0.08
+      },
+      {
+        "name": "lrPerchOffsetm",
+        "value": 0.054
+      },
+      {
+        "name": "rrPerchOffsetm",
+        "value": 0.054
+      },
+      {
+        "name": "hrPerchOffsetm",
+        "value": 0.092
+      },
+      {
+        "name": "lfPackerThicknessm",
+        "value": 0.02
+      },
+      {
+        "name": "rfPackerThicknessm",
+        "value": 0.02
+      },
+      {
+        "name": "lrPackerThicknessm",
+        "value": 0.014
+      },
+      {
+        "name": "rrPackerThicknessm",
+        "value": 0.014
+      },
+      {
+        "name": "lfLowSpeedCompDampSetting",
+        "value": 6
+      },
+      {
+        "name": "rfLowSpeedCompDampSetting",
+        "value": 6
+      },
+      {
+        "name": "lrLowSpeedCompDampSetting",
+        "value": 4
+      },
+      {
+        "name": "rrLowSpeedCompDampSetting",
+        "value": 4
+      },
+      {
+        "name": "lfHighSpeedCompDampSetting",
+        "value": 8
+      },
+      {
+        "name": "rfHighSpeedCompDampSetting",
+        "value": 8
+      },
+      {
+        "name": "lrHighSpeedCompDampSetting",
+        "value": 8
+      },
+      {
+        "name": "rrHighSpeedCompDampSetting",
+        "value": 8
+      },
+      {
+        "name": "lfHSSlopeCompDampSetting",
+        "value": 2
+      },
+      {
+        "name": "rfHSSlopeCompDampSetting",
+        "value": 2
+      },
+      {
+        "name": "lrHSSlopeCompDampSetting",
+        "value": 2
+      },
+      {
+        "name": "rrHSSlopeCompDampSetting",
+        "value": 2
+      },
+      {
+        "name": "lfLowSpeedRbdDampSetting",
+        "value": 5
+      },
+      {
+        "name": "rfLowSpeedRbdDampSetting",
+        "value": 5
+      },
+      {
+        "name": "lrLowSpeedRbdDampSetting",
+        "value": 3
+      },
+      {
+        "name": "rrLowSpeedRbdDampSetting",
+        "value": 3
+      },
+      {
+        "name": "lfHighSpeedRbdDampSetting",
+        "value": 8
+      },
+      {
+        "name": "rfHighSpeedRbdDampSetting",
+        "value": 8
+      },
+      {
+        "name": "lrHighSpeedRbdDampSetting",
+        "value": 8
+      },
+      {
+        "name": "rrHighSpeedRbdDampSetting",
+        "value": 8
+      },
+      {
+        "name": "lfHSSlopeRbdDampSetting",
+        "value": 5
+      },
+      {
+        "name": "rfHSSlopeRbdDampSetting",
+        "value": 5
+      },
+      {
+        "name": "lrHSSlopeRbdDampSetting",
+        "value": 10
+      },
+      {
+        "name": "rrHSSlopeRbdDampSetting",
+        "value": 10
+      },
+      {
+        "name": "lfhubDroll",
+        "value": 3.6
+      },
+      {
+        "name": "lrhubDroll",
+        "value": 3.6
+      },
+      {
+        "name": "rfhubDroll",
+        "value": -3.6
+      },
+      {
+        "name": "rrhubDroll",
+        "value": -3.6
+      },
+      {
+        "name": "lfhubDpitch",
+        "value": 1.1
+      },
+      {
+        "name": "rfhubDpitch",
+        "value": 1.1
+      },
+      {
+        "name": "FirstGearIndex",
+        "value": 3
+      },
+      {
+        "name": "SecondGearIndex",
+        "value": 3
+      },
+      {
+        "name": "ThirdGearIndex",
+        "value": 4
+      },
+      {
+        "name": "FourthGearIndex",
+        "value": 4
+      },
+      {
+        "name": "FifthGearIndex",
+        "value": 5
+      },
+      {
+        "name": "SixthGearIndex",
+        "value": 10
+      },
+      {
+        "name": "FinalDriveIndex",
+        "value": 1
+      },
+      {
+        "name": "tracControlSlip",
+        "value": 7
+      },
+      {
+        "name": "tracControlLatSlip",
+        "value": 7
+      },
+      {
+        "name": "absSlip",
+        "value": 6
+      },
+      {
+        "name": "fuelMapSetting",
+        "value": 0
+      },
+      {
+        "name": "clutchBitePointSetting",
+        "value": 55
+      },
+      {
+        "name": "clutchDisengageDuration",
+        "value": 0.125
+      },
+      {
+        "name": "targetFRHm",
+        "value": 0.046
+      },
+      {
+        "name": "targetRRHm",
+        "value": 0.058
+      }
+    ],
+    "reference": {
+      "label": "Spa-Francorchamps setup",
+      "contentVersion": "1",
+      "notes": "Created with the default iRacing environment settings at Road Atlanta.\n\rThis baseline setup is a modified version of the medium downforce setup for added stability.\r\r\nIf fuel level needs to be increased or decreased, the following setup adjustments are suggested to maintain chassis heights, and may be necessary to pass tech inspection:\n-Adjust spring perch offset to return ride heights matching it's value with full fuel.\r\rIf conditions change from reference setting, gearing or handling may need to be adjusted.\r -Gearing-\r -- May need to be adjusted track to track as the gearing is set to work at tracks with long straights.\r\r -Handling-\r - High Speed Rotation\r -- A higher rear wing angle will increase overall downforce and move aero balance rearward, decreasing rotation.\r -- A lower rear wing angle will decrease overall downforce and move aero balance forward, increasing rotation.\r\r - Increase Low Speed rotation\r -- Softer front ARB (entry-mid)\r -- Stiffer rear ARB (mid-exit)\r -- More diff coast ramp angle (entry)\r -- Less diff drive ramp angle (exit)\r\r - Decrease Low Speed Rotation\r -- Stiffer front ARB (entry-mid)\r -- Softer rear ARB (mid-exit)\r -- Less diff coast ramp angle (entry)\r -- More diff drive ramp angle (exit)\n",
+      "fields": [
+        {
+          "name": "fuelFillToKg",
+          "value": 54.5625
+        },
+        {
+          "name": "fuelUsedLapTargetKg",
+          "value": 1.5
+        },
+        {
+          "name": "displayPageSetting",
+          "value": 0
+        },
+        {
+          "name": "rWingSetting",
+          "value": 4
+        },
+        {
+          "name": "aeroCxBoPoffset",
+          "value": 0.197
+        },
+        {
+          "name": "fBarDia",
+          "value": 0
+        },
+        {
+          "name": "rBarDia",
+          "value": 1
+        },
+        {
+          "name": "fBarSetting",
+          "value": 3
+        },
+        {
+          "name": "rBarSetting",
+          "value": 8
+        },
+        {
+          "name": "fBarLengthm",
+          "value": 2.3
+        },
+        {
+          "name": "rBarLengthm",
+          "value": 3
+        },
+        {
+          "name": "fToeIn",
+          "value": 0.0109
+        },
+        {
+          "name": "lrToeIn",
+          "value": -0.0008
+        },
+        {
+          "name": "rrToeIn",
+          "value": -0.0008
+        },
+        {
+          "name": "fBrakeBarBias",
+          "value": 53.299999
+        },
+        {
+          "name": "brakeMasterCylIndexF",
+          "value": 2
+        },
+        {
+          "name": "brakeMasterCylIndexR",
+          "value": 2
+        },
+        {
+          "name": "brakeMasterCylDiaFm",
+          "value": 0.0178
+        },
+        {
+          "name": "brakeMasterCylDiaRm",
+          "value": 0.0178
+        },
+        {
+          "name": "brakeTorque",
+          "value": 1
+        },
+        {
+          "name": "numClutches",
+          "value": 6
+        },
+        {
+          "name": "diffPreload",
+          "value": 105
+        },
+        {
+          "name": "driveRampAngle",
+          "value": 70
+        },
+        {
+          "name": "coastRampAngle",
+          "value": 45
+        },
+        {
+          "name": "lfTireColdPressPa",
+          "value": 141342.5
+        },
+        {
+          "name": "rfTireColdPressPa",
+          "value": 141342.5
+        },
+        {
+          "name": "lrTireColdPressPa",
+          "value": 141342.5
+        },
+        {
+          "name": "rrTireColdPressPa",
+          "value": 141342.5
+        },
+        {
+          "name": "lfSpringRateNpm",
+          "value": 280000
+        },
+        {
+          "name": "rfSpringRateNpm",
+          "value": 280000
+        },
+        {
+          "name": "hfSpringRateNpm",
+          "value": 245000
+        },
+        {
+          "name": "lrSpringRateNpm",
+          "value": 227500
+        },
+        {
+          "name": "rrSpringRateNpm",
+          "value": 227500
+        },
+        {
+          "name": "hrSpringRateNpm",
+          "value": 210000
+        },
+        {
+          "name": "lfPerchOffsetm",
+          "value": 0.0905
+        },
+        {
+          "name": "rfPerchOffsetm",
+          "value": 0.0905
+        },
+        {
+          "name": "hfPerchOffsetm",
+          "value": 0.08
+        },
+        {
+          "name": "lrPerchOffsetm",
+          "value": 0.054
+        },
+        {
+          "name": "rrPerchOffsetm",
+          "value": 0.054
+        },
+        {
+          "name": "hrPerchOffsetm",
+          "value": 0.092
+        },
+        {
+          "name": "lfPackerThicknessm",
+          "value": 0.02
+        },
+        {
+          "name": "rfPackerThicknessm",
+          "value": 0.02
+        },
+        {
+          "name": "lrPackerThicknessm",
+          "value": 0.014
+        },
+        {
+          "name": "rrPackerThicknessm",
+          "value": 0.014
+        },
+        {
+          "name": "lfLowSpeedCompDampSetting",
+          "value": 6
+        },
+        {
+          "name": "rfLowSpeedCompDampSetting",
+          "value": 6
+        },
+        {
+          "name": "lrLowSpeedCompDampSetting",
+          "value": 4
+        },
+        {
+          "name": "rrLowSpeedCompDampSetting",
+          "value": 4
+        },
+        {
+          "name": "lfHighSpeedCompDampSetting",
+          "value": 8
+        },
+        {
+          "name": "rfHighSpeedCompDampSetting",
+          "value": 8
+        },
+        {
+          "name": "lrHighSpeedCompDampSetting",
+          "value": 8
+        },
+        {
+          "name": "rrHighSpeedCompDampSetting",
+          "value": 8
+        },
+        {
+          "name": "lfHSSlopeCompDampSetting",
+          "value": 2
+        },
+        {
+          "name": "rfHSSlopeCompDampSetting",
+          "value": 2
+        },
+        {
+          "name": "lrHSSlopeCompDampSetting",
+          "value": 2
+        },
+        {
+          "name": "rrHSSlopeCompDampSetting",
+          "value": 2
+        },
+        {
+          "name": "lfLowSpeedRbdDampSetting",
+          "value": 5
+        },
+        {
+          "name": "rfLowSpeedRbdDampSetting",
+          "value": 5
+        },
+        {
+          "name": "lrLowSpeedRbdDampSetting",
+          "value": 3
+        },
+        {
+          "name": "rrLowSpeedRbdDampSetting",
+          "value": 3
+        },
+        {
+          "name": "lfHighSpeedRbdDampSetting",
+          "value": 8
+        },
+        {
+          "name": "rfHighSpeedRbdDampSetting",
+          "value": 8
+        },
+        {
+          "name": "lrHighSpeedRbdDampSetting",
+          "value": 8
+        },
+        {
+          "name": "rrHighSpeedRbdDampSetting",
+          "value": 8
+        },
+        {
+          "name": "lfHSSlopeRbdDampSetting",
+          "value": 5
+        },
+        {
+          "name": "rfHSSlopeRbdDampSetting",
+          "value": 5
+        },
+        {
+          "name": "lrHSSlopeRbdDampSetting",
+          "value": 10
+        },
+        {
+          "name": "rrHSSlopeRbdDampSetting",
+          "value": 10
+        },
+        {
+          "name": "lfhubDroll",
+          "value": 3.6
+        },
+        {
+          "name": "lrhubDroll",
+          "value": 3.6
+        },
+        {
+          "name": "rfhubDroll",
+          "value": -3.6
+        },
+        {
+          "name": "rrhubDroll",
+          "value": -3.6
+        },
+        {
+          "name": "lfhubDpitch",
+          "value": 1.1
+        },
+        {
+          "name": "rfhubDpitch",
+          "value": 1.1
+        },
+        {
+          "name": "FirstGearIndex",
+          "value": 3
+        },
+        {
+          "name": "SecondGearIndex",
+          "value": 3
+        },
+        {
+          "name": "ThirdGearIndex",
+          "value": 4
+        },
+        {
+          "name": "FourthGearIndex",
+          "value": 4
+        },
+        {
+          "name": "FifthGearIndex",
+          "value": 5
+        },
+        {
+          "name": "SixthGearIndex",
+          "value": 10
+        },
+        {
+          "name": "FinalDriveIndex",
+          "value": 1
+        },
+        {
+          "name": "tracControlSlip",
+          "value": 7
+        },
+        {
+          "name": "tracControlLatSlip",
+          "value": 7
+        },
+        {
+          "name": "absSlip",
+          "value": 6
+        },
+        {
+          "name": "fuelMapSetting",
+          "value": 0
+        },
+        {
+          "name": "clutchBitePointSetting",
+          "value": 55
+        },
+        {
+          "name": "clutchDisengageDuration",
+          "value": 0.125
+        },
+        {
+          "name": "targetFRHm",
+          "value": 0.046
+        },
+        {
+          "name": "targetRRHm",
+          "value": 0.06
+        }
+      ]
+    }
+  }
+]

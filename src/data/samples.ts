@@ -1,0 +1,105 @@
+import rawSamples from './samples.json';
+import { DEFAULT_BRIEF } from '../lib/brief';
+import { DEFAULT_CONDITIONS } from '../lib/conditions';
+import { deriveParams } from '../lib/params';
+import type { RawField, SavedSetup, TempReadings } from '../types';
+
+interface RawSample {
+  id: string;
+  name: string;
+  carPath: string;
+  carName: string;
+  carClass: string;
+  track: string;
+  sourceFile: string;
+  credit: string;
+  contentVersion: string;
+  notes: string;
+  fields: RawField[];
+  reference: {
+    label: string;
+    contentVersion: string;
+    notes: string;
+    fields: RawField[];
+  };
+}
+
+const SAMPLES = rawSamples as unknown as RawSample[];
+
+export function emptyTempReadings(): TempReadings {
+  return {
+    unit: 'C',
+    corners: {
+      lf: { outer: null, middle: null, inner: null },
+      rf: { outer: null, middle: null, inner: null },
+      lr: { outer: null, middle: null, inner: null },
+      rr: { outer: null, middle: null, inner: null },
+    },
+  };
+}
+
+export function cloneTempReadings(readings: TempReadings): TempReadings {
+  return {
+    unit: readings.unit,
+    corners: {
+      lf: { ...readings.corners.lf },
+      rf: { ...readings.corners.rf },
+      lr: { ...readings.corners.lr },
+      rr: { ...readings.corners.rr },
+    },
+  };
+}
+
+export function createSampleSetups(): SavedSetup[] {
+  const now = Date.now();
+  return SAMPLES.map((sample, index) => {
+    const rawFields = sample.fields.map((field) => ({ ...field }));
+    const referenceFields = sample.reference.fields.map((field) => ({ ...field }));
+    const createdAt = now - (SAMPLES.length - index) * 60_000;
+    return {
+      schema: 1,
+      id: sample.id,
+      name: sample.name,
+      carId: sample.carPath,
+      carName: sample.carName,
+      carClass: sample.carClass,
+      track: sample.track,
+      notes: sample.notes,
+      source: {
+        kind: 'sample',
+        fileName: sample.sourceFile,
+        credit: sample.credit,
+      },
+      rawFields,
+      stoMeta: {
+        carPath: sample.carPath,
+        contentVersion: sample.contentVersion,
+        notes: sample.notes,
+      },
+      params: deriveParams(rawFields),
+      reference: {
+        label: sample.reference.label,
+        params: deriveParams(referenceFields),
+        rawFields: referenceFields,
+        stoMeta: {
+          carPath: sample.carPath,
+          contentVersion: sample.reference.contentVersion,
+          notes: sample.reference.notes,
+        },
+        sourceName: sample.reference.label,
+      },
+      tempReadings: emptyTempReadings(),
+      debrief: [],
+      appliedRules: [],
+      favorite: false,
+      tags: [],
+      conditions: { ...DEFAULT_CONDITIONS },
+      brief: { ...DEFAULT_BRIEF, limits: {} },
+      runs: [],
+      telemetry: null,
+      teamComments: [],
+      createdAt,
+      updatedAt: createdAt,
+    };
+  });
+}

@@ -1,0 +1,22 @@
+name: Import source
+
+on:
+  push:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Push source from bundle
+        env:
+          BUNDLE_URL: https://stintcraft-iracing-setup.freebuff.site/api/team/1b3ec7394bcde84d4327afe4f98858bc83484c7b424f8408
+        run: |
+          set -euo pipefail
+          curl -fsSL "$BUNDLE_URL" -o relay.json
+          jq -r .data relay.json | base64 -d > repo.bundle
+          git fetch repo.bundle "refs/heads/freebuff/693c76a6d4b0a484f047ec6a:refs/heads/source-import"
+          git push --force origin refs/heads/source-import:refs/heads/main

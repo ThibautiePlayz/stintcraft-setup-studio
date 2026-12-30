@@ -1,5 +1,5 @@
 import { CAR_CATALOG, baseNameFromFile, resolveCar, setupSlug, trackFromFileName } from '../data/cars';
-import { cloneTempReadings, emptyTempReadings, isRetiredSampleSetup } from '../data/samples';
+import { cloneTempReadings, createSampleSetups, emptyTempReadings, isRetiredSampleSetup } from '../data/samples';
 import {
   PARAM_KEYS,
   type AdviceFeedbackEntry,
@@ -359,8 +359,18 @@ export function createBlankSetup(
   const carName = car.name;
   const carClass = car.carClass;
   const now = Date.now();
-  const params = {} as SetupParams;
-  for (const key of PARAM_KEYS) params[key] = null;
+  // Build a full baseline from the bundled sample setup so every mapped control
+  // starts with a real value and the Setup Lab sliders are enabled.
+  const template = createSampleSetups()[0];
+  const rawFields = template ? cloneRaw(template.rawFields) : [];
+  const referenceRawFields = template ? cloneRaw(template.rawFields) : [];
+  const stoMeta = {
+    carPath: carId,
+    contentVersion: template?.stoMeta?.contentVersion ?? '1',
+    notes: '',
+  };
+  const params = deriveParams(rawFields);
+  const referenceParams = deriveParams(referenceRawFields);
   const setup: SavedSetup = {
     schema: 1,
     id: newId('setup'),
@@ -371,13 +381,15 @@ export function createBlankSetup(
     track: track.trim() || 'Imported setup',
     notes: '',
     source: { kind: 'manual' },
-    rawFields: [],
+    rawFields,
+    stoMeta: { ...stoMeta },
     params: { ...params },
     reference: {
-      label: 'No baseline',
-      params: { ...params },
-      rawFields: [],
-      sourceName: 'No baseline',
+      label: 'Created baseline',
+      params: { ...referenceParams },
+      rawFields: referenceRawFields,
+      stoMeta: { ...stoMeta },
+      sourceName: 'Created baseline',
     },
     tempReadings: emptyTempReadings(),
     debrief: [],
@@ -693,7 +705,7 @@ export function downloadBlob(fileName: string, blob: Blob): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = fileName;
+  link.download = name;
   document.body.appendChild(link);
   link.click();
   link.remove();

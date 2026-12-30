@@ -26,13 +26,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to apply"
           else
-            git commit -F - <<'EOF'
-Keep only one demo setup
-
-Remove the other four built-in demo setups and clean them from saved browser data.
-
-🤖 Generated with Freebuff
-Co-Authored-By: Freebuff <noreply@freebuff.com>
-EOF
+            git commit -m "Keep only one demo setup" -m "Remove the other four built-in demo setups and clean them from saved browser data." -m "$(printf '🤖 Generated with Freebuff\nCo-Authored-By: Freebuff <noreply@freebuff.com>')"
             git push origin HEAD:main
           fi

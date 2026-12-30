@@ -298,12 +298,28 @@ check(
     folderBatch.importedSetups[0].name !== folderBatch.importedSetups[1].name,
   folderBatch.importedSetups.map((setup) => setup.name).join(' | '),
 );
-const existingSto = { ...baseSetup, id: 'existing-sto', source: { kind: 'sto' as const, fileName: 'spa-qual.sto' } };
+const existingSto = { ...baseSetup, id: 'existing-sto', track: 'spa', source: { kind: 'sto' as const, fileName: 'spa-qual.sto' } };
 const existingBatch = await importSetupFolder([fileStoA, fileStoB, new File(['notes'], 'readme.txt')], [existingSto]);
 check(
   'folder import: detects garage duplicates and skips other files',
   existingBatch.imported === 1 && existingBatch.duplicates === 1 && existingBatch.skipped === 1 && existingBatch.total === 3,
   JSON.stringify({ imported: existingBatch.imported, dup: existingBatch.duplicates, skipped: existingBatch.skipped }),
+);
+const fileStoAMonza = folderFile(stoA, 'qual.sto', 'setups/Ferrari/monza/qual.sto');
+const trackBatch = await importSetupFolder([fileStoA, fileStoAMonza], []);
+check(
+  'folder import: keeps identical setups for two tracks',
+  trackBatch.imported === 2 &&
+    trackBatch.duplicates === 0 &&
+    trackBatch.importedSetups[0].track === 'spa' &&
+    trackBatch.importedSetups[1].track === 'monza',
+  JSON.stringify({ imported: trackBatch.imported, dup: trackBatch.duplicates, tracks: trackBatch.importedSetups.map((setup) => setup.track) }),
+);
+const crossTrackGarage = await importSetupFolder([fileStoAMonza], [existingSto]);
+check(
+  'folder import: garage duplicate needs the same track',
+  crossTrackGarage.imported === 1 && crossTrackGarage.duplicates === 0 && crossTrackGarage.importedSetups[0].track === 'monza',
+  JSON.stringify({ imported: crossTrackGarage.imported, dup: crossTrackGarage.duplicates }),
 );
 
 // --- trust preflight ---

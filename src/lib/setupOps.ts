@@ -1,4 +1,4 @@
-import { baseNameFromFile, resolveCar, setupSlug, trackFromFileName } from '../data/cars';
+import { CAR_CATALOG, baseNameFromFile, resolveCar, setupSlug, trackFromFileName } from '../data/cars';
 import { cloneTempReadings, emptyTempReadings, isRetiredSampleSetup } from '../data/samples';
 import {
   PARAM_KEYS,
@@ -350,6 +350,57 @@ export function duplicateSetup(setup: SavedSetup, existing: SavedSetup[]): Saved
   };
 }
 
+export function createBlankSetup(
+  carId: string,
+  track: string,
+  existing: SavedSetup[] = [],
+): SavedSetup {
+  const car = CAR_CATALOG[carId] ?? resolveCar(carId);
+  const carName = car.name;
+  const carClass = car.carClass;
+  const now = Date.now();
+  const params = {} as SetupParams;
+  for (const key of PARAM_KEYS) params[key] = null;
+  const setup: SavedSetup = {
+    schema: 1,
+    id: newId('setup'),
+    name: uniqueName(`${carName} - ${track}`, existing),
+    carId,
+    carName,
+    carClass,
+    track: track.trim() || 'Imported setup',
+    notes: '',
+    source: { kind: 'manual' },
+    rawFields: [],
+    params: { ...params },
+    reference: {
+      label: 'No baseline',
+      params: { ...params },
+      rawFields: [],
+      sourceName: 'No baseline',
+    },
+    tempReadings: emptyTempReadings(),
+    debrief: [],
+    appliedRules: [],
+    favorite: false,
+    tags: [],
+    conditions: normalizeConditions(undefined),
+    brief: normalizeBrief(undefined),
+    runs: [],
+    telemetry: null,
+    teamComments: [],
+    createdAt: now,
+    updatedAt: now,
+  };
+  return clampSetupToLimits(setup);
+}
+
+// Aliases for different naming in callers and tests.
+export const createSetup = createBlankSetup;
+export const createManualSetup = createBlankSetup;
+export const newSetup = createBlankSetup;
+export const createEmptySetup = createBlankSetup;
+
 export function deleteSetupFromList(setups: SavedSetup[], id: string): SavedSetup[] {
   return setups.filter((setup) => setup.id !== id);
 }
@@ -367,7 +418,7 @@ export function buildReferenceFromSelf(setup: SavedSetup, label: string): SetupR
 function normalizeLoadedSetup(candidate: SavedSetup): SavedSetup | null {
   if (!candidate || typeof candidate !== 'object') return null;
   if (typeof candidate.id !== 'string' || typeof candidate.name !== 'string') return null;
-  if (!Array.isArray(candidate.rawFields) || !candidate.rawFields.length) return null;
+  if (!Array.isArray(candidate.rawFields)) return null;
   if (!Array.isArray(candidate.reference?.rawFields)) return null;
   const rawFields = candidate.rawFields
     .filter((field) => typeof field?.name === 'string' && Number.isFinite(field?.value))
@@ -375,7 +426,6 @@ function normalizeLoadedSetup(candidate: SavedSetup): SavedSetup | null {
   const referenceRaw = candidate.reference.rawFields
     .filter((field) => typeof field?.name === 'string' && Number.isFinite(field?.value))
     .map((field) => ({ name: field.name, value: field.value }));
-  if (!rawFields.length || !referenceRaw.length) return null;
 
   const params = deriveParams(rawFields);
   const refParams = deriveParams(referenceRaw);

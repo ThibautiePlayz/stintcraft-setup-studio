@@ -1,6 +1,7 @@
 import { Menu, Upload } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CustomizeModal } from './components/CustomizeModal';
+import { CreateSetupModal } from './components/CreateSetupModal';
 import { SetupDetailsModal } from './components/DetailsModal';
 import type { ExportKind } from './components/ExportMenu';
 import { ForecastModal } from './components/ForecastModal';
@@ -54,6 +55,7 @@ import {
   resetSetupToBaseline,
   setDebrief,
   setParam,
+  createBlankSetup,
   uniqueName,
   updateBrief,
   updateMeta,
@@ -141,6 +143,7 @@ export default function App() {
   const [page, setPage] = useState<AppPage>('garage');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [briefOpen, setBriefOpen] = useState(false);
@@ -665,6 +668,18 @@ export default function App() {
     [setups, feedback],
   );
 
+  const handleCreateSetup = useCallback(
+    (carId: string, track: string) => {
+      const created = createBlankSetup(carId, track, setups);
+      setSetups((list) => [created, ...list]);
+      setActiveId(created.id);
+      setPage('garage');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      showToast(`Created “${created.name}”`, { tone: 'success' });
+    },
+    [setups, showToast],
+  );
+
   const handleImport = useCallback(
     async (file: File): Promise<{ ok: boolean; error?: string; message?: string }> => {
       const lower = file.name.toLowerCase();
@@ -981,6 +996,7 @@ export default function App() {
               onNavigate={handleNavigate}
               onSelectSetup={handleSelectSetup}
               onOpenImport={() => setImportOpen(true)}
+              onOpenCreate={() => setCreateOpen(true)}
               onOpenCustomize={() => setCustomizeOpen(true)}
               onOpenTeam={() => setTeamOpen(true)}
               onOpenPrint={() => setPrintOpen(true)}
@@ -1074,6 +1090,11 @@ export default function App() {
         onClose={() => setImportOpen(false)}
         onImport={handleImport}
         onImportMany={handleImportMany}
+      />
+      <CreateSetupModal
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        onCreate={handleCreateSetup}
       />
       <CustomizeModal
         open={customizeOpen}

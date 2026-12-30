@@ -72,7 +72,7 @@ export type SymptomId =
   | 'bottoming_front'
   | 'bottoming_rear';
 
-export type SetupSourceKind = 'sample' | 'sto' | 'json';
+export type SetupSourceKind = 'sample' | 'sto' | 'json' | 'manual';
 
 export interface SetupSource {
   kind: SetupSourceKind;

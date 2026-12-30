@@ -1,5 +1,8 @@
+import { CAR_CATALOG, TRACKS } from '../src/data/cars';
 import { createSampleSetups } from '../src/data/samples';
 import { applyRecommendation, buildPlan } from '../src/lib/advice';
+import { importSetupFolder, normalizeTrackName, setupFingerprint } from '../src/lib/batchImport';
+import { encodeSto } from '../src/lib/sto';
 import {
   DEFAULT_BRIEF,
   activeBriefLimits,
@@ -13,6 +16,7 @@ import {
   buildJsonExport,
   buildCsvExport,
   clampSetupToLimits,
+  createBlankSetup,
   normalizeSetupRecord,
   resetParam,
   resetSetupToBaseline,
@@ -323,6 +327,20 @@ check('folder: remembered folder wins', bestFolderMatch(['spa', 'spa_2011'], ['s
 check('folder: unknown track does not match', bestFolderMatch(['spa', 'monza'], ['somewhere else']) === null);
 check('folder: created folder name is normalized', normalizeFolderName('Spa-Francorchamps') === 'spafrancorchamps');
 check('folder: other car does not match a GT3 folder', scoreFolderName('dallarap217', ['Ferrari 488 GT3 Evo']) === 0);
+
+// 10. Track name normalization in duplicate detection.
+const fpSpa = setupFingerprint({ ...base, track: 'Spa-Francorchamps' });
+const fpSpaShort = setupFingerprint({ ...base, track: 'spa' });
+check('track: Spa-Francorchamps and spa share a fingerprint', fpSpa === fpSpaShort, `${fpSpa} vs ${fpSpaShort}`);
+check('track: normalizeTrackName maps Spa-Francorchamps to spa', normalizeTrackName('Spa-Francorchamps') === 'spa');
+const fpMonza = setupFingerprint({ ...base, track: 'Autodromo Nazionale Monza' });
+const fpMonzaShort = setupFingerprint({ ...base, track: 'monza' });
+check('track: Monza spellings share a fingerprint', fpMonza === fpMonzaShort);
+
+// 11. Create a setup in the browser without uploading a file.
+const createdSetup = createBlankSetup('ferrarievogt3', 'Spa-Francorchamps', []);
+check('create: builds a setup with chosen car and track', createdSetup.carName === 'Ferrari 488 GT3 Evo' && createdSetup.track === 'Spa-Francorchamps');
+check('create: car catalog and track list are populated', Object.keys(CAR_CATALOG).length >= 10 && TRACKS.length >= 10);
 
 console.log(failed ? `\n${failed} CHECK(S) FAILED` : '\nALL BRIEF CHECKS PASSED');
 process.exit(failed ? 1 : 0);

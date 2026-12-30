@@ -11,6 +11,7 @@ import {
   MapPin,
   Package,
   Palette,
+  Plus,
   Printer,
   Search,
   SlidersHorizontal,
@@ -72,7 +73,13 @@ function SetupCard({
     [setup.params, setup.reference.params],
   );
   const sourceLabel =
-    setup.source.kind === 'sample' ? 'DEMO' : setup.source.kind === 'sto' ? 'STO' : 'BACKUP';
+    setup.source.kind === 'sample'
+      ? 'DEMO'
+      : setup.source.kind === 'sto'
+        ? 'STO'
+        : setup.source.kind === 'manual'
+          ? 'NEW'
+          : 'BACKUP';
 
   return (
     <article className={`setup-card ${active ? 'is-active' : ''}`}>
@@ -151,6 +158,7 @@ export function Garage({
   onNavigate,
   onSelectSetup,
   onOpenImport,
+  onOpenCreate,
   onOpenCustomize,
   onOpenTeam,
   onOpenPrint,
@@ -168,6 +176,7 @@ export function Garage({
   onNavigate: (page: AppPage) => void;
   onSelectSetup: (id: string) => void;
   onOpenImport: () => void;
+  onOpenCreate: () => void;
   onOpenCustomize: () => void;
   onOpenTeam: () => void;
   onOpenPrint: () => void;
@@ -735,6 +744,10 @@ export function Garage({
               <button type="button" className="btn btn-ghost btn-sm" onClick={onExportGarage} title="Download all setups, runs and ratings as a .stintcraft packet">
                 <Package size={14} />
                 Export garage
+              </button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={onOpenCreate}>
+                <Plus size={14} />
+                Create setup
               </button>
               <button type="button" className="btn btn-ghost btn-sm" onClick={onOpenImport}>
                 <Upload size={14} />

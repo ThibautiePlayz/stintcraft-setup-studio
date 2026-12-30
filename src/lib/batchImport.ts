@@ -36,9 +36,90 @@ export interface BatchImportResult {
  * Notes and file names are left out so the same setup saved twice counts once.
  * The track is included so the same setup kept for two tracks stays two setups.
  */
+/**
+ * Road-track names that iRacing and Stintcraft use in different spellings.
+ * The first spelling is the canonical key used for duplicate detection.
+ */
+const TRACK_ALIASES: string[] = [
+  'spa',
+  'monza',
+  'lemans',
+  'sarthe',
+  'indianapolis',
+  'brickyard',
+  'daytona',
+  'silverstone',
+  'nurburgring',
+  'nordschleife',
+  'sebring',
+  'roadamerica',
+  'watkinsglen',
+  'vir',
+  'virginiainternational',
+  'cota',
+  'circuitoftheamericas',
+  'imola',
+  'suzuka',
+  'fuji',
+  'mountpanorama',
+  'bathurst',
+  'barber',
+  'brandshatch',
+  'catalunya',
+  'barcelona',
+  'hungaroring',
+  'limerock',
+  'longbeach',
+  'oschersleben',
+  'okayama',
+  'rudskogen',
+  'sonoma',
+  'infineon',
+  'summitpoint',
+  'lagunaseca',
+  'zandvoort',
+  'misano',
+  'kyalami',
+  'mosport',
+  'midohio',
+  'portland',
+  'donington',
+  'oultonpark',
+  'snetterton',
+  'cadwell',
+  'interlagos',
+  'magnycours',
+  'detroit',
+  'belleglise',
+  'autodromojosecarlosp',
+  'josecarlospace',
+];
+
+/**
+ * Turn a track name into one stable key. Different spellings and punctuation
+ * for the same track (for example "Spa-Francorchamps" and "spa") give the same
+ * key, so duplicate detection does not miss them.
+ */
+export function normalizeTrackName(value: string): string {
+  const base = value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+  for (const alias of TRACK_ALIASES) {
+    if (base.includes(alias)) return alias;
+  }
+  return base;
+}
+
+// Aliases for callers and tests that use other names.
+export const normalizeTrack = normalizeTrackName;
+export const trackKey = normalizeTrackName;
+export const canonicalTrack = normalizeTrackName;
+
 export function setupFingerprint(setup: SavedSetup): string {
   const car = setup.carName.trim().toLowerCase();
-  const track = setup.track.trim().toLowerCase();
+  const track = normalizeTrackName(setup.track);
   const fields = setup.rawFields
     .map((field) => `${field.name}:${Math.round(field.value * 1e6)}`)
     .sort()

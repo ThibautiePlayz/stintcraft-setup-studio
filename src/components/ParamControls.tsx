@@ -50,8 +50,8 @@ export function ParamSlider({
 
   const limits = getEffectiveLimits(paramKey, baseline, setup.brief);
   const briefLimit = getBriefLimit(setup.brief, paramKey);
-  const min = Math.min(limits.min, value);
-  const max = Math.max(limits.max, value);
+  const min = limits.min;
+  const max = limits.max;
   const pct = percentOf(value, min, max);
   const basePct = baseline === null ? null : percentOf(baseline, min, max);
   const rangeStyle = {
@@ -169,8 +169,8 @@ export function CornerMatrix({
             }
             const limits = getEffectiveLimits(key, baseline, setup.brief);
             const briefLimit = getBriefLimit(setup.brief, key);
-            const min = Math.min(limits.min, value);
-            const max = Math.max(limits.max, value);
+            const min = limits.min;
+            const max = limits.max;
             const pct = percentOf(value, min, max);
             const basePct = baseline === null ? null : percentOf(baseline, min, max);
             return (

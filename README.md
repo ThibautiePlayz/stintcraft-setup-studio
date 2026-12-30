@@ -10,7 +10,7 @@ Built-in limits for the current iRacing season live in `src/lib/seasonLimits.ts`
 
 ## Save to the iRacing setups folder
 
-In Chrome or Edge on desktop, open Export → Save to iRacing folder. Pick `Documents/iRacing/setups` once. Stintcraft writes the `.sto` into the matching car folder and track folder, such as `ferrarie488gt3evo/spa/`. The browser asks for folder access again if needed. Other browsers cannot write to a folder, so use the normal `.sto` download there.
+In Chrome or Edge on desktop, open Export → Save to iRacing folder. Pick `Documents/iRacing/setups` once. Stintcraft writes the `.sto` into the matching car folder and track folder, such as `ferrari488gt3evo/spa/`. The browser asks for folder access again if needed. Other browsers cannot write to a folder, so use the normal `.sto` download there.
 
 ## Requirements
 

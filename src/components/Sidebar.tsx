@@ -8,6 +8,7 @@ import {
   Lock,
   MapPin,
   Palette,
+  Plus,
   SlidersHorizontal,
   Upload,
   Users,
@@ -43,6 +44,7 @@ export function Sidebar({
   onNavigate,
   onSelectSetup,
   onOpenImport,
+  onOpenCreate,
   onOpenCustomize,
   onOpenTeam,
 }: {
@@ -56,6 +58,7 @@ export function Sidebar({
   onNavigate: (page: AppPage) => void;
   onSelectSetup: (id: string) => void;
   onOpenImport: () => void;
+  onOpenCreate: () => void;
   onOpenCustomize: () => void;
   onOpenTeam: () => void;
 }) {
@@ -162,6 +165,18 @@ export function Sidebar({
                   );
                 })}
               </div>
+              <button
+                type="button"
+                className="switcher-import"
+                onClick={() => {
+                  setSwitcherOpen(false);
+                  onOpenCreate();
+                  onClose();
+                }}
+              >
+                <Plus size={15} />
+                Create setup
+              </button>
               <button
                 type="button"
                 className="switcher-import"

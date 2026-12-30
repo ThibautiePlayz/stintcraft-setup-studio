@@ -958,6 +958,7 @@ export default function App() {
         onNavigate={handleNavigate}
         onSelectSetup={handleSelectSetup}
         onOpenImport={() => setImportOpen(true)}
+        onOpenCreate={() => setCreateOpen(true)}
         onOpenCustomize={() => setCustomizeOpen(true)}
         onOpenTeam={() => setTeamOpen(true)}
       />

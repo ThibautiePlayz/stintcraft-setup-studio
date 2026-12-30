@@ -16,6 +16,7 @@ import { applyPrefsToDocument, loadPrefs } from './lib/prefs';
 import { initPwa, registerServiceWorker } from './lib/pwa';
 import './styles.css';
 import './features.css';
+import './ui-fixes.css';
 
 applyPrefsToDocument(loadPrefs());
 initPwa();

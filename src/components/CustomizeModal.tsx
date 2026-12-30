@@ -9,6 +9,7 @@ import {
   type Density,
   type DisplayFont,
   type ThemeMode,
+  type UnitsMode,
 } from '../lib/prefs';
 import { Modal } from './Modal';
 
@@ -20,6 +21,11 @@ const THEME_OPTIONS: { id: ThemeMode; label: string; hint: string; icon: typeof 
 const DENSITY_OPTIONS: { id: Density; label: string; hint: string }[] = [
   { id: 'comfortable', label: 'Comfortable', hint: 'More room to breathe' },
   { id: 'compact', label: 'Compact', hint: 'More on screen at once' },
+];
+
+const UNITS_OPTIONS: { id: UnitsMode; label: string; hint: string }[] = [
+  { id: 'metric', label: 'Metric', hint: 'km/h, kg, mm, °C' },
+  { id: 'imperial', label: 'Imperial (non-metric)', hint: 'mph, lb, in, °F' },
 ];
 
 const DISPLAY_OPTIONS: { id: DisplayFont; label: string; hint: string }[] = [
@@ -43,6 +49,7 @@ export function CustomizeModal({
   const setAccent = (accent: AppPrefs['accent']) => patch({ accent });
   const setDensity = (density: Density) => patch({ density });
   const setDisplay = (display: DisplayFont) => patch({ display });
+  const setUnits = (units: UnitsMode) => patch({ units, metric: units === 'metric' });
   const setReducedMotion = (reduced: boolean) => patch({ motion: reduced ? 'reduced' : 'full' });
   const setProfileField = (key: 'driverName' | 'teamName', value: string) =>
     patch({ [key]: value.slice(0, 24) });
@@ -157,6 +164,28 @@ export function CustomizeModal({
                   className={`seg-option ${selected ? 'is-selected' : ''}`}
                   aria-pressed={selected}
                   onClick={() => setDensity(option.id)}
+                >
+                  <strong>{option.label}</strong>
+                  <small>{option.hint}</small>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="pref-block" aria-label="Units">
+          <span className="pref-label">Units</span>
+          <p className="pref-help">Choose metric or non-metric (imperial) readouts.</p>
+          <div className="seg-options">
+            {UNITS_OPTIONS.map((option) => {
+              const selected = prefs.units === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  className={`seg-option ${selected ? 'is-selected' : ''}`}
+                  aria-pressed={selected}
+                  onClick={() => setUnits(option.id)}
                 >
                   <strong>{option.label}</strong>
                   <small>{option.hint}</small>

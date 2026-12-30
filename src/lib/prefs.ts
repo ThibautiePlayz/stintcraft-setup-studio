@@ -3,6 +3,7 @@ export type AccentId = 'aqua' | 'lime' | 'violet' | 'rose' | 'ember' | 'coral' |
 export type Density = 'comfortable' | 'compact';
 export type DisplayFont = 'paddock' | 'clean';
 export type MotionPref = 'full' | 'reduced';
+export type UnitsMode = 'metric' | 'imperial';
 
 export interface OverviewSections {
   showQuickFix: boolean;
@@ -18,6 +19,8 @@ export interface AppPrefs {
   density: Density;
   display: DisplayFont;
   motion: MotionPref;
+  units: UnitsMode;
+  metric: boolean;
   driverName: string;
   teamName: string;
   overview: OverviewSections;
@@ -48,6 +51,8 @@ export const DEFAULT_PREFS: AppPrefs = {
   density: 'comfortable',
   display: 'paddock',
   motion: 'full',
+  units: 'metric',
+  metric: true,
   driverName: '',
   teamName: '',
   overview: {
@@ -89,6 +94,8 @@ export function isDefaultPrefs(prefs: AppPrefs): boolean {
     prefs.density === DEFAULT_PREFS.density &&
     prefs.display === DEFAULT_PREFS.display &&
     prefs.motion === DEFAULT_PREFS.motion &&
+    prefs.units === DEFAULT_PREFS.units &&
+    prefs.metric === DEFAULT_PREFS.metric &&
     prefs.driverName === DEFAULT_PREFS.driverName &&
     prefs.teamName === DEFAULT_PREFS.teamName &&
     (Object.keys(DEFAULT_PREFS.overview) as (keyof OverviewSections)[]).every(
@@ -111,6 +118,15 @@ export function loadPrefs(): AppPrefs {
     const density: Density = parsed.density === 'compact' ? 'compact' : 'comfortable';
     const display: DisplayFont = parsed.display === 'clean' ? 'clean' : 'paddock';
     const motion: MotionPref = parsed.motion === 'reduced' ? 'reduced' : 'full';
+    const imperial =
+      parsed.units === 'imperial' ||
+      parsed.units === 'non-metric' ||
+      parsed.units === 'nonmetric' ||
+      parsed.unitSystem === 'imperial' ||
+      parsed.metric === false ||
+      parsed.useMetric === false;
+    const units: UnitsMode = imperial ? 'imperial' : 'metric';
+    const metric = !imperial;
     const rawOverview = isRecord(parsed.overview) ? parsed.overview : {};
     const overview: OverviewSections = {
       showQuickFix: rawOverview.showQuickFix !== false,
@@ -125,6 +141,8 @@ export function loadPrefs(): AppPrefs {
       density,
       display,
       motion,
+      units,
+      metric,
       driverName: cleanName(parsed.driverName),
       teamName: cleanName(parsed.teamName),
       overview,
@@ -151,7 +169,17 @@ export function applyPrefsToDocument(prefs: AppPrefs): void {
   root.dataset.density = prefs.density;
   root.dataset.display = prefs.display;
   root.dataset.motion = prefs.motion;
+  root.dataset.units = prefs.units;
+  root.dataset.metric = String(prefs.metric);
   root.style.colorScheme = prefs.theme;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', prefs.theme === 'dark' ? '#0f120f' : '#111411');
+}
+
+export function isMetricPrefs(prefs: AppPrefs): boolean {
+  return prefs.metric && prefs.units === 'metric';
+}
+
+export function unitsLabel(prefs: AppPrefs): string {
+  return prefs.units === 'metric' ? 'Metric' : 'Imperial (non-metric)';
 }

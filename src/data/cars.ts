@@ -67,7 +67,6 @@ export const CAR_CATALOG: Record<string, CarInfo> = {
   ligierjsp320: { name: 'Ligier JS P320', carClass: 'LMP3' },
   ferrari499p: { name: 'Ferrari 499P', carClass: 'GTP' },
   // Open wheel
-  indycar2012: { name: 'Dallara IR18', carClass: 'IndyCar' },
   dallarair18: { name: 'Dallara IR18', carClass: 'IndyCar' },
   dallaradw12: { name: 'Dallara DW12', carClass: 'IndyCar' },
   dallarair01: { name: 'Dallara iR-01', carClass: 'IndyCar' },
@@ -81,7 +80,6 @@ export const CAR_CATALOG: Record<string, CarInfo> = {
   lotus79: { name: 'Lotus 79', carClass: 'Formula' },
   // Road cars / Mazda / Skip Barber
   mazdamx5: { name: 'Mazda MX-5 Cup', carClass: 'MX-5' },
-  skipbarber: { name: 'Skip Barber Formula 2000', carClass: 'Formula' },
   // Stock / oval road (still road course capable)
   nascarcup: { name: 'NASCAR Cup Series Next Gen', carClass: 'NASCAR' },
 };

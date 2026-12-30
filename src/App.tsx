@@ -1,4 +1,4 @@
-import { Menu, Upload } from 'lucide-react';
+import { Menu, Plus, Upload } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CustomizeModal } from './components/CustomizeModal';
 import { CreateSetupModal } from './components/CreateSetupModal';
@@ -976,6 +976,14 @@ export default function App() {
           <button type="button" className="brand brand-mobile" onClick={() => handleNavigate('garage')}>
             <BrandMark />
             <strong>STINTCRAFT</strong>
+          </button>
+          <button
+            type="button"
+            className="mobile-menu-btn"
+            onClick={() => setCreateOpen(true)}
+            aria-label="Create setup"
+          >
+            <Plus size={19} />
           </button>
           <button
             type="button"

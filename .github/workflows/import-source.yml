@@ -1,0 +1,38 @@
+name: Import source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/import-source.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply files from relay
+        run: |
+          curl -fsS "https://stintcraft-iracing-setup.freebuff.site/api/team/9ccf9014822d83bbe094bcbab0be0ef3acefd4cf86e3bf0facedae97b9374cd9" -o relay.json
+          jq -r .data relay.json | base64 -d > payload.tar.gz
+          tar -xzf payload.tar.gz -C .
+          git config user.name "Freebuff"
+          git config user.email "cloud@freebuff.local"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to apply"
+          else
+            git commit -F - <<'EOF'
+Keep only one demo setup
+
+Remove the other four built-in demo setups and clean them from saved browser data.
+
+🤖 Generated with Freebuff
+Co-Authored-By: Freebuff <noreply@freebuff.com>
+EOF
+            git push origin HEAD:main
+          fi

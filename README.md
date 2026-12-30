@@ -1,8 +1,16 @@
 # Stintcraft — iRacing Setup Studio
 
-A browser tool for iRacing setup files (`.sto` v3 and `.json`). It reads setup files, shows the balance, suggests fixes, keeps a session brief with Season/BOP limits, compares setups, and stores setups in the browser.
+A browser tool for iRacing setup files (`.sto` v3 and `.json`). It reads setup files, shows the balance, suggests fixes, keeps a session brief with Season/BOP limits, compares setups, saves setups straight into the iRacing setups folder, and stores setups in the browser.
 
 Live site on GitHub Pages: https://thibautieplayz.github.io/stintcraft-setup-studio/
+
+## Current season limits
+
+Built-in limits for the current iRacing season live in `src/lib/seasonLimits.ts`. For 2027 Season 1, every GT3 setup (including imported setups) keeps cold tyre pressures at 23.0 psi or higher, with or without a session brief. The file also lists the GT3 Balance of Performance changes from the iRacing 2027 Season 1 release notes, with the source link and the date checked. Update that file when iRacing starts a new season.
+
+## Save to the iRacing setups folder
+
+In Chrome or Edge on desktop, open Export → Save to iRacing folder. Pick `Documents/iRacing/setups` once. Stintcraft writes the `.sto` into the matching car folder and track folder, such as `ferrarie488gt3evo/spa/`. The browser asks for folder access again if needed. Other browsers cannot write to a folder, so use the normal `.sto` download there.
 
 ## Requirements
 
@@ -38,7 +46,7 @@ The build output goes to `dist/`.
 npm test
 ```
 
-The checks in `tests/` cover setup advice, the solver, session brief limits, exports, packets, team files, telemetry, and preflight.
+The checks in `tests/` cover setup advice, the solver, session brief limits, built-in season limits, iRacing folder matching, exports, packets, team files, telemetry, and preflight.
 
 ## Deploy
 

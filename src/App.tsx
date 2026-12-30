@@ -17,6 +17,7 @@ import { computeBalance, type BalanceResult } from './lib/analysis';
 import { applyRecommendation, carFeedbackKey, type Recommendation } from './lib/advice';
 import { importSetupFolder, type BatchImportResult } from './lib/batchImport';
 import { createForecastCheckRecord, tuneForecastFromCheck } from './lib/forecastCheck';
+import { IracingFolderError, saveSetupToIracingFolder } from './lib/iracingFolder';
 import {
   buildGarageBackup,
   connectedBackupFolder,
@@ -144,7 +145,11 @@ export default function App() {
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [briefOpen, setBriefOpen] = useState(false);
   const [forecastOpen, setForecastOpen] = useState(false);
-  const [preflight, setPreflight] = useState<{ checks: PreflightCheck[]; summary: PreviewCheckSummary } | null>(null);
+  const [preflight, setPreflight] = useState<{
+    checks: PreflightCheck[];
+    summary: PreviewCheckSummary;
+    kind: 'sto' | 'iracing';
+  } | null>(null);
   const [printOpen, setPrintOpen] = useState(false);
   const [teamOpen, setTeamOpen] = useState(false);
   const [prefs, setPrefs] = useState<AppPrefs>(() => loadPrefs());
@@ -784,6 +789,12 @@ export default function App() {
             new Blob([bytes as unknown as BlobPart], { type: 'application/octet-stream' }),
           );
           showToast('Exported iRacing .sto setup', { tone: 'success' });
+        } else if (kind === 'iracing') {
+          const result = await saveSetupToIracingFolder(activeSetup);
+          showToast(
+            `Saved to iRacing setups: ${result.relativePath}${result.replaced ? ' (replaced old file)' : ''}`,
+            { tone: 'success' },
+          );
         } else if (kind === 'json') {
           downloadBlob(
             `${base}.stintcraft.json`,
@@ -807,6 +818,7 @@ export default function App() {
           );
         }
       } catch (error) {
+        if (error instanceof IracingFolderError && error.code === 'cancelled') return;
         showToast(error instanceof Error ? error.message : 'The export failed.', { tone: 'error' });
       }
     },
@@ -816,11 +828,11 @@ export default function App() {
   const handleExport = useCallback(
     (kind: ExportKind) => {
       if (!activeSetup) return;
-      if (kind === 'sto') {
+      if (kind === 'sto' || kind === 'iracing') {
         const checks = getPreflightChecks(activeSetup);
         const summary = preflightSummary(checks);
         if (summary.hasIssues) {
-          setPreflight({ checks, summary });
+          setPreflight({ checks, summary, kind });
           return;
         }
       }
@@ -1097,8 +1109,9 @@ export default function App() {
         summary={preflight?.summary ?? { errors: 0, warnings: 0, passed: 0, hasIssues: false, blocking: false }}
         onCancel={() => setPreflight(null)}
         onExport={() => {
+          const kind = preflight?.kind ?? 'sto';
           setPreflight(null);
-          void runExport('sto');
+          void runExport(kind);
         }}
       />
       <PrintSheet

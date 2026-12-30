@@ -5,12 +5,14 @@ import {
   FileJson,
   FileSpreadsheet,
   FileCog,
+  FolderOpen,
   Package,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { SavedSetup } from '../types';
+import { supportsIracingFolder } from '../lib/iracingFolder';
 
-export type ExportKind = 'sto' | 'json' | 'csv' | 'packet';
+export type ExportKind = 'sto' | 'iracing' | 'json' | 'csv' | 'packet';
 
 export function ExportMenu({
   setup,
@@ -66,6 +68,15 @@ export function ExportMenu({
       disabled: !setup.stoMeta || !setup.rawFields.length,
     },
     {
+      kind: 'iracing',
+      title: 'Save to iRacing folder',
+      sub: supportsIracingFolder()
+        ? 'Pick Documents/iRacing/setups once · writes to the car/track folder'
+        : 'Needs Chrome or Edge on desktop',
+      icon: FolderOpen,
+      disabled: !setup.stoMeta || !setup.rawFields.length || !supportsIracingFolder(),
+    },
+    {
       kind: 'json',
       title: 'Stintcraft backup',
       sub: '.stintcraft.json · every field and baseline',
@@ -100,7 +111,7 @@ export function ExportMenu({
       </button>
       {open && (
         <div className="export-popover" role="menu">
-          <div className="export-popover-head">Download setup</div>
+          <div className="export-popover-head">Export setup</div>
           {items.map((item) => {
             const Icon = item.icon;
             return (

@@ -14,6 +14,7 @@ import {
   roundParam,
   type ParamLimits,
 } from './params';
+import { CURRENT_SEASON, seasonLimitsFor, type SeasonCar } from './seasonLimits';
 
 export const DEFAULT_BRIEF: SessionBrief = {
   season: '',
@@ -190,22 +191,60 @@ export function getBriefLimit(brief: SessionBrief | undefined | null, key: Param
   return brief?.limits?.[key] ?? null;
 }
 
-/**
- * Garage limits narrowed by the season/BOP limits saved in the brief.
- * A blank brief limit means no extra limit for that control.
- */
-export function getEffectiveLimits(
-  key: ParamKey,
-  baseline?: number | null,
-  brief?: SessionBrief | null,
-): ParamLimits {
-  const base = getParamLimits(key, baseline);
-  const extra = brief?.limits?.[key];
+function narrowLimits(base: ParamLimits, extra: ParamLimit | undefined | null): ParamLimits {
   if (!extra) return base;
   const min = extra.min !== null && extra.min !== undefined ? Math.max(base.min, extra.min) : base.min;
   const max = extra.max !== null && extra.max !== undefined ? Math.min(base.max, extra.max) : base.max;
   if (min > max) return base;
   return { min, max };
+}
+
+/**
+ * Garage limits narrowed by the built-in current-season limits for the car and
+ * by the season/BOP limits saved in the brief. A blank brief limit means no
+ * extra limit for that control. Pass the setup (or its car details) so the
+ * built-in limits apply.
+ */
+export function getEffectiveLimits(
+  key: ParamKey,
+  baseline?: number | null,
+  brief?: SessionBrief | null,
+  car?: SeasonCar | null,
+): ParamLimits {
+  let limits = getParamLimits(key, baseline);
+  limits = narrowLimits(limits, seasonLimitsFor(car)?.limits[key]);
+  limits = narrowLimits(limits, brief?.limits?.[key]);
+  return limits;
+}
+
+/** Effective limits for a setup: garage range, current-season limits and brief limits. */
+export function getSetupLimits(setup: SavedSetup, key: ParamKey): ParamLimits {
+  return getEffectiveLimits(key, setup.reference?.params?.[key] ?? null, setup.brief, setup);
+}
+
+export function activeSeasonLimits(car?: SeasonCar | null): ActiveBriefLimit[] {
+  const season = seasonLimitsFor(car);
+  if (!season) return [];
+  const out: ActiveBriefLimit[] = [];
+  for (const key of PARAM_KEYS) {
+    const limit = season.limits[key];
+    if (!limit) continue;
+    out.push({ key, short: PARAM_META[key].short, text: formatBriefLimitText(key, limit) });
+  }
+  return out;
+}
+
+export function seasonSummaryText(car?: SeasonCar | null): string {
+  const season = seasonLimitsFor(car);
+  if (!season) return '';
+  const limits = activeSeasonLimits(car);
+  return `${season.season} · ${season.carClass} built-in limits: ${limits
+    .map((item) => briefLimitChipText(item))
+    .join('; ')}.`;
+}
+
+export function currentSeasonLabel(): string {
+  return CURRENT_SEASON.label;
 }
 
 export function formatBriefLimitText(key: ParamKey, limit: ParamLimit): string {
@@ -251,6 +290,10 @@ export function briefingCsvLines(setup: SavedSetup): string[] {
   ];
   const limits = activeBriefLimits(brief);
   lines.push(`Season/BOP limits,${csvSafe(limits.length ? limits.map((item) => briefLimitChipText(item)).join('; ') : 'none set')}`);
+  const seasonLimits = activeSeasonLimits(setup);
+  if (seasonLimits.length) {
+    lines.push(`Built-in season limits,${csvSafe(seasonLimits.map((item) => briefLimitChipText(item)).join('; '))}`);
+  }
   return lines;
 }
 

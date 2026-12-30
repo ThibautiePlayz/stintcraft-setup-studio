@@ -6,6 +6,7 @@ import {
   formatParamValue,
 } from '../lib/params';
 import { formatBriefLimitText, getBriefLimit, getEffectiveLimits } from '../lib/brief';
+import { seasonLimitsFor } from '../lib/seasonLimits';
 import { StepperInput } from './NumberInput';
 
 function percentOf(value: number, min: number, max: number): number {
@@ -48,8 +49,11 @@ export function ParamSlider({
     );
   }
 
-  const limits = getEffectiveLimits(paramKey, baseline, setup.brief);
+  const limits = getEffectiveLimits(paramKey, baseline, setup.brief, setup);
   const briefLimit = getBriefLimit(setup.brief, paramKey);
+  const seasonLimit = seasonLimitsFor(setup)?.limits[paramKey] ?? null;
+  const shownLimit = briefLimit ?? seasonLimit;
+  const limitSource = briefLimit ? 'Season/BOP limit' : `${seasonLimitsFor(setup)?.season ?? 'Season'} limit`;
   const min = limits.min;
   const max = limits.max;
   const pct = percentOf(value, min, max);
@@ -68,8 +72,10 @@ export function ParamSlider({
         <div className="param-help" title={meta.help}>
           {meta.help}
         </div>
-        {briefLimit && (
-          <div className="param-brief-limit">Season/BOP limit: {formatBriefLimitText(paramKey, briefLimit)}</div>
+        {shownLimit && (
+          <div className="param-brief-limit">
+            {limitSource}: {formatBriefLimitText(paramKey, shownLimit)}
+          </div>
         )}
       </div>
       <div className="param-control">
@@ -167,8 +173,11 @@ export function CornerMatrix({
                 </div>
               );
             }
-            const limits = getEffectiveLimits(key, baseline, setup.brief);
+            const limits = getEffectiveLimits(key, baseline, setup.brief, setup);
             const briefLimit = getBriefLimit(setup.brief, key);
+            const seasonLimit = seasonLimitsFor(setup)?.limits[key] ?? null;
+            const shownLimit = briefLimit ?? seasonLimit;
+            const limitSource = briefLimit ? 'Season/BOP limit' : `${seasonLimitsFor(setup)?.season ?? 'Season'} limit`;
             const min = limits.min;
             const max = limits.max;
             const pct = percentOf(value, min, max);
@@ -220,9 +229,9 @@ export function CornerMatrix({
                     />
                   )}
                 </div>
-                {briefLimit && (
+                {shownLimit && (
                   <div className="param-brief-limit corner-brief-limit">
-                    Season/BOP limit: {formatBriefLimitText(key, briefLimit)}
+                    {limitSource}: {formatBriefLimitText(key, shownLimit)}
                   </div>
                 )}
                 <div className="corner-cell-foot">

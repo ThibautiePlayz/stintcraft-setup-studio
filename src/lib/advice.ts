@@ -13,7 +13,7 @@ import {
   getParamLimits,
   roundParam,
 } from './params';
-import { normalizeBrief } from './brief';
+import { getEffectiveLimits, normalizeBrief } from './brief';
 import { computeBalance, type Confidence } from './analysis';
 import { applyRawChanges } from './setupOps';
 
@@ -847,10 +847,11 @@ function resolveRule(setup: SavedSetup, rule: RuleDef): RuleAttempt {
       return { resolved: null, blockedByLimit: false };
     }
 
-    // Keep the change inside the season/BOP limits saved in the session brief.
-    const extra = brief.limits[change.key];
-    const floor = extra?.min ?? null;
-    const ceiling = extra?.max ?? null;
+    // Keep the change inside the built-in season limits and the session brief limits.
+    const baseLimits = getParamLimits(change.key, baseline);
+    const effective = getEffectiveLimits(change.key, baseline, brief, setup);
+    const floor = effective.min > baseLimits.min + 1e-9 ? effective.min : null;
+    const ceiling = effective.max < baseLimits.max - 1e-9 ? effective.max : null;
     let after = desired;
     let clampedSide: 'min' | 'max' | null = null;
     if (change.delta < 0 && floor !== null && desired < floor - 1e-9) {

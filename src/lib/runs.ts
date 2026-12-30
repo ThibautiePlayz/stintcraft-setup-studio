@@ -1,7 +1,7 @@
 import { cloneTempReadings } from '../data/samples';
 import { PARAM_KEYS, type RunEntry, type SavedSetup, type SetupParams, type TelemetrySummary } from '../types';
 import { computeBalance, getParamDiffs, type BalanceResult, type ParamDiff } from './analysis';
-import { getEffectiveLimits } from './brief';
+import { getSetupLimits } from './brief';
 import { cloneConditions } from './conditions';
 import { PARAM_META, deriveParams, writeParamsToRaw } from './params';
 import { newId } from './setupOps';
@@ -72,7 +72,7 @@ export function restoreSetupFromRun(setup: SavedSetup, run: RunEntry): SavedSetu
   for (const key of PARAM_KEYS) {
     const value = params[key];
     if (value === null || !Number.isFinite(value)) continue;
-    const limits = getEffectiveLimits(key, setup.reference.params[key], setup.brief);
+    const limits = getSetupLimits(setup, key);
     if (value >= limits.min - 1e-9 && value <= limits.max + 1e-9) continue;
     const clamped = Number(
       Math.min(limits.max, Math.max(limits.min, value)).toFixed(PARAM_META[key].precision),

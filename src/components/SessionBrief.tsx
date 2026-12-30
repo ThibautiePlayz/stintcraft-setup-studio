@@ -10,11 +10,13 @@ import {
 } from '../types';
 import {
   activeBriefLimits,
+  activeSeasonLimits,
   briefLimitChipText,
   inferDownforce,
   normalizeBrief,
   resolveDownforce,
 } from '../lib/brief';
+import { CURRENT_SEASON, seasonLimitsFor } from '../lib/seasonLimits';
 import { describeConditions } from '../lib/conditions';
 import {
   PARAM_META,
@@ -39,6 +41,8 @@ export function SessionBriefCard({ setup, onEdit }: { setup: SavedSetup; onEdit:
   const brief = normalizeBrief(setup.brief);
   const downforce = resolveDownforce(brief, setup.track);
   const limits = activeBriefLimits(brief);
+  const season = seasonLimitsFor(setup);
+  const seasonLimits = activeSeasonLimits(setup);
   const weatherNote = brief.weatherNote.trim();
 
   return (
@@ -85,10 +89,20 @@ export function SessionBriefCard({ setup, onEdit }: { setup: SavedSetup; onEdit:
             <ShieldCheck size={13} />
             Season and BOP
           </span>
-          <strong>{brief.season || 'No season set'}</strong>
-          <small>{brief.bopNote || 'No BOP note. Add ballast, power or class notes in the brief.'}</small>
-          {limits.length > 0 ? (
+          <strong>{brief.season || (season ? `${season.season} · ${season.carClass}` : 'No season set')}</strong>
+          <small>
+            {brief.bopNote ||
+              (season
+                ? season.note
+                : 'No BOP note. Add ballast, power or class notes in the brief.')}
+          </small>
+          {seasonLimits.length > 0 || limits.length > 0 ? (
             <div className="brief-limits">
+              {seasonLimits.map((item) => (
+                <span key={`season-${item.key}`} title={`Built in for ${season?.season} ${season?.carClass}`}>
+                  {briefLimitChipText(item)}
+                </span>
+              ))}
               {limits.map((item) => (
                 <span key={item.key}>{briefLimitChipText(item)}</span>
               ))}
@@ -239,7 +253,7 @@ export function BriefModal({
       open={open}
       onClose={onClose}
       title="Session brief"
-      subtitle="Save the car, track, downforce need, weather notes and the season/BOP limits. Quick Fix and Setup Lab keep every change inside the limits."
+      subtitle={`Save the car, track, downforce need, weather notes and your own season/BOP limits. Built-in ${CURRENT_SEASON.label} limits apply to every setup, and Quick Fix and Setup Lab keep every change inside the limits.`}
       size="xl"
     >
       <form className="brief-form" onSubmit={submit}>
@@ -249,7 +263,7 @@ export function BriefModal({
             <input
               value={draft.season}
               onChange={(event) => setField('season', event.target.value)}
-              placeholder="e.g. 2026 Season 1 · GT3 Sprint"
+              placeholder={`e.g. ${CURRENT_SEASON.label} · GT3 Sprint`}
               maxLength={60}
             />
           </label>
@@ -305,6 +319,20 @@ export function BriefModal({
                 Leave a box empty for no limit. Saving the brief moves current setup values inside the limits.
                 Quick Fix and Setup Lab never set a value below the minimum or above the maximum.
               </p>
+              {(() => {
+                const season = seasonLimitsFor(setup);
+                if (!season) return null;
+                const chips = activeSeasonLimits(setup);
+                return (
+                  <p className="brief-built-in">
+                    <b>
+                      Built in for {season.carClass} · {season.season}:
+                    </b>{' '}
+                    {chips.map((item) => briefLimitChipText(item)).join('; ')}. These apply to every setup, including
+                    imported setups. The boxes below add tighter limits.
+                  </p>
+                );
+              })()}
             </div>
             <button
               type="button"

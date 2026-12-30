@@ -1,5 +1,5 @@
 import { SYMPTOM_MAP, buildPlan, type PlanResult } from './advice';
-import { activeBriefLimits, briefLimitChipText, normalizeBrief, resolveDownforce } from './brief';
+import { activeBriefLimits, activeSeasonLimits, briefLimitChipText, normalizeBrief, resolveDownforce } from './brief';
 import { matchDebriefText, type DebriefTextMatch } from './nlp';
 import type { AdviceFeedbackEntry, SavedSetup, SymptomId } from '../types';
 
@@ -34,11 +34,11 @@ function buildTips(query: string, setup: SavedSetup): SolverTip[] {
         'Open Race Engineer and fill in the tyre readings. A hot inner edge points to too much camber; a hot middle points to pressure that is too high. Move cold pressures 0.2 psi at a time and check again after 3–5 laps.',
     });
   }
-  const activeLimits = activeBriefLimits(brief);
+  const activeLimits = [...activeSeasonLimits(setup), ...activeBriefLimits(brief)];
   if (activeLimits.length && /\b(psi|pressure|pressures|camber|wing|ride height|bop|limit|limits|allowed|legal|minimum|maximum|min|max|tyres?|tires?|overheat\w*|wear\w*)\b/.test(text)) {
     tips.push({
       title: 'Season/BOP limits',
-      detail: `Your saved limits keep advice inside these values: ${activeLimits.map((item) => briefLimitChipText(item)).join('; ')}.`,
+      detail: `Your active limits keep advice inside these values: ${activeLimits.map((item) => briefLimitChipText(item)).join('; ')}.`,
     });
   }
   const downforce = resolveDownforce(brief, setup.track);
@@ -138,7 +138,7 @@ export function solveIssue(
   } else if (plan.hiddenByApplication > 0) {
     summary = 'The matching fixes are already on this setup. Run 3–5 laps and test again.';
   } else if (plan.blockedByLimit > 0) {
-    const limits = activeBriefLimits(setup.brief);
+    const limits = [...activeSeasonLimits(setup), ...activeBriefLimits(setup.brief)];
     summary = limits.length
       ? `The matching fixes would go outside your season/BOP limits (${limits.map((item) => briefLimitChipText(item)).join('; ')}). Raise a limit in the session brief or change the value by hand in Setup Lab.`
       : 'The matching fixes would go outside your season/BOP limits. Raise a limit in the session brief or change the value by hand in Setup Lab.';

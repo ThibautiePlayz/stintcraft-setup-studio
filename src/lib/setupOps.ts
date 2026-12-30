@@ -14,7 +14,7 @@ import {
   type TeamComment,
   type TelemetrySummary,
 } from '../types';
-import { briefingCsvLines, getEffectiveLimits, normalizeBrief } from './brief';
+import { briefingCsvLines, getSetupLimits, normalizeBrief } from './brief';
 import { cloneConditions, normalizeConditions } from './conditions';
 import { normalizeForecastChecks, normalizeForecastTuning } from './forecastCheck';
 import { normalizeRuns } from './runs';
@@ -130,14 +130,41 @@ export function uniqueName(desired: string, existing: SavedSetup[], ignoreId?: s
 }
 
 function isOutsideLimits(setup: SavedSetup, key: ParamKey, value: number): boolean {
-  const limits = getEffectiveLimits(key, setup.reference.params[key], setup.brief);
+  const limits = getSetupLimits(setup, key);
   return value < limits.min - 1e-9 || value > limits.max + 1e-9;
 }
 
 function clampToLimits(setup: SavedSetup, key: ParamKey, value: number): number {
-  const limits = getEffectiveLimits(key, setup.reference.params[key], setup.brief);
+  const limits = getSetupLimits(setup, key);
   const clamped = Math.min(limits.max, Math.max(limits.min, value));
   return Number(clamped.toFixed(PARAM_META[key].precision));
+}
+
+/**
+ * Move mapped values inside the built-in season limits and the brief limits.
+ * Used when a setup is loaded or imported so no value starts below a minimum.
+ */
+export function clampSetupToLimits(setup: SavedSetup): SavedSetup {
+  let rawFields = setup.rawFields;
+  let changed = false;
+  for (const key of PARAM_KEYS) {
+    const value = setup.params[key];
+    if (value === null || !Number.isFinite(value) || !isOutsideLimits(setup, key, value)) continue;
+    const clamped = clampToLimits(setup, key, value);
+    rawFields = writeParamsToRaw(rawFields, { [key]: clamped } as Partial<SetupParams>);
+    changed = true;
+  }
+  if (!changed) return setup;
+  const params = deriveParams(rawFields);
+  for (const key of PARAM_KEYS) {
+    const value = params[key];
+    if (value !== null && Number.isFinite(value)) {
+      params[key] = Number(value.toFixed(PARAM_META[key].precision));
+    } else if (setup.params[key] !== null) {
+      params[key] = setup.params[key];
+    }
+  }
+  return { ...setup, rawFields, params };
 }
 
 export function setParam(setup: SavedSetup, key: ParamKey, value: number): SavedSetup {
@@ -206,9 +233,12 @@ export function applyRawChanges(
   let params = { ...setup.params };
   let rawFields = setup.rawFields;
   for (const change of changes) {
-    params = { ...params, [change.key]: change.value };
+    if (!Number.isFinite(change.value)) continue;
+    // Never apply a change outside the garage, season or brief limits.
+    const value = clampToLimits(setup, change.key, change.value);
+    params = { ...params, [change.key]: value };
     rawFields = writeParamsToRaw(rawFields, {
-      [change.key]: change.value,
+      [change.key]: value,
     } as Partial<SetupParams>);
   }
   return { ...setup, params, rawFields, updatedAt: Date.now() };
@@ -349,7 +379,7 @@ function normalizeLoadedSetup(candidate: SavedSetup): SavedSetup | null {
 
   const params = deriveParams(rawFields);
   const refParams = deriveParams(referenceRaw);
-  return {
+  const normalized: SavedSetup = {
     ...candidate,
     schema: 1,
     carId: candidate.carId || candidate.stoMeta?.carPath || 'custom',
@@ -382,6 +412,7 @@ function normalizeLoadedSetup(candidate: SavedSetup): SavedSetup | null {
     createdAt: candidate.createdAt || Date.now(),
     updatedAt: candidate.updatedAt || Date.now(),
   };
+  return clampSetupToLimits(normalized);
 }
 
 export function normalizeSetupRecord(candidate: unknown): SavedSetup | null {
@@ -487,7 +518,8 @@ function setupFromStoBytes(bytes: Uint8Array, fileName: string): Promise<SavedSe
       createdAt: now,
       updatedAt: now,
     };
-    return setup;
+    // Keep imported values inside the built-in current-season limits.
+    return clampSetupToLimits(setup);
   });
 }
 

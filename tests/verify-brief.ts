@@ -12,12 +12,16 @@ import { getParamLimits } from '../src/lib/params';
 import {
   buildJsonExport,
   buildCsvExport,
+  clampSetupToLimits,
+  normalizeSetupRecord,
   resetParam,
   resetSetupToBaseline,
   setParam,
   updateBrief,
   updateRawField,
 } from '../src/lib/setupOps';
+import { CURRENT_SEASON, isGt3Car, seasonLimitsFor } from '../src/lib/seasonLimits';
+import { bestFolderMatch, normalizeFolderName, scoreFolderName } from '../src/lib/iracingFolder';
 import { solveIssue } from '../src/lib/solver';
 import { getPreflightChecks } from '../src/lib/trust';
 import { buildGaragePacket, parseGaragePacket } from '../src/lib/packet';
@@ -234,6 +238,91 @@ const parsed = parseGaragePacket(pkt);
 check('packet: brief survives roundtrip', parsed.ok && parsed.setups[0].brief.limits.tirePsiLF?.min === 23 && parsed.setups[0].brief.season === '2026 S1');
 const active = activeBriefLimits(saved.brief);
 check('brief: active limits list', active.length === 2 && active.every((item) => /min 23\.0 psi/.test(item.text)), JSON.stringify(active.map((a) => a.text)));
+
+// 8. Built-in current-season limits apply to every GT3 setup, with or without a brief.
+check('season: current season is 2027 Season 1', CURRENT_SEASON.label === '2027 Season 1');
+check('season: GT3 car gets built-in limits', isGt3Car(base) && seasonLimitsFor(base)?.limits.tirePsiLF?.min === 23);
+check(
+  'season: LMP2 car has no built-in GT3 limits',
+  seasonLimitsFor({ carClass: 'LMP2', carName: 'Dallara P217' }) === null,
+);
+const fresh: SavedSetup = { ...base, brief: normalizeBrief(undefined) };
+check(
+  'season: fresh GT3 setup has a 23 psi pressure minimum without a brief',
+  getEffectiveLimits('tirePsiLF', fresh.reference.params.tirePsiLF, fresh.brief, fresh).min === 23,
+  JSON.stringify(getEffectiveLimits('tirePsiLF', fresh.reference.params.tirePsiLF, fresh.brief, fresh)),
+);
+const lmp2Car = { carClass: 'LMP2', carName: 'Dallara P217' };
+const lmp2Min = getEffectiveLimits('tirePsiLF', base.reference.params.tirePsiLF, undefined, lmp2Car).min;
+check('season: non-GT3 car keeps the garage pressure range', lmp2Min === garagePsi.min, String(lmp2Min));
+check(
+  'season: Setup Lab edit cannot go below 23 psi without a brief',
+  setParam(fresh, 'tirePsiLF', 22).params.tirePsiLF === 23,
+  String(setParam(fresh, 'tirePsiLF', 22).params.tirePsiLF),
+);
+const looseBrief = normalizeBrief({ limits: { tirePsiLF: { min: 18, max: null } } });
+const looseMin = getEffectiveLimits('tirePsiLF', fresh.reference.params.tirePsiLF, looseBrief, fresh).min;
+check('season: a brief cannot loosen the built-in minimum', looseMin === 23, String(looseMin));
+const freshRawIdx = fresh.rawFields.findIndex((field) => field.name === 'lfTireColdPressPa');
+const freshRawLow = updateRawField(fresh, freshRawIdx, 21 * 6894.757293168);
+check(
+  'season: raw file field cannot go below 23 psi without a brief',
+  freshRawIdx >= 0 && (freshRawLow.params.tirePsiLF ?? 0) >= 23 - 1e-6,
+  String(freshRawLow.params.tirePsiLF),
+);
+const fresh235: SavedSetup = {
+  ...fresh,
+  params: { ...fresh.params, tirePsiLF: 23.5, tirePsiRF: 23.5 },
+  debrief: ['entry_push'],
+};
+const freshRec = buildPlan(fresh235, fresh235.debrief, []).recommendations.find((r) =>
+  r.changeDetails.some((d) => d.key.startsWith('tirePsi')),
+);
+check(
+  'season: advice stops at the built-in 23 psi minimum without a brief',
+  !!freshRec && freshRec.changeDetails.every((d) => d.after >= 23),
+  JSON.stringify(freshRec?.changeDetails),
+);
+const rawLowSetup: SavedSetup = { ...fresh, params: { ...fresh.params, tirePsiLF: 22.5 } };
+const seasonCheck = getPreflightChecks(rawLowSetup).find((c) => c.id === 'bop-limits');
+check(
+  'season: preflight flags 22.5 psi without a brief',
+  !!seasonCheck && seasonCheck.severity === 'error' && /season\/BOP minimum 23\.0/.test(seasonCheck.detail),
+  seasonCheck?.detail ?? 'missing',
+);
+const storedLow: SavedSetup = {
+  ...fresh,
+  rawFields: fresh.rawFields.map((field) =>
+    field.name === 'lfTireColdPressPa' ? { ...field, value: 21 * 6894.757293168 } : field,
+  ),
+  params: { ...fresh.params, tirePsiLF: 21 },
+};
+const normalizedLow = normalizeSetupRecord(storedLow);
+check(
+  'season: a loaded setup is moved up to the 23 psi minimum',
+  !!normalizedLow && (normalizedLow.params.tirePsiLF ?? 0) >= 23 - 1e-6,
+  String(normalizedLow?.params.tirePsiLF),
+);
+const clampedSetup = clampSetupToLimits(storedLow);
+check('season: clamp helper moves 21 psi to 23', clampedSetup.params.tirePsiLF === 23, String(clampedSetup.params.tirePsiLF));
+const builtInCsv = buildCsvExport(withSetup({ tirePsiLF: 24 }, [], {}));
+check('csv: includes the built-in season limits', builtInCsv.includes('# Built-in season limits,LF pressure min 23.0 psi'));
+
+// 9. iRacing setup folder matching.
+check(
+  'folder: exact car folder match',
+  bestFolderMatch(['ferrari488gt3evo', 'mercedesamggt3evo'], ['Ferrari 488 GT3 Evo', 'ferrarievogt3']) ===
+    'ferrari488gt3evo',
+);
+check('folder: spa matches a spa-qual setup', bestFolderMatch(['spa', 'monza', 'suzuka'], ['spa-qual', 'qual']) === 'spa');
+check(
+  'folder: monza matches the full track name',
+  bestFolderMatch(['spa', 'monza'], ['Autodromo Nazionale Monza']) === 'monza',
+);
+check('folder: remembered folder wins', bestFolderMatch(['spa', 'spa_2011'], ['spa'], 'spa_2011') === 'spa_2011');
+check('folder: unknown track does not match', bestFolderMatch(['spa', 'monza'], ['somewhere else']) === null);
+check('folder: created folder name is normalized', normalizeFolderName('Spa-Francorchamps') === 'spafrancorchamps');
+check('folder: other car does not match a GT3 folder', scoreFolderName('dallarap217', ['Ferrari 488 GT3 Evo']) === 0);
 
 console.log(failed ? `\n${failed} CHECK(S) FAILED` : '\nALL BRIEF CHECKS PASSED');
 process.exit(failed ? 1 : 0);

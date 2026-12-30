@@ -36,3 +36,17 @@ html[data-theme='dark'] .import-note-tag {
 html[data-theme='dark'] .forecast-check-verdict.is-match {
   color: #7bd8a4;
 }
+
+/* Built-in current-season limits note in the session brief. */
+.brief-built-in {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(35, 200, 190, 0.1);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+html[data-theme='dark'] .brief-built-in {
+  background: rgba(123, 216, 164, 0.12);
+}

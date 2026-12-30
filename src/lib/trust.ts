@@ -1,5 +1,6 @@
 import { PARAM_KEYS, type ParamKey, type SavedSetup } from '../types';
-import { normalizeBrief } from './brief';
+import { getEffectiveLimits, normalizeBrief } from './brief';
+import { seasonLimitsFor } from './seasonLimits';
 import { getParamDiffs, type BalanceResult } from './analysis';
 import { describeConditions, summarizeConditionDelta } from './conditions';
 import { PARAM_META, formatParamValue, getParamLimits } from './params';
@@ -70,22 +71,27 @@ export function getPreflightChecks(setup: SavedSetup): PreflightCheck[] {
     });
   }
 
-  // Season/BOP limits from the session brief.
+  // Built-in current-season limits and the season/BOP limits from the session brief.
   const brief = normalizeBrief(setup.brief);
+  const season = seasonLimitsFor(setup);
   const briefBreaches: string[] = [];
-  const briefLimitCount = Object.keys(brief.limits).length;
+  const limitKeys = new Set<ParamKey>(Object.keys(brief.limits) as ParamKey[]);
   for (const key of PARAM_KEYS) {
     const value = p[key];
-    const limit = brief.limits[key];
-    if (value === null || !limit) continue;
+    if (value === null) continue;
+    const garage = getParamLimits(key, r[key]);
+    const effective = getEffectiveLimits(key, r[key], brief, setup);
+    const hasMin = effective.min > garage.min + 1e-6;
+    const hasMax = effective.max < garage.max - 1e-6;
+    if (hasMin || hasMax) limitKeys.add(key);
     const meta = PARAM_META[key];
-    if (limit.min !== null && value < limit.min - 1e-6) {
+    if (hasMin && value < effective.min - 1e-6) {
       briefBreaches.push(
-        `${meta.short} is ${formatParamValue(key, value)} ${meta.unit} (season/BOP minimum ${formatParamValue(key, limit.min)} ${meta.unit})`,
+        `${meta.short} is ${formatParamValue(key, value)} ${meta.unit} (season/BOP minimum ${formatParamValue(key, effective.min)} ${meta.unit})`,
       );
-    } else if (limit.max !== null && value > limit.max + 1e-6) {
+    } else if (hasMax && value > effective.max + 1e-6) {
       briefBreaches.push(
-        `${meta.short} is ${formatParamValue(key, value)} ${meta.unit} (season/BOP maximum ${formatParamValue(key, limit.max)} ${meta.unit})`,
+        `${meta.short} is ${formatParamValue(key, value)} ${meta.unit} (season/BOP maximum ${formatParamValue(key, effective.max)} ${meta.unit})`,
       );
     }
   }
@@ -96,12 +102,12 @@ export function getPreflightChecks(setup: SavedSetup): PreflightCheck[] {
       title: `${briefBreaches.length} value${briefBreaches.length === 1 ? '' : 's'} outside the season/BOP limits`,
       detail: `${briefBreaches.join('; ')}. Change the value in Setup Lab or raise the limit in the session brief.`,
     });
-  } else if (briefLimitCount > 0) {
+  } else if (limitKeys.size > 0) {
     checks.push({
       id: 'bop-limits',
       severity: 'pass',
       title: 'Values inside season/BOP limits',
-      detail: `${briefLimitCount} season/BOP limit${briefLimitCount === 1 ? '' : 's'} saved in the session brief. Quick Fix and Setup Lab stay inside them.`,
+      detail: `${limitKeys.size} season/BOP limit${limitKeys.size === 1 ? '' : 's'} active${season ? ` (${season.season} ${season.carClass} built-in limits and your brief)` : ' in the session brief'}. Quick Fix and Setup Lab stay inside them.`,
     });
   }
 

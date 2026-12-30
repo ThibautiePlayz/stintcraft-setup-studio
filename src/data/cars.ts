@@ -15,8 +15,18 @@ export const CAR_CATALOG: Record<string, CarInfo> = {
   bmwm4gt3: { name: 'BMW M4 GT3', carClass: 'GT3' },
   astonmartinvantagegt3: { name: 'Aston Martin Vantage GT3', carClass: 'GT3' },
   mclaren720sgt3: { name: 'McLaren 720S GT3', carClass: 'GT3' },
+  amvantageevogt3: { name: 'Aston Martin Vantage GT3 EVO', carClass: 'GT3' },
+  acuransxevo22gt3: { name: 'Acura NSX GT3 EVO 22', carClass: 'GT3' },
+  audir8lmsevo2gt3: { name: 'Audi R8 LMS EVO II GT3', carClass: 'GT3' },
+  ferrari296gt3: { name: 'Ferrari 296 GT3', carClass: 'GT3' },
+  fordmustanggt3: { name: 'Ford Mustang GT3', carClass: 'GT3' },
+  lamborghinitemerariogt3: { name: 'Lamborghini Temerario GT3', carClass: 'GT3' },
+  porsche992rgt3: { name: 'Porsche 911 GT3 R (992)', carClass: 'GT3' },
   hondacivicracing: { name: 'Honda Civic Type R', carClass: 'TCR' },
   // GTE / GT4
+  // Cup / one-make
+  porsche992cup: { name: 'Porsche 911 Cup (992.1)', carClass: 'Cup' },
+  porsche9922cup: { name: 'Porsche 911 Cup (992.2)', carClass: 'Cup' },
   fordgt2017: { name: 'Ford GT', carClass: 'GTE' },
   ferrari488gte: { name: 'Ferrari 488 GTE', carClass: 'GTE' },
   porsche911rsr: { name: 'Porsche 911 RSR', carClass: 'GTE' },
@@ -27,6 +37,8 @@ export const CAR_CATALOG: Record<string, CarInfo> = {
   porsche963gtp: { name: 'Porsche 963', carClass: 'GTP' },
   cadillacvseriesrgtp: { name: 'Cadillac V-Series.R', carClass: 'GTP' },
   acuragtp: { name: 'Acura ARX-06', carClass: 'GTP' },
+  amvalkyriegtp: { name: 'Aston Martin Valkyrie AMR-LMH', carClass: 'GTP' },
+  ferrari499p: { name: 'Ferrari 499P', carClass: 'GTP' },
   // Open wheel
   indycar2012: { name: 'Dallara IR18', carClass: 'IndyCar' },
   // Road cars / Mazda / Skip Barber

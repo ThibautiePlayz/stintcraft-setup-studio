@@ -149,7 +149,7 @@ export function ImportModal({
             <strong>Import a whole setups folder</strong>
             <p>
               Choose an iRacing setups folder or several .sto files at once. New setups are grouped by car and track.
-              Duplicate setups are skipped.
+              Duplicates with the same car, track and values are skipped.
             </p>
           </div>
         </div>

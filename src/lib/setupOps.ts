@@ -1,5 +1,5 @@
 import { baseNameFromFile, resolveCar, setupSlug, trackFromFileName } from '../data/cars';
-import { cloneTempReadings, emptyTempReadings } from '../data/samples';
+import { cloneTempReadings, emptyTempReadings, isRetiredSampleSetup } from '../data/samples';
 import {
   PARAM_KEYS,
   type AdviceFeedbackEntry,
@@ -341,7 +341,8 @@ export function loadPersistedState(): PersistedState | null {
     if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.setups)) return null;
     const setups = parsed.setups
       .map((setup) => normalizeLoadedSetup(setup))
-      .filter((setup): setup is SavedSetup => setup !== null);
+      .filter((setup): setup is SavedSetup => setup !== null)
+      .filter((setup) => !isRetiredSampleSetup(setup));
     if (!setups.length) return null;
     const activeId = setups.some((setup) => setup.id === parsed.activeId)
       ? (parsed.activeId as string)

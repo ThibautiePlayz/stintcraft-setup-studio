@@ -825,8 +825,8 @@ export function Garage({
             </button>
           </div>
           <p className="library-credit">
-            Demo setups are shared community files from Pavlo Ivanichenko (MIT licence). Everything is stored on
-            this device.
+            The demo setup is a shared community file from Pavlo Ivanichenko (MIT licence). Everything is stored
+            on this device.
           </p>
         </section>
       )}

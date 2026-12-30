@@ -11,9 +11,9 @@ The full license text is in `public/licenses/sto-explorer-MIT.txt`.
 
 ## iRacing-Setups by Pavlo Ivanichenko
 
-The demo setups in `src/data/samples.json` come from
+The demo setup in `src/data/samples.json` comes from
 [iRacing-Setups](https://github.com/pashaproton/iRacing-Setups) by Pavlo Ivanichenko, used under the
-MIT License. The setups are shared community files and were not created by Stintcraft. The full
+MIT License. The setup is a shared community file and was not created by Stintcraft. The full
 license text is in `public/licenses/pashaproton-iRacing-Setups-MIT.txt`.
 
 ## Fonts and icons

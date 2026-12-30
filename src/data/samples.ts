@@ -26,6 +26,17 @@ interface RawSample {
 
 const SAMPLES = rawSamples as unknown as RawSample[];
 
+const RETIRED_SAMPLE_IDS = new Set([
+  'sample-mercedes-road-america',
+  'sample-porsche-daytona',
+  'sample-dallara-watkins-glen',
+  'sample-corvette-barcelona',
+]);
+
+export function isRetiredSampleSetup(setup: Pick<SavedSetup, 'id' | 'source'>): boolean {
+  return setup.source?.kind === 'sample' && RETIRED_SAMPLE_IDS.has(setup.id);
+}
+
 export function emptyTempReadings(): TempReadings {
   return {
     unit: 'C',

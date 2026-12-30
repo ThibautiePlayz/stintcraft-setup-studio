@@ -1,6 +1,6 @@
 # Stintcraft — iRacing Setup Studio
 
-A browser tool for iRacing setup files (`.sto` v3 and `.json`). It reads setup files, shows the balance, suggests fixes, keeps a session brief with Season/BOP limits, compares setups, saves setups straight into the iRacing setups folder, and stores setups in the browser.
+A browser tool for iRacing setup files (`.sto` v3 and `.json`). It reads setup files, shows the balance, suggests fixes, keeps a session brief with Season/BOP limits, compares setups, saves setups straight into the iRacing setups folder, creates a blank setup from car and track, and stores setups in the browser.
 
 Live site on GitHub Pages: https://thibautieplayz.github.io/stintcraft-setup-studio/
 
@@ -11,6 +11,10 @@ Built-in limits for the current iRacing season live in `src/lib/seasonLimits.ts`
 ## Save to the iRacing setups folder
 
 In Chrome or Edge on desktop, open Export → Save to iRacing folder. Pick `Documents/iRacing/setups` once. Stintcraft writes the `.sto` into the matching car folder and track folder, such as `ferrari488gt3evo/spa/`. The browser asks for folder access again if needed. Other browsers cannot write to a folder, so use the normal `.sto` download there.
+
+## Create a setup
+
+Open the garage and choose Create setup. Pick the car and the track from the lists. The setup starts empty, so you can tune it from scratch.
 
 ## Requirements
 

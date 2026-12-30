@@ -30,6 +30,14 @@ npm run build
 
 The build output goes to `dist/`.
 
+## Test
+
+```bash
+npm test
+```
+
+The checks in `tests/` cover setup advice, the solver, session brief limits, exports, packets, team files, telemetry, and preflight.
+
 ## Deploy
 
 The site runs as a Cloudflare Worker with static assets. It uses a D1 database with binding name `DB` for the encrypted Team garage relay. The worker creates the `team_rooms` table on first use.

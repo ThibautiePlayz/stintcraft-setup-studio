@@ -32,16 +32,18 @@ export interface BatchImportResult {
 }
 
 /**
- * Build a stable fingerprint from the car name and every raw file value.
+ * Build a stable fingerprint from the car name, track and every raw file value.
  * Notes and file names are left out so the same setup saved twice counts once.
+ * The track is included so the same setup kept for two tracks stays two setups.
  */
 export function setupFingerprint(setup: SavedSetup): string {
   const car = setup.carName.trim().toLowerCase();
+  const track = setup.track.trim().toLowerCase();
   const fields = setup.rawFields
     .map((field) => `${field.name}:${Math.round(field.value * 1e6)}`)
     .sort()
     .join('|');
-  return `${car}#${fields}`;
+  return `${car}\u0000${track}#${fields}`;
 }
 
 function trackFromRelativePath(file: File): string | null {
@@ -76,8 +78,8 @@ export function groupImportedSetups(setups: SavedSetup[]): BatchImportGroup[] {
 
 /**
  * Import many iRacing .sto files in one step. Files that are not .sto are skipped.
- * A setup is a duplicate when its car and raw values match a setup in the garage
- * or an earlier file in the same batch.
+ * A setup is a duplicate when its car, track and raw values match a setup in the
+ * garage or an earlier file in the same batch.
  */
 export async function importSetupFolder(
   files: File[],

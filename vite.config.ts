@@ -9,7 +9,7 @@ import react from '@vitejs/plugin-react';
 const relayStore = new Map<string, string>();
 const MAX_RELAY_BYTES = 6_000_000;
 
-function attachRelay(middlewares: { use: (handler: (req: any, res: any, next: () => void) => void; use?: unknown) => void }) {
+function attachRelay(middlewares: { use: (handler: (req: any, res: any, next: () => void) => void) => void }) {
   middlewares.use((req: any, res: any, next: () => void) => {
     const url = String(req.url ?? '');
     if (!url.startsWith('/api/team/')) {

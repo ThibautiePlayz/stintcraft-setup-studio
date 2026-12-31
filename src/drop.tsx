@@ -9,6 +9,7 @@ import {
   FileCog,
   FolderOpen,
   LoaderCircle,
+  RefreshCw,
   TriangleAlert,
   Upload,
   X,
@@ -16,6 +17,11 @@ import {
 import { StrictMode, useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { TRACKS } from './data/cars';
+import {
+  pingDropHelper,
+  postSetupsViaHelper,
+  type DropHelperInfo,
+} from './lib/dropHelper';
 import {
   connectIracingFolder,
   IracingFolderError,
@@ -30,6 +36,7 @@ import './drop.css';
 
 type BusyKind = 'connect' | 'read' | 'post' | null;
 type RowStatus = 'ready' | 'working' | 'saved' | 'replaced' | 'failed';
+type HelperState = 'checking' | 'offline' | 'online';
 
 interface DropRow {
   id: string;
@@ -72,7 +79,26 @@ function AutoDrop() {
   const [dragOver, setDragOver] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [helperState, setHelperState] = useState<HelperState>(supported ? 'offline' : 'checking');
+  const [helperInfo, setHelperInfo] = useState<DropHelperInfo | null>(null);
+  const helperOnline = !supported && helperState === 'online';
   const idRef = useRef(0);
+
+  async function checkHelper() {
+    setHelperState('checking');
+    const info = await pingDropHelper();
+    if (info) {
+      setHelperInfo(info);
+      setHelperState('online');
+    } else {
+      setHelperInfo(null);
+      setHelperState('offline');
+    }
+  }
+
+  useEffect(() => {
+    if (!supported) void checkHelper();
+  }, [supported]);
 
   useEffect(() => {
     let cancelled = false;
@@ -203,6 +229,10 @@ function AutoDrop() {
 
   async function handlePost() {
     if (busy) return;
+    if (!supported && !helperOnline) {
+      setNotice({ tone: 'error', text: 'Start the Auto Drop Helper on this PC, then click Check again.' });
+      return;
+    }
     const pending = rows.filter(isPending);
     if (!pending.length) {
       setNotice({ tone: 'error', text: 'Choose a track for at least one setup before posting.' });
@@ -216,10 +246,21 @@ function AutoDrop() {
       current.map((row) => (pendingIds.has(row.id) ? { ...row, status: 'working', result: null } : row)),
     );
     try {
-      const result = await postSetupsToIracingFolder(
-        pending.map((row) => ({ fileName: row.fileName, bytes: row.bytes, track: row.track })),
-        (done, total) => setProgress({ done, total }),
-      );
+      const result = helperOnline
+        ? await postSetupsViaHelper(
+            pending.map((row) => ({
+              fileName: row.fileName,
+              bytes: row.bytes,
+              track: row.track,
+              carPath: row.preview.carPath,
+              carName: row.preview.carName,
+            })),
+            (done, total) => setProgress({ done, total }),
+          )
+        : await postSetupsToIracingFolder(
+            pending.map((row) => ({ fileName: row.fileName, bytes: row.bytes, track: row.track })),
+            (done, total) => setProgress({ done, total }),
+          );
       setFolderName(result.rootName);
       setRows((current) =>
         current.map((row) => {
@@ -300,49 +341,141 @@ function AutoDrop() {
           </p>
         </section>
 
-        {!supported && (
-          <div className="drop-alert is-error" role="alert">
-            <TriangleAlert size={16} />
-            <span>
-              This browser cannot write to a folder. Open Auto Drop in Chrome or Edge on desktop.
-            </span>
-          </div>
-        )}
-
         <section className="drop-card">
           <div className="drop-step">
             <span className="drop-step-num">1</span>
             <div className="drop-step-text">
-              <h2>Connect your iRacing setups folder</h2>
-              <p>
-                Pick <code>Documents/iRacing/setups</code> once. This browser remembers your choice.
-                The same folder as “Save to iRacing folder” in Setup Studio is used.
-              </p>
-            </div>
-            <button
-              type="button"
-              className="drop-btn is-dark"
-              onClick={() => void handleConnect()}
-              disabled={!supported || busy !== null}
-            >
-              {busy === 'connect' ? (
-                <LoaderCircle size={16} className="spin" />
+              <h2>
+                {supported
+                  ? 'Connect your iRacing setups folder'
+                  : helperOnline
+                    ? 'Helper connected'
+                    : 'Set up the helper for this browser'}
+              </h2>
+              {supported ? (
+                <p>
+                  Pick <code>Documents/iRacing/setups</code> once. This browser remembers your choice.
+                  The same folder as “Save to iRacing folder” in Setup Studio is used.
+                </p>
+              ) : helperOnline ? (
+                <p>
+                  The Stintcraft helper writes directly into your iRacing setups folder. Keep the
+                  helper window open while you post setups.
+                </p>
               ) : (
-                <FolderOpen size={16} />
+                <p>
+                  This browser cannot write to a folder by itself. Run the Stintcraft Auto Drop Helper
+                  on this Windows PC, then check again. The helper needs Node.js.
+                </p>
               )}
-              {folderName ? 'Change folder' : 'Choose folder'}
-            </button>
-          </div>
-          <div className={`drop-folder ${folderName ? 'is-set' : ''}`}>
-            <FolderOpen size={15} />
-            {folderName ? (
-              <span>
-                Folder in use: <strong>{folderName}</strong>
-              </span>
+            </div>
+            {supported ? (
+              <button
+                type="button"
+                className="drop-btn is-dark"
+                onClick={() => void handleConnect()}
+                disabled={busy !== null}
+              >
+                {busy === 'connect' ? (
+                  <LoaderCircle size={16} className="spin" />
+                ) : (
+                  <FolderOpen size={16} />
+                )}
+                {folderName ? 'Change folder' : 'Choose folder'}
+              </button>
             ) : (
-              <span>No folder chosen yet.</span>
+              <button
+                type="button"
+                className="drop-btn is-dark"
+                onClick={() => void checkHelper()}
+                disabled={helperState === 'checking'}
+              >
+                {helperState === 'checking' ? (
+                  <LoaderCircle size={16} className="spin" />
+                ) : (
+                  <RefreshCw size={16} />
+                )}
+                Check again
+              </button>
             )}
           </div>
+
+          {supported && (
+            <div className={`drop-folder ${folderName ? 'is-set' : ''}`}>
+              <FolderOpen size={15} />
+              {folderName ? (
+                <span>
+                  Folder in use: <strong>{folderName}</strong>
+                </span>
+              ) : (
+                <span>No folder chosen yet.</span>
+              )}
+            </div>
+          )}
+
+          {!supported && helperOnline && (
+            <div className="drop-folder is-set">
+              <FolderOpen size={15} />
+              <span>
+                Helper connected · writes to:{' '}
+                <strong>{helperInfo?.setupsPath || 'iRacing setups folder'}</strong>
+              </span>
+            </div>
+          )}
+
+          {!supported && helperState === 'checking' && (
+            <div className="drop-folder">
+              <LoaderCircle size={15} className="spin" />
+              <span>Looking for the helper on this PC…</span>
+            </div>
+          )}
+
+          {!supported && helperState === 'offline' && (
+            <div className="drop-helper">
+              <div className="drop-helper-steps">
+                <p>
+                  <strong>1.</strong> Install Node.js if you do not have it:{' '}
+                  <a href="https://nodejs.org/" target="_blank" rel="noreferrer">
+                    nodejs.org
+                  </a>
+                  .
+                </p>
+                <p>
+                  <strong>2.</strong> Download both helper files into the same folder:
+                </p>
+                <div className="drop-helper-links">
+                  <a
+                    className="drop-btn is-dark"
+                    href="./helper/Start-Auto-Drop-Helper.cmd"
+                    download
+                  >
+                    <FolderOpen size={16} />
+                    Start-Auto-Drop-Helper.cmd
+                  </a>
+                  <a className="drop-btn" href="./helper/stintcraft-helper.mjs" download>
+                    <FileCog size={16} />
+                    stintcraft-helper.mjs
+                  </a>
+                  <a
+                    className="drop-btn"
+                    href="./helper/README.txt"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Read me
+                  </a>
+                </div>
+                <p>
+                  <strong>3.</strong> Double-click <code>Start-Auto-Drop-Helper.cmd</code>. Keep its
+                  black window open.
+                </p>
+                <p>
+                  <strong>4.</strong> Click <strong>Check again</strong> above. Auto Drop then uses
+                  the helper to post setups.
+                </p>
+              </div>
+            </div>
+          )}
         </section>
 
         <section className="drop-card">
@@ -383,7 +516,7 @@ function AutoDrop() {
             <strong>{busy === 'read' ? 'Reading setups…' : 'Drop .sto setups here'}</strong>
             <span className="drop-zone-sub">or choose files from your computer</span>
             <div className="drop-zone-actions">
-              <label className={`drop-btn is-primary ${busy !== null || !supported ? 'is-disabled' : ''}`}>
+              <label className={`drop-btn is-primary ${busy !== null ? 'is-disabled' : ''}`}>
                 <Upload size={16} />
                 Choose files
                 <input
@@ -391,18 +524,18 @@ function AutoDrop() {
                   accept=".sto"
                   multiple
                   hidden
-                  disabled={busy !== null || !supported}
+                  disabled={busy !== null}
                   onChange={handleFileInput}
                 />
               </label>
-              <label className={`drop-btn ${busy !== null || !supported ? 'is-disabled' : ''}`}>
+              <label className={`drop-btn ${busy !== null ? 'is-disabled' : ''}`}>
                 <FolderOpen size={16} />
                 Choose folder
                 <input
                   type="file"
                   multiple
                   hidden
-                  disabled={busy !== null || !supported}
+                  disabled={busy !== null}
                   onChange={handleFileInput}
                   {...folderInputProps}
                 />
@@ -560,7 +693,7 @@ function AutoDrop() {
                 type="button"
                 className="drop-btn is-primary is-big"
                 onClick={() => void handlePost()}
-                disabled={!supported || busy !== null || pendingCount === 0}
+                disabled={(!supported && !helperOnline) || busy !== null || pendingCount === 0}
               >
                 {busy === 'post' ? (
                   <LoaderCircle size={17} className="spin" />

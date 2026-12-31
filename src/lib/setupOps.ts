@@ -280,6 +280,9 @@ export function updateMeta(
     tags?: string[];
   },
 ): SavedSetup {
+  const track = patch.track.trim() || setup.track;
+  const trackChanged = track !== setup.track;
+  const brief = normalizeBrief(setup.brief);
   const stoMeta = setup.stoMeta
     ? { ...setup.stoMeta, notes: patch.notes }
     : undefined;
@@ -288,7 +291,9 @@ export function updateMeta(
     name: patch.name.trim() || setup.name,
     carName: patch.carName.trim() || setup.carName,
     carClass: patch.carClass.trim() || setup.carClass,
-    track: patch.track.trim() || setup.track,
+    track,
+    // A new track re-detects the needed general settings (downforce need).
+    brief: trackChanged && brief.downforce !== 'auto' ? { ...brief, downforce: 'auto' } : setup.brief,
     notes: patch.notes,
     tags: patch.tags ? cleanTags(patch.tags) : setup.tags,
     stoMeta,

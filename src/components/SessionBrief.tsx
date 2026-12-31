@@ -1,4 +1,4 @@
-import { CarFront, CloudSun, MapPin, Pencil, ShieldCheck } from 'lucide-react';
+import { CarFront, CloudSun, MapPin, Pencil, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   PARAM_KEYS,
@@ -16,6 +16,7 @@ import {
   normalizeBrief,
   resolveDownforce,
 } from '../lib/brief';
+import { isKnownTrack } from '../data/cars';
 import { CURRENT_SEASON, seasonLimitsFor } from '../lib/seasonLimits';
 import { describeConditions } from '../lib/conditions';
 import {
@@ -40,6 +41,7 @@ const DOWNFORCE_OPTIONS: { id: DownforceNeed | 'auto'; label: string }[] = [
 export function SessionBriefCard({ setup, onEdit }: { setup: SavedSetup; onEdit: () => void }) {
   const brief = normalizeBrief(setup.brief);
   const downforce = resolveDownforce(brief, setup.track);
+  const trackKnown = isKnownTrack(setup.track);
   const limits = activeBriefLimits(brief);
   const season = seasonLimitsFor(setup);
   const seasonLimits = activeSeasonLimits(setup);
@@ -75,6 +77,12 @@ export function SessionBriefCard({ setup, onEdit }: { setup: SavedSetup; onEdit:
           <small>
             {downforce.label} downforce needed · {downforce.source === 'auto' ? 'auto from track name' : 'set in brief'}
           </small>
+          {!trackKnown && (
+            <div className="solver-note is-warn" role="status">
+              <TriangleAlert size={14} />
+              <span>Stintcraft does not know this track. Open Details and pick a track from the list.</span>
+            </div>
+          )}
         </div>
         <div className="brief-item">
           <span className="brief-label">

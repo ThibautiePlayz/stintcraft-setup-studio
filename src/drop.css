@@ -325,6 +325,36 @@ code {
   overflow-wrap: anywhere;
 }
 
+/* Helper setup */
+.drop-helper {
+  border-top: 1px dashed var(--drop-line);
+  padding-top: 14px;
+}
+
+.drop-helper-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #44473f;
+  font-size: 13px;
+}
+
+.drop-helper-steps p {
+  margin: 0;
+}
+
+.drop-helper-steps a:not(.drop-btn) {
+  color: #0f6b66;
+  font-weight: 600;
+}
+
+.drop-helper-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 2px 0;
+}
+
 /* Upload zone */
 .drop-zone {
   display: flex;

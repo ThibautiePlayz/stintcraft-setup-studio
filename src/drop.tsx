@@ -1,0 +1,563 @@
+import '@fontsource/barlow-condensed/600.css';
+import '@fontsource/barlow-condensed/800.css';
+import '@fontsource/dm-sans/400.css';
+import '@fontsource/dm-sans/500.css';
+import '@fontsource/dm-sans/600.css';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  FileCog,
+  FolderOpen,
+  LoaderCircle,
+  TriangleAlert,
+  Upload,
+  X,
+} from 'lucide-react';
+import { StrictMode, useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { createRoot } from 'react-dom/client';
+import { TRACKS } from './data/cars';
+import {
+  connectIracingFolder,
+  IracingFolderError,
+  postSetupsToIracingFolder,
+  previewDroppedSetup,
+  storedIracingFolderName,
+  supportsIracingFolder,
+  type DropSetupPreview,
+  type IracingDropItem,
+} from './lib/iracingFolder';
+import './drop.css';
+
+type BusyKind = 'connect' | 'read' | 'post' | null;
+type RowStatus = 'ready' | 'working' | 'saved' | 'replaced' | 'failed';
+
+interface DropRow {
+  id: string;
+  file: File;
+  preview: DropSetupPreview;
+  track: string;
+  status: RowStatus;
+  result: IracingDropItem | null;
+}
+
+interface Notice {
+  tone: 'success' | 'warn' | 'error';
+  text: string;
+}
+
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : 'Something went wrong. Try again.';
+}
+
+function relativePathOf(file: File): string {
+  return (file as File & { webkitRelativePath?: string }).webkitRelativePath ?? '';
+}
+
+function isReady(row: DropRow): boolean {
+  return row.preview.error === null && row.track.length > 0;
+}
+
+function isPending(row: DropRow): boolean {
+  return isReady(row) && row.status !== 'saved' && row.status !== 'replaced';
+}
+
+function AutoDrop() {
+  const supported = supportsIracingFolder();
+  const [rows, setRows] = useState<DropRow[]>([]);
+  const [folderName, setFolderName] = useState<string | null>(null);
+  const [busy, setBusy] = useState<BusyKind>(null);
+  const [dragOver, setDragOver] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const idRef = useRef(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    void storedIracingFolderName().then((name) => {
+      if (!cancelled && name) setFolderName(name);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const prevent = (event: Event) => event.preventDefault();
+    window.addEventListener('dragover', prevent);
+    window.addEventListener('drop', prevent);
+    return () => {
+      window.removeEventListener('dragover', prevent);
+      window.removeEventListener('drop', prevent);
+    };
+  }, []);
+
+  const pendingCount = rows.filter(isPending).length;
+  const savedCount = rows.filter((row) => row.status === 'saved' || row.status === 'replaced').length;
+  const warningCount = rows.filter((row) => row.preview.error !== null || row.track.length === 0).length;
+
+  async function addFiles(files: File[]) {
+    if (!files.length) return;
+    const stoFiles = files.filter((file) => /\.sto$/i.test(file.name));
+    if (!stoFiles.length) {
+      setNotice({ tone: 'error', text: 'No .sto files found. Choose iRacing setup files.' });
+      return;
+    }
+    setBusy('read');
+    setNotice(null);
+    try {
+      const previews = await Promise.all(
+        stoFiles.map(async (file) => ({ file, preview: await previewDroppedSetup(file) })),
+      );
+      let added = 0;
+      setRows((current) => {
+        const next = [...current];
+        for (const { file, preview } of previews) {
+          const relative = relativePathOf(file);
+          const duplicate = next.some(
+            (row) =>
+              row.file.name === file.name &&
+              row.file.size === file.size &&
+              relativePathOf(row.file) === relative,
+          );
+          if (duplicate) continue;
+          idRef.current += 1;
+          next.push({
+            id: `drop-${idRef.current}`,
+            file,
+            preview,
+            track: preview.trackKnown ? preview.track : '',
+            status: 'ready',
+            result: null,
+          });
+          added += 1;
+        }
+        return next;
+      });
+      const skipped = files.length - stoFiles.length;
+      const parts = [`${added} setup file${added === 1 ? '' : 's'} added`];
+      if (skipped > 0) parts.push(`${skipped} non-.sto file${skipped === 1 ? '' : 's'} skipped`);
+      const duplicates = stoFiles.length - added;
+      if (duplicates > 0) parts.push(`${duplicates} duplicate${duplicates === 1 ? '' : 's'} skipped`);
+      setNotice({ tone: skipped > 0 || duplicates > 0 ? 'warn' : 'success', text: `${parts.join(' · ')}.` });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  function handleFileInput(event: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files ?? []);
+    event.target.value = '';
+    void addFiles(files);
+  }
+
+  function handleDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setDragOver(false);
+    if (busy) return;
+    void addFiles(Array.from(event.dataTransfer.files ?? []));
+  }
+
+  async function handleConnect() {
+    if (busy) return;
+    setBusy('connect');
+    setNotice(null);
+    try {
+      const name = await connectIracingFolder();
+      setFolderName(name);
+      setNotice({ tone: 'success', text: `Connected to ${name}. Posted setups go into this folder.` });
+    } catch (error) {
+      if (error instanceof IracingFolderError && error.code === 'cancelled') return;
+      setNotice({ tone: 'error', text: errorText(error) });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function handlePost() {
+    if (busy) return;
+    const pending = rows.filter(isPending);
+    if (!pending.length) {
+      setNotice({ tone: 'error', text: 'Choose a track for at least one setup before posting.' });
+      return;
+    }
+    setBusy('post');
+    setNotice(null);
+    setProgress({ done: 0, total: pending.length });
+    const pendingIds = new Set(pending.map((row) => row.id));
+    setRows((current) =>
+      current.map((row) => (pendingIds.has(row.id) ? { ...row, status: 'working', result: null } : row)),
+    );
+    try {
+      const result = await postSetupsToIracingFolder(
+        pending.map((row) => ({ file: row.file, track: row.track })),
+        (done, total) => setProgress({ done, total }),
+      );
+      setFolderName(result.rootName);
+      setRows((current) =>
+        current.map((row) => {
+          const index = pending.findIndex((item) => item.id === row.id);
+          if (index < 0) return row;
+          const item = result.items[index];
+          if (!item) return { ...row, status: 'ready' };
+          return { ...row, status: item.status, result: item };
+        }),
+      );
+      const posted = result.saved + result.replaced;
+      const parts = [`${posted} setup${posted === 1 ? '' : 's'} posted to ${result.rootName}`];
+      if (result.replaced > 0) parts.push(`${result.replaced} replaced an old file`);
+      if (result.failed > 0) parts.push(`${result.failed} failed`);
+      setNotice({
+        tone: result.failed > 0 ? (posted > 0 ? 'warn' : 'error') : 'success',
+        text: `${parts.join(' · ')}.`,
+      });
+    } catch (error) {
+      setRows((current) =>
+        current.map((row) => (row.status === 'working' ? { ...row, status: 'ready' } : row)),
+      );
+      if (error instanceof IracingFolderError && error.code === 'cancelled') return;
+      setNotice({ tone: 'error', text: errorText(error) });
+    } finally {
+      setBusy(null);
+      setProgress(null);
+    }
+  }
+
+  function handleTrackChange(id: string, track: string) {
+    setRows((current) =>
+      current.map((row) =>
+        row.id === id ? { ...row, track, status: 'ready', result: null } : row,
+      ),
+    );
+  }
+
+  function removeRow(id: string) {
+    setRows((current) => current.filter((row) => row.id !== id));
+  }
+
+  function clearRows() {
+    if (busy) return;
+    setRows([]);
+    setNotice(null);
+  }
+
+  const folderInputProps = {
+    webkitdirectory: '',
+    directory: '',
+  } as unknown as Record<string, string>;
+
+  return (
+    <div className="drop-shell">
+      <header className="drop-top">
+        <a className="drop-brand" href="./" aria-label="Back to Stintcraft Setup Studio">
+          <span className="drop-brand-mark">S</span>
+          <span className="drop-brand-text">
+            <strong>STINTCRAFT</strong>
+            <small>Auto Drop</small>
+          </span>
+        </a>
+        <a className="drop-back" href="./">
+          <ArrowLeft size={16} />
+          Back to Setup Studio
+        </a>
+      </header>
+
+      <main className="drop-wrap">
+        <section className="drop-hero">
+          <span className="drop-kicker">SEPARATE TOOL · iRACING SETUPS</span>
+          <h1>Auto Drop</h1>
+          <p>
+            Upload your <code>.sto</code> setups. Stintcraft reads the car from the file and the
+            track from the folder or file name. Then it posts every setup into the right car and
+            track folder in your iRacing setups folder.
+          </p>
+        </section>
+
+        {!supported && (
+          <div className="drop-alert is-error" role="alert">
+            <TriangleAlert size={16} />
+            <span>
+              This browser cannot write to a folder. Open Auto Drop in Chrome or Edge on desktop.
+            </span>
+          </div>
+        )}
+
+        <section className="drop-card">
+          <div className="drop-step">
+            <span className="drop-step-num">1</span>
+            <div className="drop-step-text">
+              <h2>Connect your iRacing setups folder</h2>
+              <p>
+                Pick <code>Documents/iRacing/setups</code> once. This browser remembers your choice.
+                The same folder as “Save to iRacing folder” in Setup Studio is used.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="drop-btn is-dark"
+              onClick={() => void handleConnect()}
+              disabled={!supported || busy !== null}
+            >
+              {busy === 'connect' ? (
+                <LoaderCircle size={16} className="spin" />
+              ) : (
+                <FolderOpen size={16} />
+              )}
+              {folderName ? 'Change folder' : 'Choose folder'}
+            </button>
+          </div>
+          <div className={`drop-folder ${folderName ? 'is-set' : ''}`}>
+            <FolderOpen size={15} />
+            {folderName ? (
+              <span>
+                Folder in use: <strong>{folderName}</strong>
+              </span>
+            ) : (
+              <span>No folder chosen yet.</span>
+            )}
+          </div>
+        </section>
+
+        <section className="drop-card">
+          <div className="drop-step">
+            <span className="drop-step-num">2</span>
+            <div className="drop-step-text">
+              <h2>Upload setups</h2>
+              <p>
+                Drop <code>.sto</code> files here. You can also choose loose files or a whole folder
+                with track folders inside it.
+              </p>
+            </div>
+          </div>
+
+          <div
+            className={`drop-zone ${dragOver ? 'is-over' : ''}`}
+            onDragEnter={(event) => {
+              event.preventDefault();
+              setDragOver(true);
+            }}
+            onDragOver={(event) => {
+              event.preventDefault();
+              setDragOver(true);
+            }}
+            onDragLeave={(event) => {
+              if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+              setDragOver(false);
+            }}
+            onDrop={handleDrop}
+          >
+            <span className="drop-zone-icon">
+              {busy === 'read' ? (
+                <LoaderCircle size={28} className="spin" />
+              ) : (
+                <Upload size={28} />
+              )}
+            </span>
+            <strong>{busy === 'read' ? 'Reading setups…' : 'Drop .sto setups here'}</strong>
+            <span className="drop-zone-sub">or choose files from your computer</span>
+            <div className="drop-zone-actions">
+              <label className={`drop-btn is-primary ${busy !== null || !supported ? 'is-disabled' : ''}`}>
+                <Upload size={16} />
+                Choose files
+                <input
+                  type="file"
+                  accept=".sto"
+                  multiple
+                  hidden
+                  disabled={busy !== null || !supported}
+                  onChange={handleFileInput}
+                />
+              </label>
+              <label className={`drop-btn ${busy !== null || !supported ? 'is-disabled' : ''}`}>
+                <FolderOpen size={16} />
+                Choose folder
+                <input
+                  type="file"
+                  multiple
+                  hidden
+                  disabled={busy !== null || !supported}
+                  onChange={handleFileInput}
+                  {...folderInputProps}
+                />
+              </label>
+            </div>
+          </div>
+        </section>
+
+        {notice && (
+          <div
+            className={`drop-alert is-${notice.tone}`}
+            role={notice.tone === 'error' ? 'alert' : 'status'}
+          >
+            {notice.tone === 'success' ? (
+              <CheckCircle2 size={16} />
+            ) : (
+              <TriangleAlert size={16} />
+            )}
+            <span>{notice.text}</span>
+          </div>
+        )}
+
+        {rows.length > 0 && (
+          <section className="drop-card">
+            <div className="drop-list-head">
+              <div>
+                <h2>{rows.length} setup{rows.length === 1 ? '' : 's'} ready to sort</h2>
+                <p>
+                  {savedCount > 0 ? `${savedCount} posted` : 'Not posted yet'}
+                  {pendingCount > 0 ? ` · ${pendingCount} ready` : ''}
+                  {warningCount > 0 ? ` · ${warningCount} need attention` : ''}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="drop-btn is-small"
+                onClick={clearRows}
+                disabled={busy !== null}
+              >
+                Clear list
+              </button>
+            </div>
+
+            <div className="drop-list">
+              {rows.map((row) => {
+                const { preview } = row;
+                const result = row.result;
+                const locked = busy !== null || row.status === 'saved' || row.status === 'replaced';
+                const needsTrack = preview.error === null && row.track.length === 0;
+                return (
+                  <div className="drop-row" key={row.id}>
+                    <div className="drop-file">
+                      <span className="drop-file-icon">
+                        <FileCog size={18} />
+                      </span>
+                      <div>
+                        <strong title={row.file.name}>{row.file.name}</strong>
+                        <small>
+                          {preview.error
+                            ? 'Not a readable setup'
+                            : `${preview.carName}${preview.carClass ? ` · ${preview.carClass}` : ''}`}
+                        </small>
+                      </div>
+                    </div>
+
+                    <div className="drop-track">
+                      {preview.error ? (
+                        <span className="drop-muted">Track not read</span>
+                      ) : (
+                        <>
+                          <select
+                            aria-label={`Track for ${row.file.name}`}
+                            value={row.track}
+                            disabled={locked}
+                            onChange={(event) => handleTrackChange(row.id, event.target.value)}
+                          >
+                            <option value="">Choose track…</option>
+                            {TRACKS.map((track) => (
+                              <option key={track} value={track}>
+                                {track}
+                              </option>
+                            ))}
+                          </select>
+                          {needsTrack && (
+                            <span className="drop-warn">
+                              <TriangleAlert size={13} />
+                              Track not recognized
+                              {preview.track ? ` (“${preview.track}”)` : ''}. Pick the track.
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </div>
+
+                    <div className="drop-status">
+                      {preview.error ? (
+                        <>
+                          <span className="drop-badge is-error">Failed</span>
+                          <small>{preview.error}</small>
+                        </>
+                      ) : row.status === 'working' ? (
+                        <span className="drop-badge is-working">
+                          <LoaderCircle size={12} className="spin" />
+                          Posting…
+                        </span>
+                      ) : row.status === 'saved' || row.status === 'replaced' ? (
+                        <>
+                          <span className="drop-badge is-ok">
+                            <CheckCircle2 size={12} />
+                            {row.status === 'replaced' ? 'Replaced' : 'Posted'}
+                          </span>
+                          {result && <small>{result.relativePath}</small>}
+                        </>
+                      ) : row.status === 'failed' ? (
+                        <>
+                          <span className="drop-badge is-error">Failed</span>
+                          <small>{result?.error ?? 'The setup could not be written.'}</small>
+                        </>
+                      ) : needsTrack ? (
+                        <span className="drop-badge is-warn">Needs track</span>
+                      ) : (
+                        <span className="drop-badge">Ready</span>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      className="drop-remove"
+                      aria-label={`Remove ${row.file.name}`}
+                      onClick={() => removeRow(row.id)}
+                      disabled={busy !== null || row.status === 'working'}
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="drop-post-bar">
+              <div className="drop-progress">
+                {progress ? (
+                  <span>
+                    Posting {progress.done} of {progress.total}…
+                  </span>
+                ) : warningCount > 0 && pendingCount === 0 ? (
+                  <span>Choose a track for the files marked “Needs track”, or remove them.</span>
+                ) : (
+                  <span>
+                    Each setup goes to <code>&lt;folder&gt;/&lt;car&gt;/&lt;track&gt;/&lt;file&gt;.sto</code>
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                className="drop-btn is-primary is-big"
+                onClick={() => void handlePost()}
+                disabled={!supported || busy !== null || pendingCount === 0}
+              >
+                {busy === 'post' ? (
+                  <LoaderCircle size={17} className="spin" />
+                ) : (
+                  <FolderOpen size={17} />
+                )}
+                {busy === 'post'
+                  ? 'Posting setups…'
+                  : `Post ${pendingCount > 0 ? pendingCount : ''} setup${pendingCount === 1 ? '' : 's'} to iRacing`}
+              </button>
+            </div>
+          </section>
+        )}
+
+        <p className="drop-foot">
+          Your files are read in this browser. They only go to the folder you choose, and an existing
+          file with the same name is replaced. Check that the setup loads in iRacing before you race.
+        </p>
+      </main>
+    </div>
+  );
+}
+
+createRoot(document.getElementById('root') as HTMLElement).render(
+  <StrictMode>
+    <AutoDrop />
+  </StrictMode>,
+);

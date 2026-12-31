@@ -1,4 +1,5 @@
 import type { SavedSetup } from '../types';
+import { PARAM_META, deriveParams, paramKeyForRawName } from './params';
 import { importSetupFile, uniqueName } from './setupOps';
 
 export type BatchImportStatus = 'imported' | 'duplicate' | 'failed';
@@ -203,8 +204,18 @@ export const canonicalTrack = normalizeTrackName;
 export function setupFingerprint(setup: SavedSetup): string {
   const car = setup.carName.trim().toLowerCase();
   const track = normalizeTrackName(setup.track);
+  // Compare mapped controls at their displayed precision so a value clamped to
+  // the season minimum (for example 23.99 to 24.0 psi) still matches the same setup.
+  const params = deriveParams(setup.rawFields);
   const fields = setup.rawFields
-    .map((field) => `${field.name}:${Math.round(field.value * 1e6)}`)
+    .map((field) => {
+      const key = paramKeyForRawName(field.name);
+      if (key) {
+        const value = params[key];
+        return `${field.name}:p:${value === null ? 'null' : value.toFixed(PARAM_META[key].precision)}`;
+      }
+      return `${field.name}:${Math.round(field.value * 1e6)}`;
+    })
     .sort()
     .join('|');
   return `${car}\u0000${track}#${fields}`;

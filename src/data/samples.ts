@@ -1,7 +1,7 @@
 import rawSamples from './samples.json';
 import { DEFAULT_BRIEF } from '../lib/brief';
 import { DEFAULT_CONDITIONS } from '../lib/conditions';
-import { deriveParams } from '../lib/params';
+import { deriveParams, roundParam } from '../lib/params';
 import type { RawField, SavedSetup, TempReadings } from '../types';
 
 interface RawSample {
@@ -61,6 +61,16 @@ export function cloneTempReadings(readings: TempReadings): TempReadings {
   };
 }
 
+/** Derive params and round them to the precision shown in the UI and used by limits. */
+function sampleParams(fields: RawField[]) {
+  const params = deriveParams(fields);
+  for (const key of Object.keys(params) as (keyof typeof params)[]) {
+    const value = params[key];
+    if (value !== null && Number.isFinite(value)) params[key] = roundParam(key, value);
+  }
+  return params;
+}
+
 export function createSampleSetups(): SavedSetup[] {
   const now = Date.now();
   return SAMPLES.map((sample, index) => {
@@ -87,10 +97,10 @@ export function createSampleSetups(): SavedSetup[] {
         contentVersion: sample.contentVersion,
         notes: sample.notes,
       },
-      params: deriveParams(rawFields),
+      params: sampleParams(rawFields),
       reference: {
         label: sample.reference.label,
-        params: deriveParams(referenceFields),
+        params: sampleParams(referenceFields),
         rawFields: referenceFields,
         stoMeta: {
           carPath: sample.carPath,

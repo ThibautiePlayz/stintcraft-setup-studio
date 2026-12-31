@@ -1,9 +1,9 @@
 import { Plus, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
-import { CAR_CATALOG, TRACKS } from '../data/cars';
+import { ACTIVE_CAR_CATALOG, TRACKS } from '../data/cars';
 import { Modal } from './Modal';
 
-const carEntries = Object.entries(CAR_CATALOG).sort((a, b) =>
+const carEntries = Object.entries(ACTIVE_CAR_CATALOG).sort((a, b) =>
   a[1].name.localeCompare(b[1].name),
 );
 

@@ -92,6 +92,15 @@ export function SessionBriefCard({ setup, onEdit }: { setup: SavedSetup; onEdit:
           <strong>{describeConditions(setup.conditions)}</strong>
           <small>{weatherNote || 'No weather note. Add air temperature, wind or rain notes in the brief.'}</small>
         </div>
+        <div className="brief-item brief-purpose-item">
+          <span className="brief-label">Setup purpose</span>
+          <strong>{brief.purpose || 'No purpose set'}</strong>
+          <small>
+            {brief.purpose
+              ? 'Quick Fix ranks and explains fixes for this purpose.'
+              : 'Add it in Quick Fix or Edit brief: Sprint, Enduro, Wet, Aggressive or Safe hybrid.'}
+          </small>
+        </div>
         <div className="brief-item">
           <span className="brief-label">
             <ShieldCheck size={13} />
@@ -132,6 +141,7 @@ interface LimitDraft {
 type LimitsDraft = Partial<Record<ParamKey, LimitDraft>>;
 
 interface Draft {
+  purpose: string;
   season: string;
   bopNote: string;
   weatherNote: string;
@@ -150,6 +160,7 @@ function draftFromBrief(brief: SessionBrief): Draft {
     };
   }
   return {
+    purpose: brief.purpose,
     season: brief.season,
     bopNote: brief.bopNote,
     weatherNote: brief.weatherNote,
@@ -178,6 +189,7 @@ function draftToBrief(draft: Draft): SessionBrief {
     limits[key] = { min, max };
   }
   return normalizeBrief({
+    purpose: draft.purpose,
     season: draft.season,
     bopNote: draft.bopNote,
     weatherNote: draft.weatherNote,
@@ -306,6 +318,17 @@ export function BriefModal({
             Medium or High to set it yourself.
           </small>
         </div>
+
+        <label className="field">
+          <span>Setup purpose</span>
+          <input
+            value={draft.purpose}
+            onChange={(event) => setField('purpose', event.target.value)}
+            placeholder="e.g. Enduro, Sprint, Wet, Aggressive, Safe (hybrid wet + dry)"
+            maxLength={80}
+          />
+          <small>Saved with this setup. Quick Fix uses it to rank and explain fixes. You can also set it in Quick Fix.</small>
+        </label>
 
         <label className="field">
           <span>Weather note</span>

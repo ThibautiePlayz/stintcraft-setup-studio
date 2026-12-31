@@ -1,3 +1,4 @@
+import { isKnownTrack } from '../data/cars';
 import { SYMPTOM_MAP, buildPlan, type PlanResult } from './advice';
 import { activeBriefLimits, activeSeasonLimits, briefLimitChipText, normalizeBrief, resolveDownforce } from './brief';
 import { matchDebriefText, type DebriefTextMatch } from './nlp';
@@ -26,6 +27,13 @@ function buildTips(query: string, setup: SavedSetup): SolverTip[] {
   const text = query.toLowerCase();
   const brief = normalizeBrief(setup.brief);
   const tips: SolverTip[] = [];
+
+  if (!isKnownTrack(setup.track)) {
+    tips.push({
+      title: 'Track not recognized',
+      detail: `Stintcraft does not know “${setup.track || 'this track'}”. Open Details and pick a track from the list so the downforce need and other general settings update.`,
+    });
+  }
 
   if (/\b(overheat\w*|too hot|hot (tyres?|tires?)|tyre temps?|tire temps?|graining|blister\w*|wear\w*|tearing|pressure|pressures)\b/.test(text)) {
     tips.push({

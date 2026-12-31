@@ -245,6 +245,11 @@ export function resolveTrack(value: string): string | null {
   return null;
 }
 
+/** True when the value matches a track in the track list or one of its common names. */
+export function isKnownTrack(value: string): boolean {
+  return resolveTrack(value) !== null;
+}
+
 export function trackFromFileName(fileName: string): string {
   const base = fileName.replace(/\.[^.]+$/, '').trim();
   if (!base || /^default$/i.test(base)) return 'Imported setup';

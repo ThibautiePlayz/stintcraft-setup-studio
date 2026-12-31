@@ -1,7 +1,11 @@
-import { Copy, Trash2 } from 'lucide-react';
+import { Copy, Trash2, TriangleAlert } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
+import { TRACKS, isKnownTrack, resolveTrack } from '../data/cars';
+import { inferDownforce } from '../lib/brief';
 import type { SavedSetup } from '../types';
 import { Modal } from './Modal';
+
+const trackOptions = [...TRACKS].sort((a, b) => a.localeCompare(b));
 
 interface MetaDraft {
   name: string;
@@ -30,11 +34,12 @@ export function SetupDetailsModal({
   onDelete: () => void;
 }) {
   const tagsText = setup.tags.join(', ');
+  const normalizedTrack = resolveTrack(setup.track) ?? setup.track;
   const [draft, setDraft] = useState<MetaDraft>({
     name: setup.name,
     carName: setup.carName,
     carClass: setup.carClass,
-    track: setup.track,
+    track: normalizedTrack,
     notes: setup.notes,
     tags: tagsText,
   });
@@ -45,15 +50,18 @@ export function SetupDetailsModal({
       name: setup.name,
       carName: setup.carName,
       carClass: setup.carClass,
-      track: setup.track,
+      track: normalizedTrack,
       notes: setup.notes,
       tags: tagsText,
     });
-  }, [open, setup.id, setup.name, setup.carName, setup.carClass, setup.track, setup.notes, tagsText]);
+  }, [open, setup.id, setup.name, setup.carName, setup.carClass, normalizedTrack, setup.notes, tagsText]);
 
   const setField = (key: keyof MetaDraft, value: string) => {
     setDraft((previous) => ({ ...previous, [key]: value }));
   };
+
+  const trackKnown = isKnownTrack(draft.track);
+  const detectedDownforce = inferDownforce(draft.track);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -84,7 +92,7 @@ export function SetupDetailsModal({
       open={open}
       onClose={onClose}
       title="Setup details"
-      subtitle="Names and notes help you stay organised. They do not change the car."
+      subtitle="Names and notes help you stay organised. Pick a track from the list so the track settings update."
       size="lg"
     >
       <form className="details-form" onSubmit={submit}>
@@ -121,12 +129,30 @@ export function SetupDetailsModal({
         </div>
         <label className="field">
           <span>Track</span>
-          <input
-            value={draft.track}
-            onChange={(event) => setField('track', event.target.value)}
-            maxLength={80}
-            required
-          />
+          <select value={draft.track} onChange={(event) => setField('track', event.target.value)} required>
+            {!trackKnown && (
+              <option value={draft.track}>{draft.track ? `${draft.track} (not recognized)` : 'Choose a track'}</option>
+            )}
+            {trackOptions.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+          {trackKnown ? (
+            <small>
+              General settings for this track: {detectedDownforce.label} downforce needed. Auto mode in the session
+              brief uses this.
+            </small>
+          ) : (
+            <div className="solver-note is-warn" role="status">
+              <TriangleAlert size={14} />
+              <span>
+                Stintcraft does not know this track. Choose a track from the list so it can detect which general
+                settings are needed.
+              </span>
+            </div>
+          )}
         </label>
         <label className="field">
           <span>Tags</span>

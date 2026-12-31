@@ -173,10 +173,83 @@ export function resolveCar(carPath: string): CarInfo {
   return { name: prettyName(leaf), carClass: 'Custom' };
 }
 
+function compactTrackName(value: string): string {
+  return value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '');
+}
+
+/** Common track names, short names and folder spellings mapped to the track list. */
+const TRACK_ALIASES: Array<{ track: string; keys: string[] }> = [
+  { track: 'Autodromo Jose Carlos Pace (Interlagos)', keys: ['autodromojosecarlos', 'josecarlos', 'carlospace', 'interlagos'] },
+  { track: 'Autodromo Nazionale Monza', keys: ['monza'] },
+  { track: 'Barber Motorsports Park', keys: ['barber'] },
+  { track: 'Brands Hatch Circuit', keys: ['brandshatch'] },
+  { track: 'Circuit de Barcelona-Catalunya', keys: ['catalunya', 'barcelona'] },
+  { track: 'Circuit de Nevers Magny-Cours', keys: ['magnycours', 'nevers'] },
+  { track: 'Circuit de Spa-Francorchamps', keys: ['spafrancorchamps', 'francorchamps', 'spa'] },
+  { track: 'Circuit des 24 Heures du Mans', keys: ['24heuresdumans', '24hoursoflemans', 'lemans', 'sarthe'] },
+  { track: 'Circuit of the Americas', keys: ['circuitoftheamericas', 'cota'] },
+  { track: 'Daytona International Speedway', keys: ['daytona'] },
+  { track: 'Detroit Grand Prix at Belle Isle', keys: ['detroit', 'belleisle'] },
+  { track: 'Donington Park', keys: ['donington'] },
+  { track: 'Fuji International Speedway', keys: ['fuji'] },
+  { track: 'Fuji Speedway', keys: ['fujispeedway'] },
+  { track: 'Hungaroring', keys: ['hungaroring'] },
+  { track: 'Imola', keys: ['imola'] },
+  { track: 'Indianapolis Motor Speedway', keys: ['indianapolis', 'brickyard'] },
+  { track: 'Kyalami Grand Prix Circuit', keys: ['kyalami'] },
+  { track: 'Lime Rock Park', keys: ['limerock'] },
+  { track: 'Long Beach Street Circuit', keys: ['longbeach'] },
+  { track: 'Mid-Ohio Sports Car Course', keys: ['midohio'] },
+  { track: 'Misano World Circuit', keys: ['misano'] },
+  { track: 'Mosport', keys: ['mosport', 'canadiantiremotorsportpark'] },
+  { track: 'Motorsports Arena Oschersleben', keys: ['oschersleben'] },
+  { track: 'Mount Panorama Circuit (Bathurst)', keys: ['mountpanorama', 'panorama', 'bathurst'] },
+  { track: 'Nurburgring Grand-Prix-Strecke', keys: ['nurburgringgrandprix', 'grandprixstrecke', 'gpstrecke'] },
+  { track: 'Nurburgring Nordschleife', keys: ['nordschleife', 'nurburgring'] },
+  { track: 'Okayama International Circuit', keys: ['okayama'] },
+  { track: 'Oulton Park', keys: ['oulton'] },
+  { track: 'Portland International Raceway', keys: ['portland'] },
+  { track: 'Road America', keys: ['roadamerica', 'elkhartlake'] },
+  { track: 'Road Atlanta', keys: ['roadatlanta'] },
+  { track: 'Rudskogen Motorsenter', keys: ['rudskogen'] },
+  { track: 'Sebring International Raceway', keys: ['sebring'] },
+  { track: 'Silverstone Circuit', keys: ['silverstone'] },
+  { track: 'Snetterton Circuit', keys: ['snetterton'] },
+  { track: 'Sonoma Raceway', keys: ['sonoma', 'infineon'] },
+  { track: 'Summit Point Raceway', keys: ['summitpoint'] },
+  { track: 'Suzuka International Racing Course', keys: ['suzuka'] },
+  { track: 'Virginia International Raceway', keys: ['virginiainternational', 'vir'] },
+  { track: 'Watkins Glen International', keys: ['watkinsglen'] },
+  { track: 'WeatherTech Raceway Laguna Seca', keys: ['weathertechraceway', 'lagunaseca'] },
+  { track: 'Zandvoort', keys: ['zandvoort'] },
+];
+
+const TRACK_ALIAS_KEYS = TRACK_ALIASES.flatMap((entry) =>
+  entry.keys.map((key) => ({ key: compactTrackName(key), track: entry.track })),
+).sort((a, b) => b.key.length - a.key.length);
+
+/** Return the matching track from TRACKS for a file or folder name, or null. */
+export function resolveTrack(value: string): string | null {
+  const compact = compactTrackName(value);
+  if (!compact) return null;
+  for (const track of TRACKS) {
+    if (compactTrackName(track) === compact) return track;
+  }
+  for (const alias of TRACK_ALIAS_KEYS) {
+    if (alias.key.length >= 3 && compact.includes(alias.key)) return alias.track;
+  }
+  return null;
+}
+
 export function trackFromFileName(fileName: string): string {
   const base = fileName.replace(/\.[^.]+$/, '').trim();
   if (!base || /^default$/i.test(base)) return 'Imported setup';
-  return base.replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const clean = base.replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return resolveTrack(clean) ?? clean;
 }
 
 export function baseNameFromFile(fileName: string): string {

@@ -1,4 +1,5 @@
 import type { SavedSetup } from '../types';
+import { resolveTrack } from '../data/cars';
 import { PARAM_META, deriveParams, paramKeyForRawName } from './params';
 import { importSetupFile, uniqueName } from './setupOps';
 
@@ -117,7 +118,7 @@ export function normalizeTrackName(value: string): string {
   if (compact === 'autodromojosecarlospace') return 'interlagos';
   if (compact === 'okadainternationalcircuit') return 'okada';
   if (compact === 'mountpanoramacircuitbathurst') return 'bathurst';
-  if (compact.startsWith('spafrancorchamps')) return 'spa';
+  if (compact.includes('spafrancorchamps')) return 'spa';
   // Long names keep the venue in the middle, so try the whole name and every
   // piece left after taking years and venue words off the ends.
   const candidates: string[] = [compact];
@@ -228,7 +229,9 @@ function trackFromRelativePath(file: File): string | null {
   if (parts.length < 2) return null;
   const parent = parts[parts.length - 2];
   if (!parent || /^(setups?|setups folder|iracing|documents|my documents)$/i.test(parent)) return null;
-  return parent.replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim() || null;
+  const clean = parent.replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!clean) return null;
+  return resolveTrack(clean) ?? clean;
 }
 
 export function groupImportedSetups(setups: SavedSetup[]): BatchImportGroup[] {

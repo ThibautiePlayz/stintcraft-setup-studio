@@ -464,6 +464,23 @@ export default function App() {
     [activeSetup, setActiveSnapshot, showToast, undoLast],
   );
 
+  const handleSavePurpose = useCallback(
+    (purpose: string) => {
+      if (!activeSetup) return;
+      const current = activeSetup.brief?.purpose ?? '';
+      const clean = purpose.trim().slice(0, 80);
+      if (clean === current) return;
+      const updated = updateBrief(activeSetup, { ...activeSetup.brief, purpose: clean });
+      setActiveSnapshot(activeSetup, updated);
+      showToast(clean ? `Setup purpose saved: ${clean}` : 'Setup purpose cleared', {
+        tone: 'success',
+        actionLabel: 'Undo',
+        onAction: undoLast,
+      });
+    },
+    [activeSetup, setActiveSnapshot, showToast, undoLast],
+  );
+
   const handleTelemetryChange = useCallback(
     (summary: TelemetrySummary) => {
       if (!activeSetup) return;
@@ -1028,6 +1045,7 @@ export default function App() {
               onOpenDetails={handleOpenDetails}
               onOpenPrint={() => setPrintOpen(true)}
               onOpenBrief={() => setBriefOpen(true)}
+              onSavePurpose={handleSavePurpose}
             />
           )}
           {page === 'lab' && (

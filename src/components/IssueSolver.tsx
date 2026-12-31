@@ -241,7 +241,7 @@ export function IssueSolver({
                 commitPurpose();
               }
             }}
-            placeholder="e.g. Enduro, Sprint, Wet, Aggressive, Safe (hybrid wet + dry)"
+            placeholder="e.g. Qualifying, Sprint, Enduro, Wet, Aggressive, Safe (hybrid wet + dry)"
             maxLength={80}
           />
           <button

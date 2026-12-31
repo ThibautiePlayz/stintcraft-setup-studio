@@ -43,6 +43,12 @@ check(
   aggressiveSprint.tags.slice().sort().join(',') === 'aggressive,sprint',
   aggressiveSprint.tags.join(','),
 );
+const qualifyingPurpose = analyzePurpose('Qualifying');
+check(
+  'purpose: qualifying has its own tag and label',
+  qualifyingPurpose.tags.join(',') === 'qualifying' && qualifyingPurpose.label === 'Qualifying',
+  `${qualifyingPurpose.tags.join(',')} | ${qualifyingPurpose.label}`,
+);
 const customPurpose = analyzePurpose('Rallycross mud');
 check('purpose: unknown text is kept as a custom purpose', !customPurpose.matched && customPurpose.label === 'Rallycross mud');
 
@@ -99,6 +105,10 @@ check(
 const safeSolution = solveIssue(query, withPurpose('Safe (hybrid for wet and dry race)'));
 check('purpose: safe hybrid label is shown', safeSolution.purpose.label === 'Safe hybrid', safeSolution.purpose.label);
 check('purpose: safe hybrid adds hybrid advice', safeSolution.tips.some((tip) => tip.title === 'Safe hybrid purpose'));
+
+const qualifyingSolution = solveIssue(query, withPurpose('Qualifying'));
+check('purpose: qualifying label is shown', qualifyingSolution.purpose.label === 'Qualifying', qualifyingSolution.purpose.label);
+check('purpose: qualifying adds qualifying advice', qualifyingSolution.tips.some((tip) => tip.title === 'Qualifying purpose'));
 
 const unknownPurposeSolution = solveIssue(query, withPurpose('Rallycross mud'));
 check('purpose: custom purpose still adds advice', unknownPurposeSolution.tips.some((tip) => tip.title === 'Setup purpose'));

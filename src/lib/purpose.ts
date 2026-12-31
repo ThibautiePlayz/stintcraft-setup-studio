@@ -1,6 +1,6 @@
 import type { ParamKey } from '../types';
 
-export type PurposeTag = 'sprint' | 'enduro' | 'wet' | 'aggressive' | 'safe';
+export type PurposeTag = 'qualifying' | 'sprint' | 'enduro' | 'wet' | 'aggressive' | 'safe';
 
 export interface PurposeTip {
   title: string;
@@ -28,6 +28,7 @@ export interface PurposeChange {
 }
 
 export const PURPOSE_PRESETS: { label: string; value: string }[] = [
+  { label: 'Qualifying', value: 'Qualifying' },
   { label: 'Sprint', value: 'Sprint' },
   { label: 'Enduro', value: 'Enduro' },
   { label: 'Wet', value: 'Wet' },
@@ -35,16 +36,17 @@ export const PURPOSE_PRESETS: { label: string; value: string }[] = [
   { label: 'Safe (wet + dry)', value: 'Safe (wet + dry hybrid)' },
 ];
 
-const TAG_ORDER: PurposeTag[] = ['sprint', 'enduro', 'wet', 'aggressive', 'safe'];
+const TAG_ORDER: PurposeTag[] = ['qualifying', 'sprint', 'enduro', 'wet', 'aggressive', 'safe'];
 
 const TAG_PATTERNS: Record<PurposeTag, RegExp> = {
+  qualifying: /\bqualif\w*\b|\bquali\b|\b(?:one|1)[\s-]*lap\s+pace\b|\bsingle[\s-]*lap\b/,
   sprint:
-    /\bsprint\w*\b|\bshort[\s-]*(?:race|sprint|stint)s?\b|\bqualif\w*\b|\bhot\s?lap\w*\b|\btime\s?attack\b|\b1\s?lap\b/,
+    /\bsprint\w*\b|\bshort[\s-]*(?:race|sprint|stint)s?\b|\bhot\s?lap\w*\b|\btime\s?attack\b|\b1\s?lap\b/,
   enduro:
     /\bendur\w*\b|\b(?:4|6|8|12|24)\s?(?:h|hr|hrs|hour|hours)\b|\blong[\s-]*(?:race|stint|run|distance)\b|\bstint[\s-]*race\b|\bmulti[\s-]*class\b/,
   wet: /\bwet\w*\b|\brain\w*\b|\bdamp\b|\bdrying\b|\bpuddle\w*\b|\bstorm\w*\b|\bmonsoon\b|\bshower\w*\b/,
   aggressive:
-    /\baggress\w*\b|\bpeak\w*\b|\bpointy\b|\btwitchy\b|\bmaximum\s+attack\b|\bhot\s?lap\w*\b|\bqualif\w*\b/,
+    /\baggress\w*\b|\bpeak\w*\b|\bpointy\b|\btwitchy\b|\bmaximum\s+attack\b|\bhot\s?lap\w*\b/,
   safe:
     /\bsafe\w*\b|\bstable\b|\bhybrid\b|\bforgiving\b|\bconsistent\b|\ball[\s-]*round\w*\b|\bmixed[\s-]*(?:condition|weather|race|surface)\w*\b|\bwet\s*(?:and|&|\+|\/)\s*dry\b|\bdry\s*(?:and|&|\+|\/)\s*wet\b/,
 };
@@ -53,6 +55,29 @@ const TAG_PATTERNS: Record<PurposeTag, RegExp> = {
 const HYBRID_PAIR = /\b(?:wet\s*(?:and|&|\+|\/)\s*dry|dry\s*(?:and|&|\+|\/)\s*wet)\b/g;
 
 const TAG_META: Record<PurposeTag, { label: string; summary: string; focus: string[]; tips: PurposeTip[] }> = {
+  qualifying: {
+    label: 'Qualifying',
+    summary: 'Qualifying setup: peak one-lap grip and sharp response, with low fuel and no focus on tyre life.',
+    focus: [
+      'Peak grip for one lap matters more than tyre wear or long-stint stability.',
+      'Use the lowest fuel load for your qualifying plan; less weight adds acceleration and turn-in.',
+      'Lower ride height and add camber for peak cornering grip where the car does not bottom out.',
+      'Sharpen turn-in with front toe-out and a pointier balance, but keep the car stable under braking.',
+      'Prepare tyre temperatures: use a warm-up lap and check that pressures and camber put the tyre in its peak window on the flying lap.',
+    ],
+    tips: [
+      {
+        title: 'Qualifying purpose',
+        detail:
+          'Build for one flying lap. Use low fuel, lower ride height where clearance allows, more camber and a sharper balance. Do not soften the car for tyre life. Test on low fuel and check lap time over one to two flying laps, not a long run.',
+      },
+      {
+        title: 'Qualifying tyres and warm-up',
+        detail:
+          'Qualifying grip depends on the tyre window. Use a warm-up lap and check hot pressures and temperatures before the flying lap. Adjust pressures 0.2 psi at a time and avoid locking a front wheel on the out-lap. If the car is nervous after one lap, keep a small safety margin for the braking zones.',
+      },
+    ],
+  },
   sprint: {
     label: 'Sprint',
     summary: 'Sprint setup: peak pace for a short race, with sharper response and a short fuel load.',
@@ -272,6 +297,27 @@ function classifyChange(change: PurposeChange): SetupEffect | null {
 }
 
 const EFFECT_WEIGHTS: Record<PurposeTag, Partial<Record<SetupEffect, number>>> = {
+  qualifying: {
+    moreCamber: 6,
+    lowerRide: 5,
+    sharpenTurnIn: 5,
+    lessFuel: 6,
+    stiffen: 3,
+    lessWing: 3,
+    lessRearToeIn: 3,
+    rearBrakeBias: 2,
+    stifferDiff: 2,
+    lowerPressure: 1,
+    raiseRide: -4,
+    lessCamber: -4,
+    moreRearToeIn: -3,
+    soften: -2,
+    moreWing: -3,
+    moreFuel: -5,
+    softerDiff: -1,
+    calmTurnIn: -3,
+    forwardBrakeBias: -2,
+  },
   sprint: {
     moreCamber: 5,
     lowerRide: 4,

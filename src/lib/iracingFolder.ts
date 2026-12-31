@@ -1,5 +1,7 @@
+import { resolveCar, resolveTrack, trackFromFileName } from '../data/cars';
 import type { SavedSetup } from '../types';
 import { buildStoExport, exportBaseName } from './setupOps';
+import { decodeSto } from './sto';
 
 /**
  * Save a setup directly into the iRacing setups folder.
@@ -349,7 +351,7 @@ async function ensureWritable(root: DirHandle): Promise<void> {
   await forgetStoredRoot();
   throw new IracingFolderError(
     'permission',
-    'Stintcraft needs permission to change files in your iRacing setups folder. Click Save to iRacing folder again and allow the change.',
+    'Stintcraft needs permission to change files in your iRacing setups folder. Try the save again and allow the change.',
   );
 }
 
@@ -432,6 +434,226 @@ export async function saveSetupToIracingFolder(setup: SavedSetup): Promise<Iraci
       'The setup could not be written to the iRacing folder. Make sure you picked the iRacing setups folder (Documents/iRacing/setups), then try again.',
     );
   }
+}
+
+// ---- Auto Drop: upload .sto files and post them into the car/track folder ----
+
+export interface DropSetupPreview {
+  fileName: string;
+  carPath: string;
+  carName: string;
+  carClass: string;
+  track: string;
+  trackKnown: boolean;
+  error: string | null;
+}
+
+export interface IracingDropItem {
+  fileName: string;
+  carName: string;
+  track: string;
+  carFolder: string;
+  trackFolder: string;
+  relativePath: string;
+  status: 'saved' | 'replaced' | 'failed';
+  error: string | null;
+}
+
+export interface IracingDropResult {
+  rootName: string;
+  items: IracingDropItem[];
+  saved: number;
+  replaced: number;
+  failed: number;
+}
+
+export interface DropSetupEntry {
+  file: File;
+  track: string;
+}
+
+/** Find a track from a dropped setup's folder path first, then its file name. */
+export function trackGuessForDrop(
+  fileName: string,
+  relativePath?: string,
+): { track: string; known: boolean } {
+  const parts = (relativePath ?? '').split('/').filter(Boolean);
+  if (parts.length >= 2) {
+    const parent = parts[parts.length - 2];
+    const fromFolder = resolveTrack(parent);
+    if (fromFolder) return { track: fromFolder, known: true };
+  }
+  const fromName = trackFromFileName(fileName);
+  const resolved = resolveTrack(fromName);
+  return resolved ? { track: resolved, known: true } : { track: fromName, known: false };
+}
+
+/** Read an uploaded .sto file and report its car and guessed track before posting. */
+export async function previewDroppedSetup(file: File): Promise<DropSetupPreview> {
+  const relativePath = (file as File & { webkitRelativePath?: string }).webkitRelativePath;
+  const guess = trackGuessForDrop(file.name, relativePath);
+  const base: DropSetupPreview = {
+    fileName: file.name,
+    carPath: '',
+    carName: 'Unknown car',
+    carClass: '',
+    track: guess.track,
+    trackKnown: guess.known,
+    error: null,
+  };
+  if (!/\.sto$/i.test(file.name)) {
+    return { ...base, error: 'Not a .sto setup file.' };
+  }
+  try {
+    const decoded = await decodeSto(new Uint8Array(await file.arrayBuffer()));
+    const car = resolveCar(decoded.carPath);
+    return { ...base, carPath: decoded.carPath, carName: car.name, carClass: car.carClass };
+  } catch (error) {
+    return {
+      ...base,
+      error: error instanceof Error ? error.message : 'This setup could not be read.',
+    };
+  }
+}
+
+/** Connect (or reconnect) the iRacing setups root folder for Auto Drop. */
+export async function connectIracingFolder(): Promise<string> {
+  if (!getPicker()) {
+    throw new IracingFolderError(
+      'unsupported',
+      'This browser cannot write to a folder. Open Auto Drop in Chrome or Edge on desktop.',
+    );
+  }
+  let root = await readStoredRoot();
+  if (!root) root = await pickRoot();
+  await ensureWritable(root);
+  return root.name;
+}
+
+/** Name of the iRacing setups folder saved in this browser, if any. */
+export async function storedIracingFolderName(): Promise<string | null> {
+  const root = await readStoredRoot();
+  return root?.name ?? null;
+}
+
+function stoCarPathKey(carPath: string): string {
+  return carPath.trim().replace(/^cars[\\/]+/i, '').replace(/\.sto$/i, '');
+}
+
+/**
+ * Write uploaded .sto files into <setups>/<car folder>/<track folder>/<file>.
+ * Existing folder spellings and remembered car/track folders are reused.
+ */
+export async function postSetupsToIracingFolder(
+  entries: DropSetupEntry[],
+  onProgress?: (done: number, total: number) => void,
+): Promise<IracingDropResult> {
+  if (!getPicker()) {
+    throw new IracingFolderError(
+      'unsupported',
+      'This browser cannot write to a folder. Open Auto Drop in Chrome or Edge on desktop.',
+    );
+  }
+  let root = await readStoredRoot();
+  if (!root) root = await pickRoot();
+  await ensureWritable(root);
+
+  const map = readFolderMap();
+  let carFolders = await listSubfolders(root);
+  const trackFoldersByCar = new Map<string, string[]>();
+  const items: IracingDropItem[] = [];
+  const total = entries.length;
+
+  for (let index = 0; index < entries.length; index += 1) {
+    const entry = entries[index];
+    const fileName = entry.file.name;
+    const fail = (error: string): IracingDropItem => ({
+      fileName,
+      carName: '',
+      track: entry.track || 'Not recognized',
+      carFolder: '',
+      trackFolder: '',
+      relativePath: '',
+      status: 'failed',
+      error,
+    });
+    try {
+      if (!/\.sto$/i.test(fileName)) {
+        items.push(fail('Not a .sto setup file.'));
+        continue;
+      }
+      const trackFinal = resolveTrack(entry.track);
+      if (!trackFinal) {
+        items.push(fail('Track not recognized. Choose a track for this file first.'));
+        continue;
+      }
+
+      const bytes = new Uint8Array(await entry.file.arrayBuffer());
+      const decoded = await decodeSto(bytes);
+      const car = resolveCar(decoded.carPath);
+      const carKey = stoCarPathKey(decoded.carPath);
+      const mapCarKey = normalizeFolderName(decoded.carPath || car.name) || 'car';
+      const matchedCar = bestFolderMatch(
+        carFolders,
+        [car.name, decoded.carPath, carKey],
+        map.car[mapCarKey],
+      );
+      const carFolder = matchedCar ?? folderNameFromName(carKey || car.name, 'car');
+      if (!matchedCar) carFolders = [...carFolders, carFolder].sort((a, b) => a.localeCompare(b));
+      const carDir = await root.getDirectoryHandle(carFolder, { create: true });
+
+      const carLookup = carFolder.toLowerCase();
+      let trackFolders = trackFoldersByCar.get(carLookup);
+      if (!trackFolders) {
+        trackFolders = await listSubfolders(carDir);
+        trackFoldersByCar.set(carLookup, trackFolders);
+      }
+      const trackMapKey = normalizeFolderName(trackFinal) || 'track';
+      const baseName = fileName.replace(/\.[^.]+$/, '');
+      const matchedTrack = bestFolderMatch(
+        trackFolders,
+        [trackFinal, baseName],
+        map.track[trackMapKey],
+      );
+      const trackFolder = matchedTrack ?? folderNameFromName(trackFinal, 'track');
+      if (!matchedTrack) trackFolders.push(trackFolder);
+      const trackDir = await carDir.getDirectoryHandle(trackFolder, { create: true });
+
+      let replaced = false;
+      try {
+        await trackDir.getFileHandle(fileName);
+        replaced = true;
+      } catch {
+        replaced = false;
+      }
+      const fileHandle = await trackDir.getFileHandle(fileName, { create: true });
+      const writable = await fileHandle.createWritable();
+      await writable.write(bytes);
+      await writable.close();
+
+      map.car[mapCarKey] = carFolder;
+      map.track[trackMapKey] = trackFolder;
+      items.push({
+        fileName,
+        carName: car.name,
+        track: trackFinal,
+        carFolder,
+        trackFolder,
+        relativePath: `${carFolder}/${trackFolder}/${fileName}`,
+        status: replaced ? 'replaced' : 'saved',
+        error: null,
+      });
+    } catch (error) {
+      items.push(fail(error instanceof Error ? error.message : 'The setup could not be written.'));
+    }
+    onProgress?.(index + 1, total);
+  }
+
+  writeFolderMap(map);
+  const saved = items.filter((item) => item.status === 'saved').length;
+  const replaced = items.filter((item) => item.status === 'replaced').length;
+  const failed = items.filter((item) => item.status === 'failed').length;
+  return { rootName: root.name, items, saved, replaced, failed };
 }
 
 /** Test hook: forget the remembered folder handle. */

@@ -216,6 +216,16 @@ export function Sidebar({
               </button>
             );
           })}
+          <button
+            type="button"
+            className="nav-item"
+            onClick={() => window.location.assign(new URL('drop.html', window.location.href).toString())}
+          >
+            <span className="nav-icon">
+              <Upload size={18} strokeWidth={1.9} />
+            </span>
+            <span className="nav-label">Auto Drop</span>
+          </button>
         </nav>
 
         <div className="sidebar-spacer" />

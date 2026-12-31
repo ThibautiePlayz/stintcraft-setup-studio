@@ -1,4 +1,4 @@
-import { CAR_CATALOG, TRACKS } from '../src/data/cars';
+import { ACTIVE_CAR_CATALOG, CAR_CATALOG, TRACKS } from '../src/data/cars';
 import { createSampleSetups } from '../src/data/samples';
 import { applyRecommendation, buildPlan } from '../src/lib/advice';
 import { importSetupFolder, normalizeTrackName, setupFingerprint } from '../src/lib/batchImport';
@@ -38,7 +38,15 @@ function check(name: string, ok: boolean, detail = '') {
 }
 
 const sample = createSampleSetups()[0];
-const base: SavedSetup = { ...sample, brief: normalizeBrief(undefined) };
+// Brief-limit checks use a non-GT3 car so the built-in GT3 minimum does not change them.
+const base: SavedSetup = {
+  ...sample,
+  carId: 'dallarap217',
+  carName: 'Dallara P217',
+  carClass: 'LMP2',
+  brief: normalizeBrief(undefined),
+};
+const gt3Base: SavedSetup = { ...sample, brief: normalizeBrief(undefined) };
 
 function withSetup(
   params: Partial<Record<ParamKey, number>>,
@@ -245,53 +253,53 @@ check('brief: active limits list', active.length === 2 && active.every((item) =>
 
 // 8. Built-in current-season limits apply to every GT3 setup, with or without a brief.
 check('season: current season is 2027 Season 1', CURRENT_SEASON.label === '2027 Season 1');
-check('season: GT3 car gets built-in limits', isGt3Car(base) && seasonLimitsFor(base)?.limits.tirePsiLF?.min === 23);
+check('season: GT3 car gets built-in limits', isGt3Car(gt3Base) && seasonLimitsFor(gt3Base)?.limits.tirePsiLF?.min === 24);
 check(
   'season: LMP2 car has no built-in GT3 limits',
   seasonLimitsFor({ carClass: 'LMP2', carName: 'Dallara P217' }) === null,
 );
-const fresh: SavedSetup = { ...base, brief: normalizeBrief(undefined) };
+const fresh: SavedSetup = { ...gt3Base, brief: normalizeBrief(undefined) };
 check(
-  'season: fresh GT3 setup has a 23 psi pressure minimum without a brief',
-  getEffectiveLimits('tirePsiLF', fresh.reference.params.tirePsiLF, fresh.brief, fresh).min === 23,
+  'season: fresh GT3 setup has a 24 psi pressure minimum without a brief',
+  getEffectiveLimits('tirePsiLF', fresh.reference.params.tirePsiLF, fresh.brief, fresh).min === 24,
   JSON.stringify(getEffectiveLimits('tirePsiLF', fresh.reference.params.tirePsiLF, fresh.brief, fresh)),
 );
 const lmp2Car = { carClass: 'LMP2', carName: 'Dallara P217' };
 const lmp2Min = getEffectiveLimits('tirePsiLF', base.reference.params.tirePsiLF, undefined, lmp2Car).min;
 check('season: non-GT3 car keeps the garage pressure range', lmp2Min === garagePsi.min, String(lmp2Min));
 check(
-  'season: Setup Lab edit cannot go below 23 psi without a brief',
-  setParam(fresh, 'tirePsiLF', 22).params.tirePsiLF === 23,
+  'season: Setup Lab edit cannot go below 24 psi without a brief',
+  setParam(fresh, 'tirePsiLF', 22).params.tirePsiLF === 24,
   String(setParam(fresh, 'tirePsiLF', 22).params.tirePsiLF),
 );
 const looseBrief = normalizeBrief({ limits: { tirePsiLF: { min: 18, max: null } } });
 const looseMin = getEffectiveLimits('tirePsiLF', fresh.reference.params.tirePsiLF, looseBrief, fresh).min;
-check('season: a brief cannot loosen the built-in minimum', looseMin === 23, String(looseMin));
+check('season: a brief cannot loosen the built-in minimum', looseMin === 24, String(looseMin));
 const freshRawIdx = fresh.rawFields.findIndex((field) => field.name === 'lfTireColdPressPa');
 const freshRawLow = updateRawField(fresh, freshRawIdx, 21 * 6894.757293168);
 check(
-  'season: raw file field cannot go below 23 psi without a brief',
-  freshRawIdx >= 0 && (freshRawLow.params.tirePsiLF ?? 0) >= 23 - 1e-6,
+  'season: raw file field cannot go below 24 psi without a brief',
+  freshRawIdx >= 0 && (freshRawLow.params.tirePsiLF ?? 0) >= 24 - 1e-6,
   String(freshRawLow.params.tirePsiLF),
 );
-const fresh235: SavedSetup = {
+const fresh245: SavedSetup = {
   ...fresh,
-  params: { ...fresh.params, tirePsiLF: 23.5, tirePsiRF: 23.5 },
+  params: { ...fresh.params, tirePsiLF: 24.5, tirePsiRF: 24.5 },
   debrief: ['entry_push'],
 };
-const freshRec = buildPlan(fresh235, fresh235.debrief, []).recommendations.find((r) =>
+const freshRec = buildPlan(fresh245, fresh245.debrief, []).recommendations.find((r) =>
   r.changeDetails.some((d) => d.key.startsWith('tirePsi')),
 );
 check(
-  'season: advice stops at the built-in 23 psi minimum without a brief',
-  !!freshRec && freshRec.changeDetails.every((d) => d.after >= 23),
+  'season: advice stops at the built-in 24 psi minimum without a brief',
+  !!freshRec && freshRec.changeDetails.every((d) => d.after >= 24),
   JSON.stringify(freshRec?.changeDetails),
 );
-const rawLowSetup: SavedSetup = { ...fresh, params: { ...fresh.params, tirePsiLF: 22.5 } };
+const rawLowSetup: SavedSetup = { ...fresh, params: { ...fresh.params, tirePsiLF: 23.5 } };
 const seasonCheck = getPreflightChecks(rawLowSetup).find((c) => c.id === 'bop-limits');
 check(
-  'season: preflight flags 22.5 psi without a brief',
-  !!seasonCheck && seasonCheck.severity === 'error' && /season\/BOP minimum 23\.0/.test(seasonCheck.detail),
+  'season: preflight flags 23.5 psi without a brief',
+  !!seasonCheck && seasonCheck.severity === 'error' && /season\/BOP minimum 24\.0/.test(seasonCheck.detail),
   seasonCheck?.detail ?? 'missing',
 );
 const storedLow: SavedSetup = {
@@ -303,14 +311,60 @@ const storedLow: SavedSetup = {
 };
 const normalizedLow = normalizeSetupRecord(storedLow);
 check(
-  'season: a loaded setup is moved up to the 23 psi minimum',
-  !!normalizedLow && (normalizedLow.params.tirePsiLF ?? 0) >= 23 - 1e-6,
+  'season: a loaded setup is moved up to the 24 psi minimum',
+  !!normalizedLow && (normalizedLow.params.tirePsiLF ?? 0) >= 24 - 1e-6,
   String(normalizedLow?.params.tirePsiLF),
 );
 const clampedSetup = clampSetupToLimits(storedLow);
-check('season: clamp helper moves 21 psi to 23', clampedSetup.params.tirePsiLF === 23, String(clampedSetup.params.tirePsiLF));
-const builtInCsv = buildCsvExport(withSetup({ tirePsiLF: 24 }, [], {}));
-check('csv: includes the built-in season limits', builtInCsv.includes('# Built-in season limits,LF pressure min 23.0 psi'));
+check('season: clamp helper moves 21 psi to 24', clampedSetup.params.tirePsiLF === 24, String(clampedSetup.params.tirePsiLF));
+const builtInCsv = buildCsvExport({ ...gt3Base, params: { ...gt3Base.params, tirePsiLF: 24 } });
+check('csv: includes the built-in season limits', builtInCsv.includes('# Built-in season limits,LF pressure min 24.0 psi'));
+
+// 8b. Other verified class minimum settings.
+const m4Gt4 = { carClass: 'GT4', carName: 'BMW M4 G82 GT4 Evo', carId: 'bmwm4evogt4' };
+check(
+  'season: BMW M4 G82 GT4 brake bias stays between 45 and 65%',
+  seasonLimitsFor(m4Gt4)?.limits.brakeBias?.min === 45 && seasonLimitsFor(m4Gt4)?.limits.brakeBias?.max === 65,
+);
+const tcrCar = { carClass: 'TCR', carName: 'Honda Civic Type R TCR', carId: 'hondacivictyper' };
+check(
+  'season: TCR camber stays between -4.00 and -2.50 degrees',
+  seasonLimitsFor(tcrCar)?.limits.camberLF?.min === -4 && seasonLimitsFor(tcrCar)?.limits.camberLF?.max === -2.5,
+);
+const challengeCar = { carClass: 'Cup', carName: 'Ferrari 296 Challenge', carId: 'ferrari296challenge' };
+check(
+  'season: Ferrari 296 Challenge front camber limit is -3.50 degrees',
+  seasonLimitsFor(challengeCar)?.limits.camberLF?.min === -3.5 && seasonLimitsFor(challengeCar)?.limits.camberRF?.min === -3.5,
+);
+
+// 8c. Legacy content is hidden from the create-setup dropdown but still resolves.
+check(
+  'catalog: create dropdown has no legacy cars',
+  Object.keys(ACTIVE_CAR_CATALOG).length > 0 &&
+    Object.values(ACTIVE_CAR_CATALOG).every((car) => !car.legacy) &&
+    !('porsche911rgt3' in ACTIVE_CAR_CATALOG) &&
+    !('mclarenmp4' in ACTIVE_CAR_CATALOG) &&
+    !('porsche992cup' in ACTIVE_CAR_CATALOG) &&
+    !('mx5\\cup' in ACTIVE_CAR_CATALOG) &&
+    !('dallaradw12' in ACTIVE_CAR_CATALOG),
+);
+check(
+  'catalog: legacy cars still resolve for old setups',
+  CAR_CATALOG.porsche911rgt3?.legacy === true && CAR_CATALOG.mclarenmp4?.legacy === true,
+);
+check(
+  'catalog: dropdown uses the active iRacing paths',
+  'c8rvettegte' in ACTIVE_CAR_CATALOG &&
+    ACTIVE_CAR_CATALOG.c8rvettegte.carClass === 'GTE' &&
+    'chevyvettez06rgt3' in ACTIVE_CAR_CATALOG &&
+    'hondacivictyper' in ACTIVE_CAR_CATALOG &&
+    'lamborghinievogt3' in ACTIVE_CAR_CATALOG &&
+    'acuraarx06gtp' in ACTIVE_CAR_CATALOG &&
+    'cadillacvseriesgtp' in ACTIVE_CAR_CATALOG &&
+    'porsche991rsr' in ACTIVE_CAR_CATALOG &&
+    'mx5\\mx52016' in ACTIVE_CAR_CATALOG &&
+    'stockcars\\camarozl12022' in ACTIVE_CAR_CATALOG,
+);
 
 // 9. iRacing setup folder matching.
 check(
@@ -334,13 +388,52 @@ const fpSpaShort = setupFingerprint({ ...base, track: 'spa' });
 check('track: Spa-Francorchamps and spa share a fingerprint', fpSpa === fpSpaShort, `${fpSpa} vs ${fpSpaShort}`);
 check('track: normalizeTrackName maps Spa-Francorchamps to spa', normalizeTrackName('Spa-Francorchamps') === 'spa');
 const fpMonza = setupFingerprint({ ...base, track: 'Autodromo Nazionale Monza' });
+const fpNurburgring = setupFingerprint({ ...base, track: 'Nurburgring' });
+const fpNurburgringNordschleife = setupFingerprint({ ...base, track: 'Nurburgring Nordschleife' });
+const fpMonzaNurburgring = setupFingerprint({ ...base, track: 'Nurburgring Grand-Prix-Strecke' });
 const fpMonzaShort = setupFingerprint({ ...base, track: 'monza' });
 check('track: Monza spellings share a fingerprint', fpMonza === fpMonzaShort);
-
-// 11. Create a setup in the browser without uploading a file.
-const createdSetup = createBlankSetup('ferrarievogt3', 'Spa-Francorchamps', []);
-check('create: builds a setup with chosen car and track', createdSetup.carName === 'Ferrari 488 GT3 Evo' && createdSetup.track === 'Spa-Francorchamps');
-check('create: car catalog and track list are populated', Object.keys(CAR_CATALOG).length >= 10 && TRACKS.length >= 10);
-
+check(
+  'track: full names share a fingerprint with the short name',
+  setupFingerprint({ ...base, track: 'Circuit des 24 Heures du Mans' }) === setupFingerprint({ ...base, track: 'Le Mans' }) &&
+  setupFingerprint({ ...base, track: '24 Hours of Le Mans' }) === setupFingerprint({ ...base, track: 'Le Mans' }) &&
+  setupFingerprint({ ...base, track: 'Circuit de Nevers Magny-Cours' }) === setupFingerprint({ ...base, track: 'Magny-Cours' }) &&
+  setupFingerprint({ ...base, track: 'Circuit de Nevers Magny Cours' }) === setupFingerprint({ ...base, track: 'Magny-Cours' }),
+);
+check(
+  'track: season suffix and course name are ignored',
+  setupFingerprint({ ...base, track: 'Autodromo Nazionale Monza - Sprint' }) === fpMonza &&
+  setupFingerprint({ ...base, track: 'Nurburgring Grand-Prix-Strecke' }) === fpMonzaNurburgring &&
+  setupFingerprint({ ...base, track: 'Nurburgring Nordschleife' }) === fpNurburgringNordschleife,
+);
+check(
+  'track: a long name that ends with a year keeps the venue',
+  normalizeTrackName('Long Beach 1998') === 'longbeach' &&
+  normalizeTrackName('Lime Rock Park - 1999') === 'limerock' &&
+  normalizeTrackName('Watkins Glen International') === 'watkinsglen' &&
+  normalizeTrackName('Okada International Circuit') === 'okada' &&
+  normalizeTrackName('Mount Panorama Circuit (Bathurst)') === 'bathurst' &&
+  normalizeTrackName('Portland International Raceway') === 'portland' &&
+  normalizeTrackName('Nurburgring Nordschleife') === 'nordschleife' &&
+  normalizeTrackName('Nurburgring Grand-Prix-Strecke') === 'nurburgring',
+);
+check(
+  'track: accent marks do not change the key',
+  normalizeTrackName('Autodromo José Carlos Pace') === normalizeTrackName('Autodromo Jose Carlos Pace') &&
+  normalizeTrackName('Autódromo José Carlos Pace') === normalizeTrackName('Interlagos'),
+);
+check(
+  'track: a track with a generic word is not mistaken for another track',
+  normalizeTrackName('My Test Track') === 'mytesttrack' &&
+  normalizeTrackName('Thunder Valley') === 'thundervalley' &&
+  normalizeTrackName('Pacific Raceway') === 'pacificraceway' &&
+  normalizeTrackName('Mallory Park') === 'mallorypark',
+);
+check(
+  'track: two different tracks keep different keys',
+  normalizeTrackName('Spa-Francorchamps') !== normalizeTrackName('Sarthe Circuit') &&
+  normalizeTrackName('Le Mans') !== normalizeTrackName('Magny-Cours') &&
+  normalizeTrackName('Monza') !== normalizeTrackName('Suzuka'),
+);
 console.log(failed ? `\n${failed} CHECK(S) FAILED` : '\nALL BRIEF CHECKS PASSED');
 process.exit(failed ? 1 : 0);

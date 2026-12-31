@@ -81,6 +81,7 @@ function AutoDrop() {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [helperState, setHelperState] = useState<HelperState>(supported ? 'offline' : 'checking');
   const [helperInfo, setHelperInfo] = useState<DropHelperInfo | null>(null);
+  const [bulkTrack, setBulkTrack] = useState('');
   const helperOnline = !supported && helperState === 'online';
   const idRef = useRef(0);
 
@@ -120,9 +121,11 @@ function AutoDrop() {
     };
   }, []);
 
+  const sortedTracks = [...TRACKS].sort((a, b) => a.localeCompare(b));
   const pendingCount = rows.filter(isPending).length;
   const savedCount = rows.filter((row) => row.status === 'saved' || row.status === 'replaced').length;
   const warningCount = rows.filter((row) => row.preview.error !== null || row.track.length === 0).length;
+  const needsTrackCount = rows.filter((row) => row.preview.error === null && row.track.length === 0).length;
 
   async function addFiles(files: File[]) {
     if (!files.length) return;
@@ -299,6 +302,23 @@ function AutoDrop() {
     );
   }
 
+  function handleBulkTrackApply() {
+    if (!bulkTrack || needsTrackCount === 0) return;
+    const track = bulkTrack;
+    const count = needsTrackCount;
+    setRows((current) =>
+      current.map((row) => {
+        if (row.preview.error !== null || row.track.length > 0) return row;
+        if (row.status === 'saved' || row.status === 'replaced' || row.status === 'working') return row;
+        return { ...row, track, status: 'ready', result: null };
+      }),
+    );
+    setNotice({
+      tone: 'success',
+      text: `${count} setup${count === 1 ? '' : 's'} set to ${track}.`,
+    });
+  }
+
   function removeRow(id: string) {
     setRows((current) => current.filter((row) => row.id !== id));
   }
@@ -306,6 +326,7 @@ function AutoDrop() {
   function clearRows() {
     if (busy) return;
     setRows([]);
+    setBulkTrack('');
     setNotice(null);
   }
 
@@ -579,6 +600,44 @@ function AutoDrop() {
               </button>
             </div>
 
+            {needsTrackCount > 0 && (
+              <div className="drop-bulk-track">
+                <div className="drop-bulk-copy">
+                  <TriangleAlert size={15} />
+                  <span>
+                    <strong>
+                      {needsTrackCount} setup{needsTrackCount === 1 ? '' : 's'}
+                    </strong>{' '}
+                    {needsTrackCount === 1 ? 'has' : 'have'} no recognized track. Pick one track and set it for all
+                    of them.
+                  </span>
+                </div>
+                <div className="drop-bulk-controls">
+                  <select
+                    aria-label="Track for all setups without a recognized track"
+                    value={bulkTrack}
+                    onChange={(event) => setBulkTrack(event.target.value)}
+                    disabled={busy !== null}
+                  >
+                    <option value="">Choose track…</option>
+                    {sortedTracks.map((track) => (
+                      <option key={track} value={track}>
+                        {track}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    className="drop-btn is-small"
+                    onClick={handleBulkTrackApply}
+                    disabled={!bulkTrack || busy !== null}
+                  >
+                    Set for all {needsTrackCount}
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div className="drop-list">
               {rows.map((row) => {
                 const { preview } = row;
@@ -613,7 +672,7 @@ function AutoDrop() {
                             onChange={(event) => handleTrackChange(row.id, event.target.value)}
                           >
                             <option value="">Choose track…</option>
-                            {TRACKS.map((track) => (
+                            {sortedTracks.map((track) => (
                               <option key={track} value={track}>
                                 {track}
                               </option>

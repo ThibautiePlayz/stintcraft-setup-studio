@@ -11,8 +11,9 @@ import {
   Wrench,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import type { Recommendation } from '../lib/advice';
-import { solveIssue } from '../lib/solver';
+import { normalizeBrief } from '../lib/brief';
+import { analyzePurpose, PURPOSE_PRESETS } from '../lib/purpose';
+import { solveIssue, type SolverRecommendation } from '../lib/solver';
 import type { AdviceFeedbackEntry, SavedSetup, SymptomId } from '../types';
 import { ConfidencePill } from './BalanceVisuals';
 
@@ -40,10 +41,10 @@ function FixCard({
   onApply,
   onOpenBrief,
 }: {
-  rec: Recommendation;
+  rec: SolverRecommendation;
   index: number;
   primary: boolean;
-  onApply: (rec: Recommendation) => void;
+  onApply: (rec: SolverRecommendation) => void;
   onOpenBrief?: () => void;
 }) {
   const balanceMoved = rec.balanceBefore !== rec.balanceAfter;
@@ -84,6 +85,12 @@ function FixCard({
         ))}
       </div>
       <p className="rec-why">{rec.why}</p>
+      {rec.purposeNote && (
+        <div className={`rec-purpose ${rec.purposeTone === 'conflicts' ? 'is-conflict' : ''}`}>
+          {rec.purposeTone === 'conflicts' ? <TriangleAlert size={13} /> : <Check size={13} />}
+          <span>{rec.purposeNote}</span>
+        </div>
+      )}
       <div className="rec-watch">
         <TriangleAlert size={14} />
         <span>
@@ -127,20 +134,28 @@ export function IssueSolver({
   onOpenFullPlan,
   onResetSetup,
   onOpenBrief,
+  onSavePurpose,
 }: {
   idPrefix?: string;
   setup: SavedSetup;
   feedback: AdviceFeedbackEntry[];
   seed?: { id: number; text: string } | null;
-  onApplyRecommendation: (rec: Recommendation) => void;
+  onApplyRecommendation: (rec: SolverRecommendation) => void;
   onOpenFullPlan: (symptoms: SymptomId[]) => void;
   onResetSetup: () => void;
   onOpenBrief?: () => void;
+  onSavePurpose: (purpose: string) => void;
 }) {
+  const savedPurpose = normalizeBrief(setup.brief).purpose;
+  const [purposeDraft, setPurposeDraft] = useState(savedPurpose);
   const [text, setText] = useState(seed?.text ?? '');
   const [submitted, setSubmitted] = useState(seed?.text.trim() ?? '');
   const [appliedNote, setAppliedNote] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+
+  useEffect(() => {
+    setPurposeDraft(savedPurpose);
+  }, [setup.id, savedPurpose]);
 
   useEffect(() => {
     if (!seed?.text) return;
@@ -155,6 +170,13 @@ export function IssueSolver({
     [submitted, setup, feedback],
   );
 
+  const commitPurpose = (value = purposeDraft) => {
+    const clean = value.trim().slice(0, 80);
+    setPurposeDraft(clean);
+    if (clean === savedPurpose) return;
+    onSavePurpose(clean);
+  };
+
   const runIssue = (value: string) => {
     const clean = value.trim();
     if (!clean) return;
@@ -164,7 +186,7 @@ export function IssueSolver({
     setShowAll(false);
   };
 
-  const applyFix = (rec: Recommendation) => {
+  const applyFix = (rec: SolverRecommendation) => {
     onApplyRecommendation(rec);
     setAppliedNote(rec.title);
   };
@@ -174,6 +196,8 @@ export function IssueSolver({
   const applyNoteVisible =
     appliedNote !== null && !recs.some((rec) => rec.title === appliedNote);
   const inputId = `${idPrefix}-issue`;
+  const purposeInputId = `${idPrefix}-purpose`;
+  const activePurposeTags = analyzePurpose(savedPurpose).tags;
 
   return (
     <section className="solver-card" aria-label="Quick Fix">
@@ -193,6 +217,74 @@ export function IssueSolver({
           <Wrench size={15} />
           Auto solver
         </span>
+      </div>
+
+      <div className="solver-purpose">
+        <div className="solver-purpose-head">
+          <label htmlFor={purposeInputId} className="solver-purpose-label">
+            What is this setup for?
+          </label>
+          <span className="solver-purpose-hint">
+            Saved with this setup. Quick Fix uses it to rank and explain every fix.
+          </span>
+        </div>
+        <div className="solver-purpose-row">
+          <input
+            id={purposeInputId}
+            type="text"
+            value={purposeDraft}
+            onChange={(event) => setPurposeDraft(event.target.value)}
+            onBlur={() => commitPurpose()}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                commitPurpose();
+              }
+            }}
+            placeholder="e.g. Enduro, Sprint, Wet, Aggressive, Safe (hybrid wet + dry)"
+            maxLength={80}
+          />
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() => commitPurpose()}
+            disabled={purposeDraft.trim().slice(0, 80) === savedPurpose}
+          >
+            Save purpose
+          </button>
+          {(savedPurpose || purposeDraft.trim()) && (
+            <button
+              type="button"
+              className="text-link"
+              onClick={() => {
+                setPurposeDraft('');
+                commitPurpose('');
+              }}
+            >
+              Clear
+            </button>
+          )}
+        </div>
+        <div className="solver-purpose-presets" aria-label="Setup purpose examples">
+          <span>Quick pick:</span>
+          {PURPOSE_PRESETS.map((preset) => {
+            const presetTags = analyzePurpose(preset.value).tags;
+            const active = presetTags.length > 0 && presetTags.every((tag) => activePurposeTags.includes(tag));
+            return (
+              <button
+                key={preset.value}
+                type="button"
+                className={active ? 'is-active' : ''}
+                onClick={() => {
+                  setPurposeDraft(preset.value);
+                  commitPurpose(preset.value);
+                }}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="solver-input-row">
@@ -252,6 +344,23 @@ export function IssueSolver({
           </div>
 
           <p className="solver-summary">{solution.summary}</p>
+
+          {solution.purpose.raw && (
+            <div className="solver-purpose-result">
+              <div className="solver-purpose-result-head">
+                <span className="solver-heard-label">Purpose kept in mind</span>
+                <strong>{solution.purpose.label}</strong>
+              </div>
+              <p>{solution.purpose.summary}</p>
+              {solution.purpose.focus.length > 0 && (
+                <ul>
+                  {solution.purpose.focus.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
 
           {solution.symptoms.length > 0 && (
             <div className="solver-heard">

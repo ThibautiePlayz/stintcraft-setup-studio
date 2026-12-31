@@ -32,6 +32,7 @@ export function QuickFix({
   onOpenDetails,
   onOpenPrint,
   onOpenBrief,
+  onSavePurpose,
 }: {
   setup: SavedSetup;
   feedback: AdviceFeedbackEntry[];
@@ -42,6 +43,7 @@ export function QuickFix({
   onOpenDetails: () => void;
   onOpenPrint: () => void;
   onOpenBrief: () => void;
+  onSavePurpose: (purpose: string) => void;
 }) {
   return (
     <div className="page quickfix-page">
@@ -78,6 +80,7 @@ export function QuickFix({
         onOpenFullPlan={onOpenFullPlan}
         onResetSetup={onResetSetup}
         onOpenBrief={onOpenBrief}
+        onSavePurpose={onSavePurpose}
       />
 
       <section className="quickfix-steps" aria-label="How Quick Fix works">

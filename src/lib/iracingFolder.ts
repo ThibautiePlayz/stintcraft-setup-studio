@@ -467,8 +467,15 @@ export interface IracingDropResult {
   failed: number;
 }
 
+export interface DropSetupInput {
+  fileName: string;
+  bytes: Uint8Array;
+  relativePath?: string;
+}
+
 export interface DropSetupEntry {
-  file: File;
+  fileName: string;
+  bytes: Uint8Array;
   track: string;
 }
 
@@ -488,12 +495,11 @@ export function trackGuessForDrop(
   return resolved ? { track: resolved, known: true } : { track: fromName, known: false };
 }
 
-/** Read an uploaded .sto file and report its car and guessed track before posting. */
-export async function previewDroppedSetup(file: File): Promise<DropSetupPreview> {
-  const relativePath = (file as File & { webkitRelativePath?: string }).webkitRelativePath;
-  const guess = trackGuessForDrop(file.name, relativePath);
+/** Read uploaded .sto bytes and report the car and guessed track before posting. */
+export async function previewDroppedSetup(input: DropSetupInput): Promise<DropSetupPreview> {
+  const guess = trackGuessForDrop(input.fileName, input.relativePath);
   const base: DropSetupPreview = {
-    fileName: file.name,
+    fileName: input.fileName,
     carPath: '',
     carName: 'Unknown car',
     carClass: '',
@@ -501,11 +507,11 @@ export async function previewDroppedSetup(file: File): Promise<DropSetupPreview>
     trackKnown: guess.known,
     error: null,
   };
-  if (!/\.sto$/i.test(file.name)) {
+  if (!/\.sto$/i.test(input.fileName)) {
     return { ...base, error: 'Not a .sto setup file.' };
   }
   try {
-    const decoded = await decodeSto(new Uint8Array(await file.arrayBuffer()));
+    const decoded = await decodeSto(input.bytes);
     const car = resolveCar(decoded.carPath);
     return { ...base, carPath: decoded.carPath, carName: car.name, carClass: car.carClass };
   } catch (error) {
@@ -566,7 +572,7 @@ export async function postSetupsToIracingFolder(
 
   for (let index = 0; index < entries.length; index += 1) {
     const entry = entries[index];
-    const fileName = entry.file.name;
+    const fileName = entry.fileName;
     const fail = (error: string): IracingDropItem => ({
       fileName,
       carName: '',
@@ -588,7 +594,7 @@ export async function postSetupsToIracingFolder(
         continue;
       }
 
-      const bytes = new Uint8Array(await entry.file.arrayBuffer());
+      const bytes = entry.bytes;
       const decoded = await decodeSto(bytes);
       const car = resolveCar(decoded.carPath);
       const carKey = stoCarPathKey(decoded.carPath);

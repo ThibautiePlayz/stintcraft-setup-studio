@@ -106,6 +106,7 @@ export interface ParamLimit {
 }
 
 export interface SessionBrief {
+  purpose: string;
   season: string;
   bopNote: string;
   weatherNote: string;

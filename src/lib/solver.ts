@@ -1,7 +1,13 @@
 import { isKnownTrack } from '../data/cars';
-import { SYMPTOM_MAP, buildPlan, type PlanResult } from './advice';
+import { SYMPTOM_MAP, buildPlan, type PlanResult, type Recommendation } from './advice';
 import { activeBriefLimits, activeSeasonLimits, briefLimitChipText, normalizeBrief, resolveDownforce } from './brief';
 import { matchDebriefText, type DebriefTextMatch } from './nlp';
+import {
+  analyzePurpose,
+  purposeFitFor,
+  purposeScoreAdjustment,
+  type PurposeProfile,
+} from './purpose';
 import type { AdviceFeedbackEntry, SavedSetup, SymptomId } from '../types';
 
 export interface SolverTip {
@@ -9,24 +15,34 @@ export interface SolverTip {
   detail: string;
 }
 
+export type SolverRecommendation = Recommendation & {
+  purposeNote: string | null;
+  purposeTone: 'supports' | 'conflicts' | null;
+};
+
+export interface SolverPlan extends Omit<PlanResult, 'recommendations'> {
+  recommendations: SolverRecommendation[];
+}
+
 export interface IssueSolution {
   query: string;
   matches: DebriefTextMatch[];
   symptoms: SymptomId[];
   heardLabels: string[];
-  plan: PlanResult;
+  plan: SolverPlan;
   tips: SolverTip[];
   summary: string;
+  purpose: PurposeProfile;
 }
 
 /**
  * Extra advice for issues that are not a single handling symptom.
  * The setup solver still runs first; these tips sit beside it.
  */
-function buildTips(query: string, setup: SavedSetup): SolverTip[] {
+function buildTips(query: string, setup: SavedSetup, purpose: PurposeProfile): SolverTip[] {
   const text = query.toLowerCase();
   const brief = normalizeBrief(setup.brief);
-  const tips: SolverTip[] = [];
+  const tips: SolverTip[] = purpose.tips.map((tip) => ({ ...tip }));
 
   if (!isKnownTrack(setup.track)) {
     tips.push({
@@ -115,6 +131,7 @@ export function solveIssue(
   feedback: AdviceFeedbackEntry[] = [],
 ): IssueSolution {
   const cleanQuery = query.trim();
+  const purpose = analyzePurpose(normalizeBrief(setup.brief).purpose);
   if (!cleanQuery) {
     return {
       query: '',
@@ -124,14 +141,34 @@ export function solveIssue(
       plan: { recommendations: [], conflicts: [], hiddenByApplication: 0, blockedByLimit: 0 },
       tips: [],
       summary: '',
+      purpose,
     };
   }
 
   const textResult = matchDebriefText(cleanQuery);
   const matches = textResult.matches;
   const symptoms = [...new Set(matches.map((match) => match.symptom))];
-  const plan = buildPlan(setup, symptoms, feedback);
-  const tips = buildTips(cleanQuery, setup);
+  const basePlan = buildPlan(setup, symptoms, feedback);
+  const plan: SolverPlan = {
+    ...basePlan,
+    recommendations: basePlan.recommendations
+      .map((rec): SolverRecommendation => {
+        const adjustment = purposeScoreAdjustment(rec.changeDetails, purpose);
+        const fit = purposeFitFor(rec.changeDetails, purpose);
+        return {
+          ...rec,
+          score: rec.score + adjustment,
+          purposeNote: fit?.note ?? null,
+          purposeTone: fit?.tone ?? null,
+        };
+      })
+      .sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        if (a.priority !== b.priority) return a.priority - b.priority;
+        return a.title.localeCompare(b.title);
+      }),
+  };
+  const tips = buildTips(cleanQuery, setup, purpose);
   const heardLabels = symptoms.map((symptom) => SYMPTOM_MAP[symptom].label);
 
   let summary: string;
@@ -155,5 +192,5 @@ export function solveIssue(
       'No automatic change is available. The needed controls may be missing or already at their limit. Reset to baseline or adjust them by hand in Setup Lab.';
   }
 
-  return { query: cleanQuery, matches, symptoms, heardLabels, plan, tips, summary };
+  return { query: cleanQuery, matches, symptoms, heardLabels, plan, tips, summary, purpose };
 }

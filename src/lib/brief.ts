@@ -17,6 +17,7 @@ import {
 import { CURRENT_SEASON, seasonLimitsFor, type SeasonCar } from './seasonLimits';
 
 export const DEFAULT_BRIEF: SessionBrief = {
+  purpose: '',
   season: '',
   bopNote: '',
   weatherNote: '',
@@ -61,6 +62,7 @@ export function normalizeBrief(value: unknown): SessionBrief {
     }
   }
   return {
+    purpose: cleanText(raw.purpose, 80),
     season: cleanText(raw.season, 60),
     bopNote: cleanText(raw.bopNote, 240),
     weatherNote: cleanText(raw.weatherNote, 240),
@@ -283,6 +285,7 @@ export function briefingCsvLines(setup: SavedSetup): string[] {
   const brief = normalizeBrief(setup.brief);
   const downforce = resolveDownforce(brief, setup.track);
   const lines = [
+    `Purpose,${csvSafe(brief.purpose || '—')}`,
     `Downforce need,${csvSafe(`${downforce.label} (${downforce.source === 'auto' ? 'auto from track' : 'set in brief'})`)}`,
     `Season,${csvSafe(brief.season || '—')}`,
     `BOP,${csvSafe(brief.bopNote || '—')}`,

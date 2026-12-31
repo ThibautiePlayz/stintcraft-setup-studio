@@ -3,9 +3,16 @@ import { useState } from 'react';
 import { ACTIVE_CAR_CATALOG, TRACKS } from '../data/cars';
 import { Modal } from './Modal';
 
-const carEntries = Object.entries(ACTIVE_CAR_CATALOG).sort((a, b) =>
-  a[1].name.localeCompare(b[1].name),
-);
+const carGroups = [...new Set(Object.values(ACTIVE_CAR_CATALOG).map((car) => car.carClass))]
+  .sort((a, b) => a.localeCompare(b))
+  .map((carClass) => ({
+    carClass,
+    cars: Object.entries(ACTIVE_CAR_CATALOG)
+      .filter(([, car]) => car.carClass === carClass)
+      .sort((a, b) => a[1].name.localeCompare(b[1].name)),
+  }));
+
+const trackOptions = [...TRACKS].sort((a, b) => a.localeCompare(b));
 
 export function CreateSetupModal({
   open,
@@ -16,8 +23,8 @@ export function CreateSetupModal({
   onClose: () => void;
   onCreate: (carId: string, track: string) => void;
 }) {
-  const [carId, setCarId] = useState(carEntries[0]?.[0] ?? '');
-  const [track, setTrack] = useState(TRACKS[0] ?? '');
+  const [carId, setCarId] = useState(carGroups[0]?.cars[0]?.[0] ?? '');
+  const [track, setTrack] = useState(trackOptions[0] ?? '');
 
   const close = () => {
     onClose();
@@ -34,17 +41,21 @@ export function CreateSetupModal({
       <label className="field">
         <span>Car</span>
         <select value={carId} onChange={(e) => setCarId(e.target.value)}>
-          {carEntries.map(([id, car]) => (
-            <option key={id} value={id}>
-              {car.name} ({car.carClass})
-            </option>
+          {carGroups.map((group) => (
+            <optgroup key={group.carClass} label={group.carClass}>
+              {group.cars.map(([id, car]) => (
+                <option key={id} value={id}>
+                  {car.name}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
       </label>
       <label className="field">
         <span>Track</span>
         <select value={track} onChange={(e) => setTrack(e.target.value)}>
-          {TRACKS.map((name) => (
+          {trackOptions.map((name) => (
             <option key={name} value={name}>
               {name}
             </option>

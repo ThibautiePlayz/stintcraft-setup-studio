@@ -1,3 +1,4 @@
+import { resolveCar, trackFromFileName } from '../src/data/cars';
 import { buildPlan, feedbackStatsFor, summarizeFeedback, carFeedbackKey, ruleInfoBySignature, type Recommendation } from '../src/lib/advice';
 import { computeBalance } from '../src/lib/analysis';
 import { importSetupFolder } from '../src/lib/batchImport';
@@ -289,7 +290,7 @@ check(
 );
 check(
   'folder import: groups by car and track',
-  folderBatch.groups.length === 1 && folderBatch.groups[0].count === 2 && folderBatch.groups[0].track === 'spa',
+  folderBatch.groups.length === 1 && folderBatch.groups[0].count === 2 && folderBatch.groups[0].track === 'Circuit de Spa-Francorchamps',
   JSON.stringify(folderBatch.groups),
 );
 check(
@@ -311,15 +312,36 @@ check(
   'folder import: keeps identical setups for two tracks',
   trackBatch.imported === 2 &&
     trackBatch.duplicates === 0 &&
-    trackBatch.importedSetups[0].track === 'spa' &&
-    trackBatch.importedSetups[1].track === 'monza',
+    trackBatch.importedSetups[0].track === 'Circuit de Spa-Francorchamps' &&
+    trackBatch.importedSetups[1].track === 'Autodromo Nazionale Monza',
   JSON.stringify({ imported: trackBatch.imported, dup: trackBatch.duplicates, tracks: trackBatch.importedSetups.map((setup) => setup.track) }),
 );
 const crossTrackGarage = await importSetupFolder([fileStoAMonza], [existingSto]);
 check(
   'folder import: garage duplicate needs the same track',
-  crossTrackGarage.imported === 1 && crossTrackGarage.duplicates === 0 && crossTrackGarage.importedSetups[0].track === 'monza',
+  crossTrackGarage.imported === 1 && crossTrackGarage.duplicates === 0 && crossTrackGarage.importedSetups[0].track === 'Autodromo Nazionale Monza',
   JSON.stringify({ imported: crossTrackGarage.imported, dup: crossTrackGarage.duplicates }),
+);
+check(
+  'import: recognizes the track from a single setup file name',
+  trackFromFileName('spa-qual.sto') === 'Circuit de Spa-Francorchamps' &&
+    trackFromFileName('Autodromo Nazionale Monza 2026 S1.sto') === 'Autodromo Nazionale Monza' &&
+    trackFromFileName('nurburgring_nordschleife.sto') === 'Nurburgring Nordschleife' &&
+    trackFromFileName('my test track.sto') === 'my test track',
+  [
+    trackFromFileName('spa-qual.sto'),
+    trackFromFileName('Autodromo Nazionale Monza 2026 S1.sto'),
+    trackFromFileName('nurburgring_nordschleife.sto'),
+    trackFromFileName('my test track.sto'),
+  ].join(' | '),
+);
+check(
+  'import: recognizes the active car paths from a .sto file',
+  resolveCar('cars\\amvalkyriegtp').name === 'Aston Martin Valkyrie AMR-LMH' &&
+    resolveCar('cars\\bmwm2g87').carClass === 'Cup' &&
+    resolveCar('cars\\caterham\\caterham420r').name === 'Caterham 420R' &&
+    resolveCar('cars\\caterham\\caterhamacademy').name === 'Caterham Academy' &&
+    resolveCar('cars\\lamborghinitemerariogt3').carClass === 'GT3',
 );
 
 // --- trust preflight ---

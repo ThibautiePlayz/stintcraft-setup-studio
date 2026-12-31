@@ -33,7 +33,10 @@ type RowStatus = 'ready' | 'working' | 'saved' | 'replaced' | 'failed';
 
 interface DropRow {
   id: string;
-  file: File;
+  fileName: string;
+  fileSize: number;
+  relativePath: string;
+  bytes: Uint8Array;
   preview: DropSetupPreview;
   track: string;
   status: RowStatus;
@@ -105,27 +108,44 @@ function AutoDrop() {
     setBusy('read');
     setNotice(null);
     try {
-      const previews = await Promise.all(
-        stoFiles.map(async (file) => ({ file, preview: await previewDroppedSetup(file) })),
-      );
+      const loaded: Array<{
+        fileName: string;
+        fileSize: number;
+        relativePath: string;
+        bytes: Uint8Array;
+        preview: DropSetupPreview;
+      }> = [];
+      let readFailures = 0;
+      for (const file of stoFiles) {
+        try {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          const relativePath = relativePathOf(file);
+          const preview = await previewDroppedSetup({ fileName: file.name, bytes, relativePath });
+          loaded.push({ fileName: file.name, fileSize: file.size, relativePath, bytes, preview });
+        } catch {
+          readFailures += 1;
+        }
+      }
       let added = 0;
       setRows((current) => {
         const next = [...current];
-        for (const { file, preview } of previews) {
-          const relative = relativePathOf(file);
+        for (const item of loaded) {
           const duplicate = next.some(
             (row) =>
-              row.file.name === file.name &&
-              row.file.size === file.size &&
-              relativePathOf(row.file) === relative,
+              row.fileName === item.fileName &&
+              row.fileSize === item.fileSize &&
+              row.relativePath === item.relativePath,
           );
           if (duplicate) continue;
           idRef.current += 1;
           next.push({
             id: `drop-${idRef.current}`,
-            file,
-            preview,
-            track: preview.trackKnown ? preview.track : '',
+            fileName: item.fileName,
+            fileSize: item.fileSize,
+            relativePath: item.relativePath,
+            bytes: item.bytes,
+            preview: item.preview,
+            track: item.preview.trackKnown ? item.preview.track : '',
             status: 'ready',
             result: null,
           });
@@ -136,9 +156,17 @@ function AutoDrop() {
       const skipped = files.length - stoFiles.length;
       const parts = [`${added} setup file${added === 1 ? '' : 's'} added`];
       if (skipped > 0) parts.push(`${skipped} non-.sto file${skipped === 1 ? '' : 's'} skipped`);
-      const duplicates = stoFiles.length - added;
+      const duplicates = stoFiles.length - added - readFailures;
       if (duplicates > 0) parts.push(`${duplicates} duplicate${duplicates === 1 ? '' : 's'} skipped`);
-      setNotice({ tone: skipped > 0 || duplicates > 0 ? 'warn' : 'success', text: `${parts.join(' · ')}.` });
+      if (readFailures > 0) {
+        parts.push(
+          `${readFailures} file${readFailures === 1 ? '' : 's'} could not be read (copy ${readFailures === 1 ? 'it' : 'them'} to your computer and try again)`,
+        );
+      }
+      setNotice({
+        tone: skipped > 0 || duplicates > 0 || readFailures > 0 ? 'warn' : 'success',
+        text: `${parts.join(' · ')}.`,
+      });
     } finally {
       setBusy(null);
     }
@@ -189,7 +217,7 @@ function AutoDrop() {
     );
     try {
       const result = await postSetupsToIracingFolder(
-        pending.map((row) => ({ file: row.file, track: row.track })),
+        pending.map((row) => ({ fileName: row.fileName, bytes: row.bytes, track: row.track })),
         (done, total) => setProgress({ done, total }),
       );
       setFolderName(result.rootName);
@@ -431,7 +459,7 @@ function AutoDrop() {
                         <FileCog size={18} />
                       </span>
                       <div>
-                        <strong title={row.file.name}>{row.file.name}</strong>
+                        <strong title={row.fileName}>{row.fileName}</strong>
                         <small>
                           {preview.error
                             ? 'Not a readable setup'
@@ -446,7 +474,7 @@ function AutoDrop() {
                       ) : (
                         <>
                           <select
-                            aria-label={`Track for ${row.file.name}`}
+                            aria-label={`Track for ${row.fileName}`}
                             value={row.track}
                             disabled={locked}
                             onChange={(event) => handleTrackChange(row.id, event.target.value)}
@@ -503,7 +531,7 @@ function AutoDrop() {
                     <button
                       type="button"
                       className="drop-remove"
-                      aria-label={`Remove ${row.file.name}`}
+                      aria-label={`Remove ${row.fileName}`}
                       onClick={() => removeRow(row.id)}
                       disabled={busy !== null || row.status === 'working'}
                     >

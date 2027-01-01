@@ -1,5 +1,6 @@
 import { CAR_CATALOG, baseNameFromFile, resolveCar, setupSlug, trackFromFileName } from '../data/cars';
 import { cloneTempReadings, createSampleSetups, emptyTempReadings, isRetiredSampleSetup } from '../data/samples';
+import { createLmuTemplateSetups } from '../data/lmuSamples';
 import { isLmu } from './game';
 import { adaptSvmTemplate, buildSvm, parseSvm } from './svm';
 import {
@@ -387,10 +388,10 @@ export function createBlankSetup(
   const now = Date.now();
   // Build a full baseline from the bundled sample setup so every mapped control
   // starts with a real value and the Setup Lab sliders are enabled.
-  const samples = createSampleSetups();
+  const templates = isLmu() ? createLmuTemplateSetups() : createSampleSetups();
   const template = isLmu()
-    ? samples.find((sample) => sample.carClass === carClass) ?? samples[0]
-    : samples[0];
+    ? templates.find((sample) => sample.carClass === carClass) ?? templates[0]
+    : templates[0];
   const rawFields = template ? cloneRaw(template.rawFields) : [];
   const referenceRawFields = template ? cloneRaw(template.rawFields) : [];
   const stoMeta = {

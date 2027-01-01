@@ -17,7 +17,8 @@ import {
 import { StrictMode, useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { TRACKS } from './data/cars';
-import { isLmu } from './lib/game';
+import { GameSwitchButton } from './components/GameSwitchButton';
+import { activeGame, studioPageHref, switchActiveGame, type GameId } from './lib/game';
 import {
   connectLmuFolder,
   postSetupsToLmuFolder,
@@ -39,6 +40,7 @@ import {
   type DropSetupPreview,
   type IracingDropItem,
 } from './lib/iracingFolder';
+import './game-switch.css';
 import './drop.css';
 
 type BusyKind = 'connect' | 'read' | 'post' | null;
@@ -78,8 +80,14 @@ function isPending(row: DropRow): boolean {
   return isReady(row) && row.status !== 'saved' && row.status !== 'replaced';
 }
 
-function AutoDrop() {
-  const lmu = isLmu();
+function AutoDrop({
+  game,
+  onSwitchGame,
+}: {
+  game: GameId;
+  onSwitchGame: (game: GameId) => void;
+}) {
+  const lmu = game === 'lmu';
   const ext = lmu ? '.svm' : '.sto';
   const sim = lmu ? 'Le Mans Ultimate' : 'iRacing';
   const supported = lmu ? supportsLmuFolder() : supportsIracingFolder();
@@ -356,22 +364,25 @@ function AutoDrop() {
   return (
     <div className="drop-shell">
       <header className="drop-top">
-        <a className="drop-brand" href={lmu ? './lmu.html' : './'} aria-label="Back to Stintcraft Setup Studio">
+        <a className="drop-brand" href={studioPageHref()} aria-label="Back to Stintcraft Setup Studio">
           <span className="drop-brand-mark">S</span>
           <span className="drop-brand-text">
             <strong>STINTCRAFT</strong>
             <small>Auto Drop</small>
           </span>
         </a>
-        <a className="drop-back" href={lmu ? './lmu.html' : './'}>
-          <ArrowLeft size={16} />
-          Back to Setup Studio
-        </a>
+        <div className="drop-top-actions">
+          <a className="drop-back" href={studioPageHref()}>
+            <ArrowLeft size={16} />
+            Back to Setup Studio
+          </a>
+          <GameSwitchButton game={game} onSwitch={onSwitchGame} />
+        </div>
       </header>
 
       <main className="drop-wrap">
         <section className="drop-hero">
-          <span className="drop-kicker">SEPARATE TOOL · {lmu ? 'LE MANS ULTIMATE SETUPS' : 'iRACING SETUPS'}</span>
+          <span className="drop-kicker">AUTO DROP · {lmu ? 'LE MANS ULTIMATE SETUPS' : 'iRACING SETUPS'}</span>
           <h1>Auto Drop</h1>
           <p>
             {lmu ? (
@@ -817,8 +828,28 @@ function AutoDrop() {
   );
 }
 
+function DropRoot() {
+  const [game, setGame] = useState<GameId>(() => activeGame());
+
+  useEffect(() => {
+    document.title = game === 'lmu' ? 'Stintcraft — LMU Auto Drop' : 'Stintcraft — Auto Drop';
+  }, [game]);
+
+  return (
+    <AutoDrop
+      key={game}
+      game={game}
+      onSwitchGame={(next) => {
+        if (next === game) return;
+        switchActiveGame(next);
+        setGame(next);
+      }}
+    />
+  );
+}
+
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
-    <AutoDrop />
+    <DropRoot />
   </StrictMode>,
 );

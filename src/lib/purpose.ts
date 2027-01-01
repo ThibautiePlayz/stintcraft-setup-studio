@@ -74,7 +74,7 @@ const TAG_META: Record<PurposeTag, { label: string; summary: string; focus: stri
       {
         title: 'Qualifying tyres and warm-up',
         detail:
-          'Qualifying grip depends on the tyre window. Use a warm-up lap and check hot pressures and temperatures before the flying lap. Adjust pressures 0.2 psi at a time and avoid locking a front wheel on the out-lap. If the car is nervous after one lap, keep a small safety margin for the braking zones.',
+          'Qualifying grip depends on the tyre window. Use a warm-up lap and check hot pressures and temperatures before the flying lap. Adjust pressures in small steps (about 0.2 psi or 2 kPa) and avoid locking a front wheel on the out-lap. If the car is nervous after one lap, keep a small safety margin for the braking zones.',
       },
     ],
   },
@@ -141,7 +141,7 @@ const TAG_META: Record<PurposeTag, { label: string; summary: string; focus: stri
       {
         title: 'Wet tyre pressures',
         detail:
-          'Wet tyres heat differently. Start cold pressures slightly low, then check hot pressures and tyre temperatures after 3–5 wet laps. Adjust 0.2 psi at a time and check for aquaplaning.',
+          'Wet tyres heat differently. Start cold pressures slightly low, then check hot pressures and tyre temperatures after 3–5 wet laps. Adjust in small steps (about 0.2 psi or 2 kPa) and check for aquaplaning.',
       },
     ],
   },

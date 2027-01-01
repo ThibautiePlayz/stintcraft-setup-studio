@@ -18,6 +18,7 @@ import {
 } from '../lib/brief';
 import { isKnownTrack } from '../data/cars';
 import { CURRENT_SEASON, seasonLimitsFor } from '../lib/seasonLimits';
+import { isLmu } from '../lib/game';
 import { describeConditions } from '../lib/conditions';
 import {
   PARAM_META,
@@ -349,6 +350,7 @@ export function BriefModal({
               <p>
                 Leave a box empty for no limit. Saving the brief moves current setup values inside the limits.
                 Quick Fix and Setup Lab never set a value below the minimum or above the maximum.
+                {isLmu() && ' LMU wing, ride height and setting units follow the .svm file. BoP wing angles are converted to wing setting limits.'}
               </p>
               {(() => {
                 const season = seasonLimitsFor(setup);
@@ -359,8 +361,10 @@ export function BriefModal({
                     <b>
                       Built in for {season.carClass} · {season.season}:
                     </b>{' '}
-                    {chips.map((item) => briefLimitChipText(item)).join('; ')}. These apply to every setup, including
-                    imported setups. The boxes below add tighter limits.
+                    {chips.length
+                      ? `${chips.map((item) => briefLimitChipText(item)).join('; ')}.`
+                      : 'No setup slider limits. See the BoP note above.'}{' '}
+                    These apply to every setup, including imported setups. The boxes below add tighter limits.
                   </p>
                 );
               })()}

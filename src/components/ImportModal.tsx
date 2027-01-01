@@ -1,6 +1,7 @@
 import { Check, FileUp, FolderOpen, LoaderCircle, ShieldCheck, TriangleAlert, Upload } from 'lucide-react';
 import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import type { BatchImportResult } from '../lib/batchImport';
+import { isLmu } from '../lib/game';
 import { Modal } from './Modal';
 
 function plural(count: number, singular: string): string {
@@ -18,6 +19,9 @@ export function ImportModal({
   onImport: (file: File) => Promise<{ ok: boolean; error?: string; message?: string }>;
   onImportMany: (files: File[], onProgress?: (done: number, total: number) => void) => Promise<BatchImportResult>;
 }) {
+  const lmu = isLmu();
+  const ext = lmu ? '.svm' : '.sto';
+  const sim = lmu ? 'Le Mans Ultimate' : 'iRacing';
   const [dragOver, setDragOver] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -62,7 +66,7 @@ export function ImportModal({
         if (total > 0) setBusy(`Reading file ${Math.min(done, total)} of ${total}…`);
       });
       if (result.imported === 0 && result.duplicates === 0 && result.failed === 0) {
-        setError('No .sto setup files were found in that selection.');
+        setError(`No ${ext} setup files were found in that selection.`);
       } else {
         setReport(result);
         setDragOver(false);
@@ -105,12 +109,12 @@ export function ImportModal({
       open={open}
       onClose={close}
       title="Import setups"
-      subtitle="Open an iRacing setup file, a whole setups folder, a Stintcraft garage packet or a backup. Everything stays in this browser."
+      subtitle={`Open a ${sim} setup file, a whole setups folder, a Stintcraft garage packet or a backup. Everything stays in this browser.`}
     >
       <input
         ref={inputRef}
         type="file"
-        accept=".sto,.json,.pitwall,.stintcraft,application/octet-stream,application/json"
+        accept={lmu ? '.svm,.json,.pitwall,.stintcraft,application/json' : '.sto,.json,.pitwall,.stintcraft,application/octet-stream,application/json'}
         className="sr-only"
         aria-label="Import a single setup file"
         onChange={(event) => void handleFile(event.target.files?.[0])}
@@ -131,7 +135,7 @@ export function ImportModal({
           {busy ? <LoaderCircle size={26} className="spin" /> : dragOver ? <FileUp size={26} /> : <Upload size={26} />}
         </span>
         <strong>{busy ?? (dragOver ? 'Drop the file here' : 'Drop a setup here, or click to choose')}</strong>
-        <span className="dropzone-sub">iRacing .sto (v3), Stintcraft .stintcraft packet or .json backup</span>
+        <span className="dropzone-sub">{lmu ? 'Le Mans Ultimate .svm' : 'iRacing .sto (v3)'}, Stintcraft .stintcraft packet or .json backup</span>
       </button>
 
       {error && (
@@ -148,7 +152,7 @@ export function ImportModal({
           <div>
             <strong>Import a whole setups folder</strong>
             <p>
-              Choose an iRacing setups folder or several .sto files at once. New setups are grouped by car and track.
+              Choose {lmu ? 'your Le Mans Ultimate UserData/player/Settings folder' : 'an iRacing setups folder'} or several {ext} files at once. New setups are grouped by car and track.
               Duplicates with the same car, track and values are skipped.
             </p>
           </div>
@@ -170,16 +174,16 @@ export function ImportModal({
             disabled={!!busy}
           >
             <Upload size={14} />
-            Choose .sto files
+            Choose {ext} files
           </button>
         </div>
         <input
           ref={filesRef}
           type="file"
           multiple
-          accept=".sto,application/octet-stream"
+          accept={lmu ? '.svm' : '.sto,application/octet-stream'}
           className="sr-only"
-          aria-label="Choose multiple .sto setup files"
+          aria-label={`Choose multiple ${ext} setup files`}
           onChange={handleBatchInput}
         />
         <input
@@ -268,7 +272,7 @@ export function ImportModal({
               {report.skipped > 0 && (
                 <p>
                   {plural(report.skipped, 'file')} skipped because {report.skipped === 1 ? 'it is' : 'they are'} not a
-                  .sto setup.
+                  {ext} setup.
                 </p>
               )}
             </div>
@@ -281,10 +285,10 @@ export function ImportModal({
 
       <div className="import-notes">
         <div className="import-note">
-          <span className="import-note-tag">.STO</span>
+          <span className="import-note-tag">{lmu ? '.SVM' : '.STO'}</span>
           <div>
-            <strong>iRacing setup file</strong>
-            <p>Decodes values, baseline notes and every raw file field so the setup can be edited and exported again. Folder import reads .sto files only.</p>
+            <strong>{sim} setup file</strong>
+            <p>Reads values, display notes and every raw file field so the setup can be edited and exported again. Folder import reads {ext} files only.</p>
           </div>
         </div>
         <div className="import-note">

@@ -137,7 +137,7 @@ export function isGt3Car(car?: SeasonCar | null): boolean {
     if (carClass !== 'CUSTOM') return false;
   }
   const text = carTextOf(car);
-  return /\bGT3\b/i.test(text) && !/\b(GT2|GTE|GT4|GT3|GTP|LMP2|LMP3)\b/i.test(text);
+  return /\bGT3\b/i.test(text) && !/\b(GT2|GTE|GT4|GTP|LMP2|LMP3)\b/i.test(text);
 }
 
 export function isTcrCar(car?: SeasonCar | null): boolean {

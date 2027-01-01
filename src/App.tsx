@@ -18,7 +18,9 @@ import { computeBalance, type BalanceResult } from './lib/analysis';
 import { applyRecommendation, carFeedbackKey, type Recommendation } from './lib/advice';
 import { importSetupFolder, type BatchImportResult } from './lib/batchImport';
 import { createForecastCheckRecord, tuneForecastFromCheck } from './lib/forecastCheck';
-import { IracingFolderError, saveSetupToIracingFolder } from './lib/iracingFolder';
+import { saveSetupToIracingFolder } from './lib/iracingFolder';
+import { saveSetupToLmuFolder } from './lib/lmuFolder';
+import { GAME_TEXT, isLmu } from './lib/game';
 import {
   buildGarageBackup,
   connectedBackupFolder,
@@ -816,17 +818,29 @@ export default function App() {
         const base = exportBaseName(activeSetup);
         if (kind === 'sto') {
           const bytes = await buildStoExport(activeSetup);
+          const ext = GAME_TEXT.setupExt;
           downloadBlob(
-            `${base}.sto`,
+            `${base}${ext}`,
             new Blob([bytes as unknown as BlobPart], { type: 'application/octet-stream' }),
           );
-          showToast('Exported iRacing .sto setup', { tone: 'success' });
-        } else if (kind === 'iracing') {
-          const result = await saveSetupToIracingFolder(activeSetup);
           showToast(
-            `Saved to iRacing setups: ${result.relativePath}${result.replaced ? ' (replaced old file)' : ''}`,
+            isLmu() ? 'Exported Le Mans Ultimate .svm setup' : 'Exported iRacing .sto setup',
             { tone: 'success' },
           );
+        } else if (kind === 'iracing') {
+          if (isLmu()) {
+            const result = await saveSetupToLmuFolder(activeSetup);
+            showToast(
+              `Saved to LMU Settings: ${result.relativePath}${result.replaced ? ' (replaced old file)' : ''}`,
+              { tone: 'success' },
+            );
+          } else {
+            const result = await saveSetupToIracingFolder(activeSetup);
+            showToast(
+              `Saved to iRacing setups: ${result.relativePath}${result.replaced ? ' (replaced old file)' : ''}`,
+              { tone: 'success' },
+            );
+          }
         } else if (kind === 'json') {
           downloadBlob(
             `${base}.stintcraft.json`,
@@ -850,7 +864,7 @@ export default function App() {
           );
         }
       } catch (error) {
-        if (error instanceof IracingFolderError && error.code === 'cancelled') return;
+        if ((error as { code?: string })?.code === 'cancelled') return;
         showToast(error instanceof Error ? error.message : 'The export failed.', { tone: 'error' });
       }
     },
@@ -1106,7 +1120,7 @@ export default function App() {
           )}
 
           <footer className="app-footer">
-            <span>Stintcraft is an independent setup tool. It is not affiliated with iRacing.</span>
+            <span>Stintcraft is an independent setup tool. It is not affiliated with {GAME_TEXT.simName}.</span>
             <span>Balance forecasts come from static setup values and optional telemetry hints, not live lap simulation. Test every change on track.</span>
           </footer>
         </main>

@@ -482,7 +482,7 @@ const rules: RuleDef[] = [
     title: 'Reduce rear toe-in by 0.04°',
     why: 'Less rear toe-in frees the rear to rotate on throttle.',
     watch: 'The rear may feel less planted under braking.',
-    changes: [{ key: 'toeRear', delta: 0.04 }],
+    changes: [{ key: 'toeRear', delta: -0.04 }],
   },
   {
     id: 'exit-rear-spring-stiff',

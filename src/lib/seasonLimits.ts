@@ -11,6 +11,17 @@ export interface SeasonCarBoPChange {
 /**
  * Current iRacing season and the BoP changes listed in the official release
  * notes. Update this file when iRacing starts a new season.
+ *
+ * Sources (checked 2026-12-31):
+ * - 2027 Season 1 Initial Release Notes (2026-12-08), BoP changes per car:
+ *   https://support.iracing.com/support/solutions/articles/31000180089-2027-season-1-initial-release-notes-2026-12-08-01-
+ * - GT3 minimum cold tyre pressure 24 psi and Touring Car camber range
+ *   -2.50 to -4.00: 2022 Season 2 Release Notes (2022-03-08), no later change found:
+ *   https://support.iracing.com/support/solutions/articles/31000164646-2022-season-2-release-notes-2022-03-08-01-
+ * - Ferrari 296 Challenge front camber limit -3.5: 2025 Season 3 Patch 1
+ *   (2025-06-12):
+ *   https://support.iracing.com/support/solutions/articles/31000176611-2025-season-3-patch-1-release-notes-2025-06-12-02-
+ * - BMW M4 G82 GT4 brake bias range 45-65%: 2027 Season 1 Initial Release Notes.
  */
 const IRACING_SEASON = {
   id: '2027-s1',
@@ -20,10 +31,16 @@ const IRACING_SEASON = {
   sourceUrl:
     'https://support.iracing.com/support/solutions/articles/31000180089-2027-season-1-initial-release-notes-2026-12-08-01-',
   bopChanges: [
-    { car: 'Aston Martin Vantage GT4', note: 'Slightly increased aerodynamic downforce, tuned fuel economy, and reduced base mass by 10 kg.' },
+    {
+      car: 'Aston Martin Vantage GT4',
+      note: 'Slightly increased aerodynamic downforce, tuned fuel economy, and reduced base mass by 10 kg.',
+    },
     { car: 'BMW M4 G82 GT4', note: 'Tuned fuel economy.' },
     { car: 'Ford Mustang GT4', note: 'Tuned fuel economy.' },
-    { car: 'McLaren 570S GT4', note: 'Slightly increased aerodynamic downforce, slightly reduced mass, tuned fuel economy.' },
+    {
+      car: 'McLaren 570S GT4',
+      note: 'Slightly increased aerodynamic downforce, slightly reduced mass, tuned fuel economy.',
+    },
     { car: 'Mercedes-AMG GT4', note: 'Tuned fuel economy.' },
     { car: 'Porsche 718 Cayman GT4 Clubsport MR', note: 'Tuned fuel economy.' },
     { car: 'Audi R8 LMS EVO II GT3', note: 'Fuel economy efficiency reduced by 2%.' },
@@ -35,6 +52,7 @@ const IRACING_SEASON = {
 /**
  * LMU Balance of Performance V1.5.0.2 (15 December 2026), checked 2027-01-01.
  * Source PDF: https://lemansultimate.com/wp-content/uploads/2026/12/LMU_BOP_1.5.0.2_Marked-up.pdf
+ * Guide: https://guide.lemansultimate.com/hc/en-gb/articles/18781881601423-Balance-of-Performance-V1-5-0-2-December-2026
  */
 const LMU_SEASON = {
   id: 'lmu-bop-1.5.0.2',
@@ -64,6 +82,10 @@ export interface SeasonLimits {
   limits: Partial<Record<ParamKey, ParamLimit>>;
 }
 
+/**
+ * iRacing GT3 minimum cold tyre pressure. Raised to 24 psi in 2022 Season 2
+ * and unchanged in the 2023-2027 release notes.
+ */
 const GT3_LIMITS: Partial<Record<ParamKey, ParamLimit>> = {
   tirePsiLF: { min: 24, max: null },
   tirePsiRF: { min: 24, max: null },
@@ -71,6 +93,7 @@ const GT3_LIMITS: Partial<Record<ParamKey, ParamLimit>> = {
   tirePsiRR: { min: 24, max: null },
 };
 
+/** iRacing Touring Car class camber window, -2.50 to -4.00 degrees. */
 const TCR_LIMITS: Partial<Record<ParamKey, ParamLimit>> = {
   camberLF: { min: -4, max: -2.5 },
   camberRF: { min: -4, max: -2.5 },
@@ -78,11 +101,13 @@ const TCR_LIMITS: Partial<Record<ParamKey, ParamLimit>> = {
   camberRR: { min: -4, max: -2.5 },
 };
 
+/** Ferrari 296 Challenge front camber limit, increased to -3.5 degrees in 2025 S3 Patch 1. */
 const FERRARI_296_CHALLENGE_LIMITS: Partial<Record<ParamKey, ParamLimit>> = {
   camberLF: { min: -3.5, max: null },
   camberRF: { min: -3.5, max: null },
 };
 
+/** BMW M4 G82 GT4 brake bias range, 45-65%, set in 2027 Season 1. */
 const BMW_M4_G82_GT4_LIMITS: Partial<Record<ParamKey, ParamLimit>> = {
   brakeBias: { min: 45, max: 65 },
 };
@@ -112,7 +137,7 @@ export function isGt3Car(car?: SeasonCar | null): boolean {
     if (carClass !== 'CUSTOM') return false;
   }
   const text = carTextOf(car);
-  return /\bGT3\b/i.test(text) && !/\b(GT2|GTE|GT4|GTP|LMP2|LMP3)\b/i.test(text);
+  return /\bGT3\b/i.test(text) && !/\b(GT2|GTE|GT4|GT3|GTP|LMP2|LMP3)\b/i.test(text);
 }
 
 export function isTcrCar(car?: SeasonCar | null): boolean {
@@ -184,6 +209,7 @@ function lmuSeasonLimits(car?: SeasonCar | null): SeasonLimits | null {
   if (!bop) return null;
   const info = resolveLmuCar(car.carId ?? car.carName ?? '');
   const carId = info ? Object.keys(LMU_CAR_CATALOG_IDS).find((id) => LMU_CAR_CATALOG_IDS[id] === info.bopId) : undefined;
+  // carId in a saved setup is the catalog id, so prefer it first.
   const directId = car.carId && (bop.gt3[car.carId] || bop.hypercar[car.carId]) ? car.carId : carId;
   const season = LMU_SEASON.label;
 
@@ -214,6 +240,7 @@ function lmuSeasonLimits(car?: SeasonCar | null): SeasonLimits | null {
   return null;
 }
 
+/** Map a catalog id to its BoP row name for reverse lookup. */
 const LMU_CAR_CATALOG_IDS: Record<string, string | undefined> = {
   lmu_aston_vantage_lmgt3: 'Aston Martin Vantage AMR LMGT3',
   lmu_bmw_m4_lmgt3: 'BMW M4 LMGT3',

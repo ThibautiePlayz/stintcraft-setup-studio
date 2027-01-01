@@ -36,8 +36,7 @@ export function getPreflightChecks(setup: SavedSetup): PreflightCheck[] {
       id: 'file-data',
       severity: 'error',
       title: `No ${ext} file data`,
-      detail: `This setup has no raw ${extUpper} fields. It can only be exported as a Stintcraft backup or CSV sheet.
-`,
+      detail: `This setup has no raw ${extUpper} fields. It can only be exported as a Stintcraft backup or CSV sheet.`,
     });
   } else {
     checks.push({

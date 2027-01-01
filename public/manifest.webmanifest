@@ -1,7 +1,7 @@
 {
-  "name": "Stintcraft — iRacing Setup Studio",
+  "name": "Stintcraft — Setup Studio",
   "short_name": "Stintcraft",
-  "description": "Shape, solve and compare iRacing setups. Type a problem and get a fix. Works offline.",
+  "description": "Shape, solve and compare iRacing and Le Mans Ultimate setups. Type a problem and get a fix. Works offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -3,6 +3,7 @@ import type { PreviewCheckSummary } from './PreflightTypes';
 import type { PreflightCheck } from '../lib/trust';
 import { Modal } from './Modal';
 import { CheckRow } from './ForecastModal';
+import { GAME_TEXT, isLmu } from '../lib/game';
 
 export function PreflightModal({
   open,
@@ -19,12 +20,14 @@ export function PreflightModal({
   onCancel: () => void;
   onExport: () => void;
 }) {
+  const ext = GAME_TEXT.setupExt;
+  const sim = GAME_TEXT.simName;
   return (
     <Modal
       open={open}
       onClose={onCancel}
       title="Check before export"
-      subtitle={`Review the checks for “${setupName}” before writing the iRacing .sto file.`}
+      subtitle={`Review the checks for “${setupName}” before writing the ${sim} ${ext} file.`}
       size="lg"
     >
       <div className={`preflight-banner ${summary.errors ? 'is-error' : 'is-warn'}`}>
@@ -40,7 +43,7 @@ export function PreflightModal({
           <p>
             {summary.errors
               ? 'Fix the values below in Setup Lab, or export a Stintcraft backup or CSV sheet instead.'
-              : 'You can still export. Check these points in the iRacing garage before you load the setup on track.'}
+              : `You can still export. Check these points in the ${GAME_TEXT.garageName} before you load the setup on track.`}
           </p>
         </div>
       </div>
@@ -60,7 +63,7 @@ export function PreflightModal({
             Cancel
           </button>
           <button type="button" className="btn btn-ink" onClick={onExport} disabled={summary.blocking}>
-            {summary.blocking ? 'Fix errors first' : 'Export .sto anyway'}
+            {summary.blocking ? 'Fix errors first' : `Export ${isLmu() ? '.svm' : '.sto'} anyway`}
           </button>
         </div>
       </div>

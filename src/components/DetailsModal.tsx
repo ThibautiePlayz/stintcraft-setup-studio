@@ -5,8 +5,6 @@ import { inferDownforce } from '../lib/brief';
 import type { SavedSetup } from '../types';
 import { Modal } from './Modal';
 
-const trackOptions = [...TRACKS].sort((a, b) => a.localeCompare(b));
-
 interface MetaDraft {
   name: string;
   carName: string;
@@ -34,6 +32,7 @@ export function SetupDetailsModal({
   onDelete: () => void;
 }) {
   const tagsText = setup.tags.join(', ');
+  const trackOptions = [...TRACKS].sort((a, b) => a.localeCompare(b));
   const normalizedTrack = resolveTrack(setup.track) ?? setup.track;
   const [draft, setDraft] = useState<MetaDraft>({
     name: setup.name,
@@ -85,7 +84,9 @@ export function SetupDetailsModal({
       ? 'Sample setup'
       : setup.source.kind === 'sto'
         ? 'Imported iRacing file'
-        : 'Stintcraft backup';
+        : setup.source.kind === 'svm'
+          ? 'Imported Le Mans Ultimate file'
+          : 'Stintcraft backup';
 
   return (
     <Modal
@@ -183,7 +184,11 @@ export function SetupDetailsModal({
               {[
                 setup.source.fileName,
                 setup.source.credit,
-                setup.stoMeta ? `${setup.stoMeta.carPath} · content v${setup.stoMeta.contentVersion}` : null,
+                setup.svmMeta
+                  ? setup.svmMeta.vehicleClass
+                  : setup.stoMeta
+                    ? `${setup.stoMeta.carPath} · content v${setup.stoMeta.contentVersion}`
+                    : null,
               ]
                 .filter(Boolean)
                 .join(' · ')}
@@ -203,8 +208,7 @@ export function SetupDetailsModal({
               Duplicate
             </button>
             <button
-              type="button"
-              className="btn btn-danger-ghost btn-sm"
+              type="button" className="btn btn-danger-ghost btn-sm"
               onClick={() => {
                 if (!canDelete) return;
                 onDelete();

@@ -11,6 +11,8 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import type { SavedSetup } from '../types';
 import { supportsIracingFolder } from '../lib/iracingFolder';
+import { supportsLmuFolder } from '../lib/lmuFolder';
+import { isLmu } from '../lib/game';
 
 export type ExportKind = 'sto' | 'iracing' | 'json' | 'csv' | 'packet';
 
@@ -25,6 +27,9 @@ export function ExportMenu({
 }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const lmu = isLmu();
+  const hasFileData = lmu ? Boolean(setup.svmMeta) : Boolean(setup.stoMeta);
+  const canSaveFolder = lmu ? supportsLmuFolder() : supportsIracingFolder();
 
   useEffect(() => {
     if (!open) return;
@@ -62,19 +67,21 @@ export function ExportMenu({
   }[] = [
     {
       kind: 'sto',
-      title: 'iRacing setup file',
-      sub: '.sto · STO v3 container',
+      title: lmu ? 'LMU setup file' : 'iRacing setup file',
+      sub: lmu ? '.svm · Le Mans Ultimate setup' : '.sto · STO v3 container',
       icon: FileCog,
-      disabled: !setup.stoMeta || !setup.rawFields.length,
+      disabled: !hasFileData || !setup.rawFields.length,
     },
     {
       kind: 'iracing',
-      title: 'Save to iRacing folder',
-      sub: supportsIracingFolder()
-        ? 'Pick Documents/iRacing/setups once · writes to the car/track folder'
+      title: lmu ? 'Save to LMU Settings folder' : 'Save to iRacing folder',
+      sub: canSaveFolder
+        ? lmu
+          ? 'Pick UserData/player/Settings once · writes to the track folder'
+          : 'Pick Documents/iRacing/setups once · writes to the car/track folder'
         : 'Needs Chrome or Edge on desktop',
       icon: FolderOpen,
-      disabled: !setup.stoMeta || !setup.rawFields.length || !supportsIracingFolder(),
+      disabled: !hasFileData || !setup.rawFields.length || !canSaveFolder,
     },
     {
       kind: 'json',
@@ -138,7 +145,7 @@ export function ExportMenu({
           })}
           <div className="export-note">
             <Check size={12} />
-            .sto exports run pre-export checks first. Check that the file loads in iRacing before replacing a setup.
+            {lmu ? '.svm' : '.sto'} exports run pre-export checks first. Check that the file loads in {lmu ? 'Le Mans Ultimate' : 'iRacing'} before replacing a setup.
           </div>
         </div>
       )}

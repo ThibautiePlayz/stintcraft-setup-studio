@@ -10,6 +10,7 @@ import { PreflightModal } from './components/PreflightModal';
 import { PrintSheet } from './components/PrintSheet';
 import { BriefModal } from './components/SessionBrief';
 import { BrandMark } from './components/BrandMark';
+import { GameSwitchButton } from './components/GameSwitchButton';
 import { Sidebar } from './components/Sidebar';
 import { TeamModal, type BackupPanelState } from './components/TeamModal';
 import { Toast, type ToastData } from './components/Toast';
@@ -20,7 +21,7 @@ import { importSetupFolder, type BatchImportResult } from './lib/batchImport';
 import { createForecastCheckRecord, tuneForecastFromCheck } from './lib/forecastCheck';
 import { saveSetupToIracingFolder } from './lib/iracingFolder';
 import { saveSetupToLmuFolder } from './lib/lmuFolder';
-import { GAME_TEXT, isLmu } from './lib/game';
+import { GAME_TEXT, isLmu, type GameId } from './lib/game';
 import {
   buildGarageBackup,
   connectedBackupFolder,
@@ -135,7 +136,13 @@ function stampDate(date = new Date()): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
-export default function App() {
+export default function App({
+  game,
+  onSwitchGame,
+}: {
+  game: GameId;
+  onSwitchGame: (game: GameId) => void;
+}) {
   const initialRef = useRef<InitialState | null>(null);
   if (!initialRef.current) initialRef.current = createInitialState();
 
@@ -171,6 +178,16 @@ export default function App() {
 
   const activeSetup = setups.find((setup) => setup.id === activeId) ?? setups[0];
   const activeSetupId = activeSetup?.id ?? '';
+
+  const handleSwitchGame = useCallback(
+    (next: GameId) => {
+      if (next === game) return;
+      // Flush the current sim's garage before the new sim loads.
+      if (activeSetupId) persistState({ version: 1, activeId: activeSetupId, setups, feedback });
+      onSwitchGame(next);
+    },
+    [activeSetupId, feedback, game, onSwitchGame, setups],
+  );
 
   useLayoutEffect(() => {
     applyPrefsToDocument(prefs);
@@ -995,35 +1012,51 @@ export default function App() {
       />
 
       <div className="app-main">
-        <header className="mobile-bar">
-          <button
-            type="button"
-            className="mobile-menu-btn"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Open menu"
-          >
-            <Menu size={22} />
-          </button>
-          <button type="button" className="brand brand-mobile" onClick={() => handleNavigate('garage')}>
-            <BrandMark />
-            <strong>STINTCRAFT</strong>
-          </button>
-          <button
-            type="button"
-            className="mobile-menu-btn"
-            onClick={() => setCreateOpen(true)}
-            aria-label="Create setup"
-          >
-            <Plus size={19} />
-          </button>
-          <button
-            type="button"
-            className="mobile-menu-btn"
-            onClick={() => setImportOpen(true)}
-            aria-label="Import setup"
-          >
-            <Upload size={19} />
-          </button>
+        <header className="studio-topbar">
+          <div className="studio-topbar-left">
+            <button
+              type="button"
+              className="studio-icon-btn studio-menu-btn"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open menu"
+            >
+              <Menu size={22} />
+            </button>
+            <button
+              type="button"
+              className="brand studio-brand-mobile"
+              onClick={() => handleNavigate('garage')}
+            >
+              <BrandMark />
+              <strong>STINTCRAFT</strong>
+            </button>
+            <div className="studio-topbar-now">
+              <span className="studio-topbar-kicker">Setup Studio</span>
+              <span className="studio-topbar-sim">
+                <span className="studio-topbar-dot" aria-hidden="true" />
+                {GAME_TEXT.simName}
+              </span>
+            </div>
+          </div>
+          <div className="studio-topbar-right">
+            <button
+              type="button"
+              className="studio-icon-btn studio-mobile-action"
+              onClick={() => setCreateOpen(true)}
+              aria-label="Create setup"
+            >
+              <Plus size={19} />
+            </button>
+            <button
+              type="button"
+              className="studio-icon-btn studio-mobile-action"
+              onClick={() => setImportOpen(true)}
+              aria-label="Import setup"
+            >
+              <Upload size={19} />
+            </button>
+            <GameSwitchButton game={game} onSwitch={handleSwitchGame} />
+          </div>
         </header>
 
         <main className="page-wrap" id="main-content">

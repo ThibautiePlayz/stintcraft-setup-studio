@@ -1,5 +1,6 @@
 import type { SavedSetup } from '../types';
 import { resolveTrack } from '../data/cars';
+import { isLmu } from './game';
 import { PARAM_META, deriveParams, paramKeyForRawName } from './params';
 import { importSetupFile, uniqueName } from './setupOps';
 
@@ -37,10 +38,6 @@ export interface BatchImportResult {
  * Build a stable fingerprint from the car name, track and every raw file value.
  * Notes and file names are left out so the same setup saved twice counts once.
  * The track is included so the same setup kept for two tracks stays two setups.
- */
-/**
- * Road-track names that iRacing and Stintcraft use in different spellings.
- * The first spelling is the canonical key used for duplicate detection.
  */
 const TRACK_ALIASES: string[] = [
   'spa',
@@ -210,7 +207,7 @@ export function setupFingerprint(setup: SavedSetup): string {
   const params = deriveParams(setup.rawFields);
   const fields = setup.rawFields
     .map((field) => {
-      const key = paramKeyForRawName(field.name);
+      const key = paramKeyForRawName(field.name, field.section);
       if (key) {
         const value = params[key];
         return `${field.name}:p:${value === null ? 'null' : value.toFixed(PARAM_META[key].precision)}`;
@@ -228,7 +225,7 @@ function trackFromRelativePath(file: File): string | null {
   const parts = relative.split('/').filter(Boolean);
   if (parts.length < 2) return null;
   const parent = parts[parts.length - 2];
-  if (!parent || /^(setups?|setups folder|iracing|documents|my documents)$/i.test(parent)) return null;
+  if (!parent || /^(setups?|setups folder|iracing|lmu|le mans ultimate|settings|player|userdata|documents|my documents)$/i.test(parent)) return null;
   const clean = parent.replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!clean) return null;
   return resolveTrack(clean) ?? clean;
@@ -255,7 +252,7 @@ export function groupImportedSetups(setups: SavedSetup[]): BatchImportGroup[] {
 }
 
 /**
- * Import many iRacing .sto files in one step. Files that are not .sto are skipped.
+ * Import many setup files in one step. Files with the wrong ext are skipped.
  * A setup is a duplicate when its car, track and raw values match a setup in the
  * garage or an earlier file in the same batch.
  */
@@ -265,7 +262,8 @@ export async function importSetupFolder(
   onProgress?: (done: number, total: number) => void,
 ): Promise<BatchImportResult> {
   const all = files.slice();
-  const stoFiles = all.filter((file) => file.name.toLowerCase().endsWith('.sto'));
+  const ext = isLmu() ? '.svm' : '.sto';
+  const stoFiles = all.filter((file) => file.name.toLowerCase().endsWith(ext));
   const skipped = all.length - stoFiles.length;
   const working = [...existing];
   const known = new Set(existing.map(setupFingerprint));

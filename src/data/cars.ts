@@ -1,15 +1,27 @@
+import { isLmu } from '../lib/game';
+import {
+  LMU_CAR_CATALOG,
+  LMU_TRACK_NAMES,
+  resolveLmuCar,
+  resolveLmuTrack,
+} from './lmuCatalog';
+
 export interface CarInfo {
   name: string;
   carClass: string;
   /** Legacy iRacing content. Kept so old setups still resolve, hidden from the create dropdown. */
   legacy?: boolean;
+  /** LMU VehicleClassSetting value for blank setups. */
+  vehicleClass?: string;
+  /** LMU BoP row id. */
+  bopId?: string;
 }
 
 /**
  * Car paths follow the iRacing "Filepath for active iRacing cars" article
  * (checked 2026-12-31) and the 2027 Season 1 release notes for the newest cars.
  */
-export const CAR_CATALOG: Record<string, CarInfo> = {
+const CAR_CATALOG_IRACING: Record<string, CarInfo> = {
   // GT3 (active 2027 Season 1)
   ferrarievogt3: { name: 'Ferrari 488 GT3 Evo', carClass: 'GT3' },
   mercedesamgevogt3: { name: 'Mercedes-AMG GT3 Evo', carClass: 'GT3' },
@@ -92,11 +104,11 @@ export const CAR_CATALOG: Record<string, CarInfo> = {
 };
 
 /** Cars that can be picked in the create-setup dropdown. Legacy content is filtered out. */
-export const ACTIVE_CAR_CATALOG: Record<string, CarInfo> = Object.fromEntries(
-  Object.entries(CAR_CATALOG).filter(([, car]) => !car.legacy),
+const ACTIVE_CAR_CATALOG_IRACING: Record<string, CarInfo> = Object.fromEntries(
+  Object.entries(CAR_CATALOG_IRACING).filter(([, car]) => !car.legacy),
 );
 
-export const TRACKS: string[] = [
+const IRACING_TRACKS: string[] = [
   'Autodromo Jose Carlos Pace (Interlagos)',
   'Autodromo Nazionale Monza',
   'Barber Motorsports Park',
@@ -143,6 +155,59 @@ export const TRACKS: string[] = [
   'Fuji Speedway',
 ];
 
+function dynamicArray(source: string[], lmuSource: string[]): string[] {
+  return new Proxy(source, {
+    get(target, prop) {
+      const arr = isLmu() ? lmuSource : target;
+      const value = Reflect.get(arr, prop, arr);
+      return typeof value === 'function' ? value.bind(arr) : value;
+    },
+    has(target, prop) {
+      return Reflect.has(isLmu() ? lmuSource : target, prop);
+    },
+    ownKeys(target) {
+      return Reflect.ownKeys(isLmu() ? lmuSource : target);
+    },
+    getOwnPropertyDescriptor(target, prop) {
+      return Reflect.getOwnPropertyDescriptor(isLmu() ? lmuSource : target, prop);
+    },
+  });
+}
+
+function dynamicCatalog<T>(source: Record<string, T>, lmuSource: Record<string, T>): Record<string, T> {
+  return new Proxy(source, {
+    get(target, prop) {
+      const obj = isLmu() ? lmuSource : target;
+      return Reflect.get(obj, prop, obj);
+    },
+    has(target, prop) {
+      return Reflect.has(isLmu() ? lmuSource : target, prop);
+    },
+    ownKeys(target) {
+      return Reflect.ownKeys(isLmu() ? lmuSource : target);
+    },
+    getOwnPropertyDescriptor(target, prop) {
+      return Reflect.getOwnPropertyDescriptor(isLmu() ? lmuSource : target, prop);
+    },
+  });
+}
+
+const LMU_CAR_INFO: Record<string, CarInfo> = Object.fromEntries(
+  Object.entries(LMU_CAR_CATALOG).map(([id, car]) => [
+    id,
+    { name: car.name, carClass: car.carClass, vehicleClass: car.vehicleClass, bopId: car.bopId },
+  ]),
+);
+
+const LMU_ACTIVE_CAR_INFO: Record<string, CarInfo> = LMU_CAR_INFO;
+
+/** Dynamic views: iRacing by default, LMU on the LMU pages. */
+export const CAR_CATALOG: Record<string, CarInfo> = dynamicCatalog(CAR_CATALOG_IRACING, LMU_CAR_INFO);
+export const ACTIVE_CAR_CATALOG: Record<string, CarInfo> = dynamicCatalog(
+  ACTIVE_CAR_CATALOG_IRACING,
+  LMU_ACTIVE_CAR_INFO,
+);
+export const TRACKS: string[] = dynamicArray(IRACING_TRACKS, LMU_TRACK_NAMES);
 export const TRACK_LIST = TRACKS;
 export const ROAD_TRACKS = TRACKS;
 export const ALL_TRACKS = TRACKS;
@@ -160,9 +225,31 @@ function prettyName(value: string): string {
 
 export function resolveCar(carPath: string): CarInfo {
   const normalized = carPath.toLowerCase().replace(/^cars[\\/]/, '').replace(/\.sto$/, '');
+  if (isLmu()) {
+    const direct = LMU_CAR_CATALOG[carPath.trim()] ?? LMU_CAR_CATALOG[normalized];
+    if (direct) {
+      return {
+        name: direct.name,
+        carClass: direct.carClass,
+        vehicleClass: direct.vehicleClass,
+        bopId: direct.bopId,
+      };
+    }
+    const fromClass = resolveLmuCar(carPath);
+    if (fromClass) {
+      return {
+        name: fromClass.name,
+        carClass: fromClass.carClass,
+        vehicleClass: fromClass.vehicleClass,
+        bopId: fromClass.bopId,
+      };
+    }
+    const leaf = normalized.split(/[\\/]/).pop() || normalized;
+    return { name: prettyName(leaf), carClass: 'Custom' };
+  }
   const variants = [normalized, normalized.replace(/\\/g, '/'), normalized.replace(/\//g, '\\')];
   for (const variant of variants) {
-    const exact = CAR_CATALOG[variant];
+    const exact = CAR_CATALOG_IRACING[variant];
     if (exact) return exact;
   }
 
@@ -236,7 +323,8 @@ const TRACK_ALIAS_KEYS = TRACK_ALIASES.flatMap((entry) =>
 export function resolveTrack(value: string): string | null {
   const compact = compactTrackName(value);
   if (!compact) return null;
-  for (const track of TRACKS) {
+  if (isLmu()) return resolveLmuTrack(value);
+  for (const track of IRACING_TRACKS) {
     if (compactTrackName(track) === compact) return track;
   }
   for (const alias of TRACK_ALIAS_KEYS) {
@@ -253,6 +341,15 @@ export function isKnownTrack(value: string): boolean {
 export function trackFromFileName(fileName: string): string {
   const base = fileName.replace(/\.[^.]+$/, '').trim();
   if (!base || /^default$/i.test(base)) return 'Imported setup';
+  if (isLmu()) {
+    // LMU community file names often start with the track: Spa__Setup name.svm
+    const prefix = base.split(/__|\s+-\s+|\s+\|\s+/)[0]?.trim() ?? '';
+    const fromPrefix = resolveLmuTrack(prefix);
+    if (fromPrefix) return fromPrefix;
+    const fromName = resolveLmuTrack(base.replace(/[_]+/g, ' '));
+    if (fromName) return fromName;
+    return base.replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
   const clean = base.replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
   return resolveTrack(clean) ?? clean;
 }

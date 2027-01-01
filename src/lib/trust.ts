@@ -4,6 +4,7 @@ import { seasonLimitsFor } from './seasonLimits';
 import { getParamDiffs, type BalanceResult } from './analysis';
 import { describeConditions, summarizeConditionDelta } from './conditions';
 import { PARAM_META, formatParamValue, getParamLimits } from './params';
+import { GAME_TEXT, isLmu } from './game';
 
 export type CheckSeverity = 'pass' | 'warn' | 'error';
 
@@ -26,20 +27,24 @@ export function getPreflightChecks(setup: SavedSetup): PreflightCheck[] {
   const p = setup.params;
   const r = setup.reference.params;
 
-  // Data needed for a .sto rebuild.
-  if (!setup.stoMeta || !setup.rawFields.length) {
+  // Data needed for a setup file rebuild.
+  const hasFileData = isLmu() ? Boolean(setup.svmMeta) : Boolean(setup.stoMeta);
+  const ext = GAME_TEXT.setupExt;
+  const extUpper = GAME_TEXT.setupExtUpper;
+  if (!hasFileData || !setup.rawFields.length) {
     checks.push({
-      id: 'sto-data',
+      id: 'file-data',
       severity: 'error',
-      title: 'No .sto file data',
-      detail: 'This setup has no raw STO fields. It can only be exported as a Stintcraft backup or CSV sheet.',
+      title: `No ${ext} file data`,
+      detail: `This setup has no raw ${extUpper} fields. It can only be exported as a Stintcraft backup or CSV sheet.
+`,
     });
   } else {
     checks.push({
-      id: 'sto-data',
+      id: 'file-data',
       severity: 'pass',
-      title: 'STO data present',
-      detail: `${setup.rawFields.length} raw fields can be rebuilt into an iRacing setup file.`,
+      title: `${extUpper} data present`,
+      detail: `${setup.rawFields.length} raw fields can be rebuilt into a ${GAME_TEXT.simName} setup file.`,
     });
   }
 
@@ -119,7 +124,7 @@ export function getPreflightChecks(setup: SavedSetup): PreflightCheck[] {
         id: 'front-rh',
         severity: 'warn',
         title: 'Front ride height is much lower than baseline',
-        detail: `Front ride height is ${formatDelta('rideHeightFront', delta)} vs ${setup.reference.label}. Check splitter clearance over crests and kerbs in the iRacing garage.`,
+        detail: `Front ride height is ${formatDelta('rideHeightFront', delta)} vs ${setup.reference.label}. Check splitter clearance over crests and kerbs in the ${GAME_TEXT.garageName}.`,
       });
     }
   }
@@ -146,7 +151,7 @@ export function getPreflightChecks(setup: SavedSetup): PreflightCheck[] {
         id: 'rake',
         severity: 'warn',
         title: `Rake changed by ${rakeDelta > 0 ? '+' : '−'}${Math.abs(rakeDelta).toFixed(1)} mm`,
-        detail: 'Ride height changes alter aero balance at speed. Confirm the real ride heights and rake in the iRacing garage.',
+        detail: `Ride height changes alter aero balance at speed. Confirm the real ride heights and rake in the ${GAME_TEXT.garageName}.`,
       });
     }
   }
@@ -157,11 +162,13 @@ export function getPreflightChecks(setup: SavedSetup): PreflightCheck[] {
     const front = ((p.tirePsiLF as number) + (p.tirePsiRF as number)) / 2;
     const rear = ((p.tirePsiLR as number) + (p.tirePsiRR as number)) / 2;
     const split = front - rear;
-    if (Math.abs(split) > 1.5) {
+    const splitLimit = isLmu() ? 8 : 1.5;
+    const pressureUnit = isLmu() ? 'kPa' : 'psi';
+    if (Math.abs(split) > splitLimit) {
       checks.push({
         id: 'pressure-split',
         severity: 'warn',
-        title: `Front-to-rear cold pressure split is ${Math.abs(split).toFixed(1)} psi`,
+        title: `Front-to-rear cold pressure split is ${Math.abs(split).toFixed(isLmu() ? 0 : 1)} ${pressureUnit}`,
         detail: front > rear
           ? 'Fronts are much higher than rears. Expect slow turn-in and mid-corner push.'
           : 'Rears are much higher than fronts. Expect a loose rear, especially as tyres heat up.',
@@ -169,12 +176,12 @@ export function getPreflightChecks(setup: SavedSetup): PreflightCheck[] {
     }
     const low = Math.min(...(pressures as number[]));
     const high = Math.max(...(pressures as number[]));
-    if (low < 18 || high > 34) {
+    if (isLmu() ? low < 110 || high > 190 : low < 18 || high > 34) {
       checks.push({
         id: 'pressure-extreme',
         severity: 'warn',
         title: 'Cold pressure is close to the edge of the normal window',
-        detail: `Current cold pressures run from ${low.toFixed(1)} to ${high.toFixed(1)} psi. Confirm this is safe for the car and tyre.`,
+        detail: `Current cold pressures run from ${low.toFixed(isLmu() ? 0 : 1)} to ${high.toFixed(isLmu() ? 0 : 1)} ${pressureUnit}. Confirm this is safe for the car and tyre.`,
       });
     }
   }
@@ -194,8 +201,8 @@ export function getPreflightChecks(setup: SavedSetup): PreflightCheck[] {
     }
   }
 
-  // Rear toe toward toe-out.
-  if (p.toeRear !== null && r.toeRear !== null) {
+  // Rear toe toward toe-out (iRacing toe values are in degrees).
+  if (!isLmu() && p.toeRear !== null && r.toeRear !== null) {
     const delta = p.toeRear - r.toeRear;
     if (p.toeRear < -0.08 || delta <= -0.12) {
       checks.push({
@@ -207,8 +214,8 @@ export function getPreflightChecks(setup: SavedSetup): PreflightCheck[] {
     }
   }
 
-  // Very low fuel.
-  if (p.fuelKg !== null && p.fuelKg < 3) {
+  // Very low fuel (iRacing fuel is saved in kg; LMU uses a setting index).
+  if (!isLmu() && p.fuelKg !== null && p.fuelKg < 3) {
     checks.push({
       id: 'fuel',
       severity: 'warn',

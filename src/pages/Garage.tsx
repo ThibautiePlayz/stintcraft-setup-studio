@@ -28,6 +28,7 @@ import { ExportMenu } from '../components/ExportMenu';
 import { QUICK_FIX_EXAMPLES } from '../components/IssueSolver';
 import { computeBalance, getParamDiffs } from '../lib/analysis';
 import type { AppPrefs } from '../lib/prefs';
+import { GAME_TEXT, isLmu } from '../lib/game';
 import type { AppPage, SavedSetup } from '../types';
 
 function signedInt(value: number): string {
@@ -77,6 +78,8 @@ function SetupCard({
       ? 'DEMO'
       : setup.source.kind === 'sto'
         ? 'STO'
+        : setup.source.kind === 'svm'
+          ? 'SVM'
         : setup.source.kind === 'manual'
           ? 'NEW'
           : 'BACKUP';
@@ -312,7 +315,7 @@ export function Garage({
               <span>Own the stint.</span>
             </h1>
             <p className="overview-lead">
-              Import an iRacing setup, see what it wants to do in every corner, type the problem to get a fix, and
+              Import {isLmu() ? 'a Le Mans Ultimate .svm' : 'an iRacing'} setup, see what it wants to do in every corner, type the problem to get a fix, and
               compare every version. No telemetry needed.
             </p>
             <div className="overview-hero-cta">
@@ -337,7 +340,7 @@ export function Garage({
               </span>
               <span>
                 <Check size={13} />
-                Reads real .sto v3 files
+                {isLmu() ? 'Reads real .svm files with LMU BoP limits' : 'Reads real .sto v3 files'}
               </span>
               <span>
                 <Check size={13} />
@@ -525,7 +528,7 @@ export function Garage({
               <span className="eyebrow">Setup Lab</span>
               <h3>Tune the car and watch the forecast</h3>
               <p>
-                Change control values, then see the balance move in each corner phase. Edit every raw .sto field
+                Change control values, then see the balance move in each corner phase. Edit every raw {GAME_TEXT.setupExt} field
                 when you need to go deeper.
               </p>
               <ul className="tool-points">
@@ -607,7 +610,7 @@ export function Garage({
               <span className="eyebrow">Weekend</span>
               <h3>Log runs, telemetry and track conditions</h3>
               <p>
-                Import an iRacing .ibt file or CSV, set the track state and save a snapshot after every stint.
+                {isLmu() ? 'Import a telemetry CSV log' : 'Import an iRacing .ibt file or a CSV log'}, set the track state and save a snapshot after every stint.
                 The forecast and the run book update together.
               </p>
               <ul className="tool-points">
@@ -691,15 +694,15 @@ export function Garage({
               <span className="eyebrow">Import &amp; export</span>
               <h3>Bring setups in and take them out</h3>
               <p>
-                Open real iRacing setup files and Stintcraft backups. Send your work back to the sim, or share a
+                Open real {isLmu() ? 'Le Mans Ultimate .svm' : 'iRacing .sto'} setup files and Stintcraft backups. Send your work back to the sim, or share a
                 clean setup sheet with your team.
               </p>
               <ul className="tool-points">
                 <li>
-                  <Check size={13} /> Reads .sto v3, .stintcraft packets and .json backups
+                  <Check size={13} /> Reads {isLmu() ? '.svm' : '.sto v3'}, .stintcraft packets and .json backups
                 </li>
                 <li>
-                  <Check size={13} /> Exports .sto, .stintcraft, .json backup and .csv sheet
+                  <Check size={13} /> Exports {GAME_TEXT.setupExt}, .stintcraft, .json backup and .csv sheet
                 </li>
                 <li>
                   <Check size={13} /> Notes and baselines travel with the setup
@@ -709,9 +712,9 @@ export function Garage({
                 <span className="tool-context">
                   <i className="mini-dot mini-dot-balanced" />
                   <span>
-                    {setup.stoMeta
-                      ? `${setup.name} can export as a .sto file`
-                      : 'Open a .sto file to turn on .sto export'}
+                    {(isLmu() ? setup.svmMeta : setup.stoMeta)
+                      ? `${setup.name} can export as a ${GAME_TEXT.setupExt} file`
+                      : `Open a ${GAME_TEXT.setupExt} file to turn on ${GAME_TEXT.setupExt} export`}
                   </span>
                 </span>
                 <div className="tool-actions">
@@ -848,12 +851,13 @@ export function Garage({
                 <Upload size={20} />
               </span>
               <strong>Import a setup</strong>
-              <small>.sto v3, .json or .stintcraft</small>
+              <small>{isLmu() ? '.svm, .json or .stintcraft' : '.sto v3, .json or .stintcraft'}</small>
             </button>
           </div>
           <p className="library-credit">
-            The demo setup is a shared community file from Pavlo Ivanichenko (MIT licence). Everything is stored
-            on this device.
+            {isLmu()
+              ? 'The demo setups are real Le Mans Ultimate .svm files. Everything is stored on this device.'
+              : 'The demo setup is a shared community file from Pavlo Ivanichenko (MIT licence). Everything is stored on this device.'}
           </p>
         </section>
       )}

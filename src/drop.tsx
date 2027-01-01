@@ -17,6 +17,14 @@ import {
 import { StrictMode, useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { TRACKS } from './data/cars';
+import { isLmu } from './lib/game';
+import {
+  connectLmuFolder,
+  postSetupsToLmuFolder,
+  previewDroppedLmuSetup,
+  storedLmuFolderName,
+  supportsLmuFolder,
+} from './lib/lmuFolder';
 import {
   pingDropHelper,
   postSetupsViaHelper,
@@ -24,7 +32,6 @@ import {
 } from './lib/dropHelper';
 import {
   connectIracingFolder,
-  IracingFolderError,
   postSetupsToIracingFolder,
   previewDroppedSetup,
   storedIracingFolderName,
@@ -72,7 +79,10 @@ function isPending(row: DropRow): boolean {
 }
 
 function AutoDrop() {
-  const supported = supportsIracingFolder();
+  const lmu = isLmu();
+  const ext = lmu ? '.svm' : '.sto';
+  const sim = lmu ? 'Le Mans Ultimate' : 'iRacing';
+  const supported = lmu ? supportsLmuFolder() : supportsIracingFolder();
   const [rows, setRows] = useState<DropRow[]>([]);
   const [folderName, setFolderName] = useState<string | null>(null);
   const [busy, setBusy] = useState<BusyKind>(null);
@@ -103,7 +113,7 @@ function AutoDrop() {
 
   useEffect(() => {
     let cancelled = false;
-    void storedIracingFolderName().then((name) => {
+    void (lmu ? storedLmuFolderName() : storedIracingFolderName()).then((name) => {
       if (!cancelled && name) setFolderName(name);
     });
     return () => {
@@ -129,9 +139,10 @@ function AutoDrop() {
 
   async function addFiles(files: File[]) {
     if (!files.length) return;
-    const stoFiles = files.filter((file) => /\.sto$/i.test(file.name));
+    const extPattern = lmu ? /\.svm$/i : /\.sto$/i;
+    const stoFiles = files.filter((file) => extPattern.test(file.name));
     if (!stoFiles.length) {
-      setNotice({ tone: 'error', text: 'No .sto files found. Choose iRacing setup files.' });
+      setNotice({ tone: 'error', text: `No ${ext} files found. Choose ${sim} setup files.` });
       return;
     }
     setBusy('read');
@@ -149,7 +160,9 @@ function AutoDrop() {
         try {
           const bytes = new Uint8Array(await file.arrayBuffer());
           const relativePath = relativePathOf(file);
-          const preview = await previewDroppedSetup({ fileName: file.name, bytes, relativePath });
+          const preview = lmu
+            ? previewDroppedLmuSetup({ fileName: file.name, bytes, relativePath })
+            : await previewDroppedSetup({ fileName: file.name, bytes, relativePath });
           loaded.push({ fileName: file.name, fileSize: file.size, relativePath, bytes, preview });
         } catch {
           readFailures += 1;
@@ -184,7 +197,7 @@ function AutoDrop() {
       });
       const skipped = files.length - stoFiles.length;
       const parts = [`${added} setup file${added === 1 ? '' : 's'} added`];
-      if (skipped > 0) parts.push(`${skipped} non-.sto file${skipped === 1 ? '' : 's'} skipped`);
+      if (skipped > 0) parts.push(`${skipped} non-${ext} file${skipped === 1 ? '' : 's'} skipped`);
       const duplicates = stoFiles.length - added - readFailures;
       if (duplicates > 0) parts.push(`${duplicates} duplicate${duplicates === 1 ? '' : 's'} skipped`);
       if (readFailures > 0) {
@@ -219,11 +232,11 @@ function AutoDrop() {
     setBusy('connect');
     setNotice(null);
     try {
-      const name = await connectIracingFolder();
+      const name = lmu ? await connectLmuFolder() : await connectIracingFolder();
       setFolderName(name);
       setNotice({ tone: 'success', text: `Connected to ${name}. Posted setups go into this folder.` });
     } catch (error) {
-      if (error instanceof IracingFolderError && error.code === 'cancelled') return;
+      if ((error as { code?: string })?.code === 'cancelled') return;
       setNotice({ tone: 'error', text: errorText(error) });
     } finally {
       setBusy(null);
@@ -260,10 +273,15 @@ function AutoDrop() {
             })),
             (done, total) => setProgress({ done, total }),
           )
-        : await postSetupsToIracingFolder(
-            pending.map((row) => ({ fileName: row.fileName, bytes: row.bytes, track: row.track })),
-            (done, total) => setProgress({ done, total }),
-          );
+        : lmu
+          ? await postSetupsToLmuFolder(
+              pending.map((row) => ({ fileName: row.fileName, bytes: row.bytes, track: row.track })),
+              (done, total) => setProgress({ done, total }),
+            )
+          : await postSetupsToIracingFolder(
+              pending.map((row) => ({ fileName: row.fileName, bytes: row.bytes, track: row.track })),
+              (done, total) => setProgress({ done, total }),
+            );
       setFolderName(result.rootName);
       setRows((current) =>
         current.map((row) => {
@@ -286,7 +304,7 @@ function AutoDrop() {
       setRows((current) =>
         current.map((row) => (row.status === 'working' ? { ...row, status: 'ready' } : row)),
       );
-      if (error instanceof IracingFolderError && error.code === 'cancelled') return;
+      if ((error as { code?: string })?.code === 'cancelled') return;
       setNotice({ tone: 'error', text: errorText(error) });
     } finally {
       setBusy(null);
@@ -338,14 +356,14 @@ function AutoDrop() {
   return (
     <div className="drop-shell">
       <header className="drop-top">
-        <a className="drop-brand" href="./" aria-label="Back to Stintcraft Setup Studio">
+        <a className="drop-brand" href={lmu ? './lmu.html' : './'} aria-label="Back to Stintcraft Setup Studio">
           <span className="drop-brand-mark">S</span>
           <span className="drop-brand-text">
             <strong>STINTCRAFT</strong>
             <small>Auto Drop</small>
           </span>
         </a>
-        <a className="drop-back" href="./">
+        <a className="drop-back" href={lmu ? './lmu.html' : './'}>
           <ArrowLeft size={16} />
           Back to Setup Studio
         </a>
@@ -353,12 +371,23 @@ function AutoDrop() {
 
       <main className="drop-wrap">
         <section className="drop-hero">
-          <span className="drop-kicker">SEPARATE TOOL · iRACING SETUPS</span>
+          <span className="drop-kicker">SEPARATE TOOL · {lmu ? 'LE MANS ULTIMATE SETUPS' : 'iRACING SETUPS'}</span>
           <h1>Auto Drop</h1>
           <p>
-            Upload your <code>.sto</code> setups. Stintcraft reads the car from the file and the
-            track from the folder or file name. Then it posts every setup into the right car and
-            track folder in your iRacing setups folder.
+            {lmu ? (
+              <>
+                Upload your <code>.svm</code> setups. Stintcraft reads the car class from the file
+                and the track from the folder or file name. Then it posts every setup into the
+                right track folder in your Le Mans Ultimate <code>UserData/player/Settings</code>
+                {' '}folder.
+              </>
+            ) : (
+              <>
+                Upload your <code>.sto</code> setups. Stintcraft reads the car from the file and the
+                track from the folder or file name. Then it posts every setup into the right car and
+                track folder in your iRacing setups folder.
+              </>
+            )}
           </p>
         </section>
 
@@ -368,19 +397,20 @@ function AutoDrop() {
             <div className="drop-step-text">
               <h2>
                 {supported
-                  ? 'Connect your iRacing setups folder'
+                  ? `Connect your ${sim} setups folder`
                   : helperOnline
                     ? 'Helper connected'
                     : 'Set up the helper for this browser'}
               </h2>
               {supported ? (
                 <p>
-                  Pick <code>Documents/iRacing/setups</code> once. This browser remembers your choice.
-                  The same folder as “Save to iRacing folder” in Setup Studio is used.
+                  Pick{' '}
+                  <code>{lmu ? 'UserData/player/Settings' : 'Documents/iRacing/setups'}</code> once.
+                  This browser remembers your choice. The same folder as the Studio folder save is used.
                 </p>
               ) : helperOnline ? (
                 <p>
-                  The Stintcraft helper writes directly into your iRacing setups folder. Keep the
+                  The Stintcraft helper writes directly into your {sim} setups folder. Keep the
                   helper window open while you post setups.
                 </p>
               ) : (
@@ -439,7 +469,10 @@ function AutoDrop() {
               <FolderOpen size={15} />
               <span>
                 Helper connected · writes to:{' '}
-                <strong>{helperInfo?.setupsPath || 'iRacing setups folder'}</strong>
+                <strong>
+                  {(lmu ? helperInfo?.lmuSetupsPath : helperInfo?.setupsPath) ||
+                    `${sim} setups folder`}
+                </strong>
               </span>
             </div>
           )}
@@ -462,7 +495,7 @@ function AutoDrop() {
                   .
                 </p>
                 <p>
-                  <strong>2.</strong> Download both helper files into the same folder:
+                  <strong>2.</strong> Download the helper files into the same folder (the helper serves both iRacing and LMU):
                 </p>
                 <div className="drop-helper-links">
                   <a
@@ -505,7 +538,7 @@ function AutoDrop() {
             <div className="drop-step-text">
               <h2>Upload setups</h2>
               <p>
-                Drop <code>.sto</code> files here. You can also choose loose files or a whole folder
+                Drop <code>{ext}</code> files here. You can also choose loose files or a whole folder
                 with track folders inside it.
               </p>
             </div>
@@ -534,7 +567,7 @@ function AutoDrop() {
                 <Upload size={28} />
               )}
             </span>
-            <strong>{busy === 'read' ? 'Reading setups…' : 'Drop .sto setups here'}</strong>
+            <strong>{busy === 'read' ? 'Reading setups…' : `Drop ${ext} setups here`}</strong>
             <span className="drop-zone-sub">or choose files from your computer</span>
             <div className="drop-zone-actions">
               <label className={`drop-btn is-primary ${busy !== null ? 'is-disabled' : ''}`}>
@@ -542,7 +575,7 @@ function AutoDrop() {
                 Choose files
                 <input
                   type="file"
-                  accept=".sto"
+                  accept={ext}
                   multiple
                   hidden
                   disabled={busy !== null}
@@ -744,7 +777,15 @@ function AutoDrop() {
                   <span>Choose a track for the files marked “Needs track”, or remove them.</span>
                 ) : (
                   <span>
-                    Each setup goes to <code>&lt;folder&gt;/&lt;car&gt;/&lt;track&gt;/&lt;file&gt;.sto</code>
+                    {lmu ? (
+                      <>
+                        Each setup goes to <code>&lt;Settings&gt;/&lt;track&gt;/&lt;file&gt;.svm</code>
+                      </>
+                    ) : (
+                      <>
+                        Each setup goes to <code>&lt;folder&gt;/&lt;car&gt;/&lt;track&gt;/&lt;file&gt;.sto</code>
+                      </>
+                    )}
                   </span>
                 )}
               </div>
@@ -761,7 +802,7 @@ function AutoDrop() {
                 )}
                 {busy === 'post'
                   ? 'Posting setups…'
-                  : `Post ${pendingCount > 0 ? pendingCount : ''} setup${pendingCount === 1 ? '' : 's'} to iRacing`}
+                  : `Post ${pendingCount > 0 ? pendingCount : ''} setup${pendingCount === 1 ? '' : 's'} to ${sim}`}
               </button>
             </div>
           </section>
@@ -769,7 +810,7 @@ function AutoDrop() {
 
         <p className="drop-foot">
           Your files are read in this browser. They only go to the folder you choose, and an existing
-          file with the same name is replaced. Check that the setup loads in iRacing before you race.
+          file with the same name is replaced. Check that the setup loads in {sim} before you race.
         </p>
       </main>
     </div>

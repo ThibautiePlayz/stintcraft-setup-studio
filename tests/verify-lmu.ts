@@ -8,6 +8,7 @@ import {
   resolveLmuTrack,
 } from '../src/data/lmuCatalog';
 import { createSampleSetups } from '../src/data/samples';
+import { createLmuTemplateSetups } from '../src/data/lmuSamples';
 import { analyzePurpose } from '../src/lib/purpose';
 import { setActiveGame, isLmu } from '../src/lib/game';
 import { buildSvmExportText, importSetupFile, setupFromSvmText } from '../src/lib/setupOps';
@@ -35,7 +36,12 @@ function near(a: number | null | undefined, b: number, tol = 0.01): boolean {
 // --- game switch ---
 setActiveGame('lmu');
 check('LMU mode active', isLmu());
-check('LMU garage has 8 real .svm samples', createSampleSetups().length === 8);
+const lmuDemos = createSampleSetups();
+check(
+  'LMU garage has 1 real .svm demo',
+  lmuDemos.length === 1 && lmuDemos[0].id === 'lmu-sample-bmw-m4-spa-mid-df-5-2' && lmuDemos[0].source.kind === 'sample',
+);
+check('LMU keeps 8 real .svm templates for blank setups', createLmuTemplateSetups().length === 8);
 check('LMU car catalog resolves BMW M4 class', resolveCar('BMW_M4_LMGT3 GT3 WEC2025').carClass === 'LMGT3');
 check('LMU resolveTrack maps Spa alias', resolveTrack('Circuit de Spa-Francorchamps') === 'Spa');
 check('LMU tracks are alphabetical', TRACKS.slice().sort((a, b) => a.localeCompare(b)).join('|') === TRACKS.join('|'));
@@ -62,7 +68,7 @@ check('BoP track lookup by layout', lmuBopForTrack('Spa Endurance')?.track === '
 check('BoP lookup unknown track', lmuBopForTrack('Unknown') === null);
 
 // --- samples and units ---
-const samples = createSampleSetups();
+const samples = createLmuTemplateSetups();
 const bmw = samples[0];
 const mclaren = samples[2];
 const hyper = samples[5];

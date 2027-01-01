@@ -24,7 +24,7 @@ The LMU BoP limits come from the official **Le Mans Ultimate Balance of Performa
 
 LMU setup files stay in `UserData/player/Settings/<track folder>/<file>.svm`. Export → Save to LMU Settings folder writes there, and Auto Drop bulk-posts `.svm` files by track. The helper script writes both iRacing `.sto` files and LMU `.svm` files.
 
-Sample setups are real `.svm` files. Track list and car classes follow LMU (LMGT3, Hypercar, LMP2, LMP3, GTE).
+The LMU garage starts with one demo setup, a real `.svm` file. Track list and car classes follow LMU (LMGT3, Hypercar, LMP2, LMP3, GTE).
 
 ## iRacing
 

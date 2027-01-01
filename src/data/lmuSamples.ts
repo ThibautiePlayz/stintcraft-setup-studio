@@ -53,8 +53,8 @@ export function cloneSvmMeta(meta: SvmMeta | undefined): SvmMeta | undefined {
   return meta ? { ...meta } : undefined;
 }
 
-/** Real Le Mans Ultimate .svm samples kept for the LMU garage. */
-export function createLmuSampleSetups(): SavedSetup[] {
+/** Real Le Mans Ultimate .svm templates for blank setups and tests. */
+export function createLmuTemplateSetups(): SavedSetup[] {
   const now = Date.now();
   return SAMPLES.map((sample, index) => {
     const rawText = sample.idx.map((index) => FILE.dict[index]).join('\n');
@@ -100,4 +100,9 @@ export function createLmuSampleSetups(): SavedSetup[] {
       updatedAt: createdAt,
     };
   });
+}
+
+/** One real Le Mans Ultimate .svm demo for the LMU garage. */
+export function createLmuSampleSetups(): SavedSetup[] {
+  return createLmuTemplateSetups().slice(0, 1);
 }

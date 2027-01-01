@@ -33,6 +33,14 @@ const RETIRED_SAMPLE_IDS = new Set([
   'sample-porsche-daytona',
   'sample-dallara-watkins-glen',
   'sample-corvette-barcelona',
+  // Keep only the BMW M4 Spa demo in the LMU garage.
+  'lmu-sample-bmw-m4-spa-high-df-4-5',
+  'lmu-sample-mclaren-720s-spa-high-df-1-6',
+  'lmu-sample-mclaren-720s-spa-high-df-3-6',
+  'lmu-sample-mclaren-720s-spa-high-df-5-6',
+  'lmu-sample-bmw-m-hybrid-v8-spa-low-df-4-1',
+  'lmu-sample-ligier-js-p325-spa-high-df-3-1',
+  'lmu-sample-bmw-m4-le-mans-mid-df-5-2',
 ]);
 
 export function isRetiredSampleSetup(setup: Pick<SavedSetup, 'id' | 'source'>): boolean {
@@ -74,6 +82,7 @@ function sampleParams(fields: RawField[]) {
 }
 
 export function createSampleSetups(): SavedSetup[] {
+  // LMU returns one demo setup. iRacing has one sample setup in samples.json.
   if (isLmu()) return createLmuSampleSetups();
   const now = Date.now();
   return SAMPLES.map((sample, index) => {

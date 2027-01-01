@@ -1,5 +1,7 @@
 import { CAR_CATALOG, baseNameFromFile, resolveCar, setupSlug, trackFromFileName } from '../data/cars';
 import { cloneTempReadings, createSampleSetups, emptyTempReadings, isRetiredSampleSetup } from '../data/samples';
+import { isLmu } from './game';
+import { adaptSvmTemplate, buildSvm, parseSvm } from './svm';
 import {
   PARAM_KEYS,
   type AdviceFeedbackEntry,
@@ -10,6 +12,7 @@ import {
   type SetupParams,
   type SetupReference,
   type StoMeta,
+  type SvmMeta,
   type SymptomId,
   type TeamComment,
   type TelemetrySummary,
@@ -30,6 +33,7 @@ import { StoDecodeError, decodeSto, encodeSto } from './sto';
 
 const STORAGE_KEY = 'stintcraft.studio.v1';
 const LEGACY_STORAGE_KEY = 'pitwall.studio.v1';
+const LMU_STORAGE_KEY = 'stintcraft.lmu.studio.v1';
 
 export interface PersistedState {
   version: 1;
@@ -115,6 +119,10 @@ export function cloneRaw(fields: RawField[]): RawField[] {
 }
 
 export function cloneStoMeta(meta: StoMeta | undefined): StoMeta | undefined {
+  return meta ? { ...meta } : undefined;
+}
+
+export function cloneSvmMeta(meta: SvmMeta | undefined): SvmMeta | undefined {
   return meta ? { ...meta } : undefined;
 }
 
@@ -286,6 +294,12 @@ export function updateMeta(
   const stoMeta = setup.stoMeta
     ? { ...setup.stoMeta, notes: patch.notes }
     : undefined;
+  const svmMeta = setup.svmMeta
+    ? {
+        ...setup.svmMeta,
+        rawText: setup.svmMeta.rawText.replace(/^Notes=".*"$/m, `Notes="${patch.notes.replace(/"/g, "'")}"`),
+      }
+    : undefined;
   return {
     ...setup,
     name: patch.name.trim() || setup.name,
@@ -297,6 +311,7 @@ export function updateMeta(
     notes: patch.notes,
     tags: patch.tags ? cleanTags(patch.tags) : setup.tags,
     stoMeta,
+    svmMeta,
     updatedAt: Date.now(),
   };
 }
@@ -324,6 +339,7 @@ export function duplicateSetup(setup: SavedSetup, existing: SavedSetup[]): Saved
     name: uniqueName(`${setup.name} copy`, existing),
     notes: setup.notes,
     stoMeta: cloneStoMeta(setup.stoMeta),
+    svmMeta: cloneSvmMeta(setup.svmMeta),
     rawFields: cloneRaw(setup.rawFields),
     params: cloneParams(setup.params),
     reference: {
@@ -331,6 +347,7 @@ export function duplicateSetup(setup: SavedSetup, existing: SavedSetup[]): Saved
       params: cloneParams(setup.reference.params),
       rawFields: cloneRaw(setup.reference.rawFields),
       stoMeta: cloneStoMeta(setup.reference.stoMeta),
+      svmMeta: cloneSvmMeta(setup.reference.svmMeta),
     },
     tempReadings: cloneTempReadings(setup.tempReadings),
     debrief: [],
@@ -366,7 +383,10 @@ export function createBlankSetup(
   const now = Date.now();
   // Build a full baseline from the bundled sample setup so every mapped control
   // starts with a real value and the Setup Lab sliders are enabled.
-  const template = createSampleSetups()[0];
+  const samples = createSampleSetups();
+  const template = isLmu()
+    ? samples.find((sample) => sample.carClass === carClass) ?? samples[0]
+    : samples[0];
   const rawFields = template ? cloneRaw(template.rawFields) : [];
   const referenceRawFields = template ? cloneRaw(template.rawFields) : [];
   const stoMeta = {
@@ -374,6 +394,13 @@ export function createBlankSetup(
     contentVersion: template?.stoMeta?.contentVersion ?? '1',
     notes: '',
   };
+  const lmuTemplateMeta = template?.svmMeta;
+  const svmMeta = lmuTemplateMeta
+    ? adaptSvmTemplate(
+        adaptSvmTemplate(lmuTemplateMeta.rawText, car.vehicleClass ?? lmuTemplateMeta.vehicleClass).rawText,
+        car.vehicleClass ?? lmuTemplateMeta.vehicleClass,
+      )
+    : undefined;
   const params = deriveParams(rawFields);
   const referenceParams = deriveParams(referenceRawFields);
   const setup: SavedSetup = {
@@ -387,13 +414,13 @@ export function createBlankSetup(
     notes: '',
     source: { kind: 'manual' },
     rawFields,
-    stoMeta: { ...stoMeta },
+    ...(isLmu() ? { svmMeta } : { stoMeta: { ...stoMeta } }),
     params: { ...params },
     reference: {
       label: 'Created baseline',
       params: { ...referenceParams },
       rawFields: referenceRawFields,
-      stoMeta: { ...stoMeta },
+      ...(isLmu() ? { svmMeta: cloneSvmMeta(svmMeta) } : { stoMeta: { ...stoMeta } }),
       sourceName: 'Created baseline',
     },
     tempReadings: emptyTempReadings(),
@@ -428,6 +455,7 @@ export function buildReferenceFromSelf(setup: SavedSetup, label: string): SetupR
     params: cloneParams(setup.params),
     rawFields: cloneRaw(setup.rawFields),
     stoMeta: cloneStoMeta(setup.stoMeta),
+    svmMeta: cloneSvmMeta(setup.svmMeta),
     sourceName: label,
   };
 }
@@ -437,12 +465,18 @@ function normalizeLoadedSetup(candidate: SavedSetup): SavedSetup | null {
   if (typeof candidate.id !== 'string' || typeof candidate.name !== 'string') return null;
   if (!Array.isArray(candidate.rawFields)) return null;
   if (!Array.isArray(candidate.reference?.rawFields)) return null;
+  const cleanField = (field: RawField): RawField => ({
+    name: field.name,
+    value: field.value,
+    ...(typeof field.section === 'string' ? { section: field.section } : {}),
+    ...(typeof field.display === 'string' ? { display: field.display } : {}),
+  });
   const rawFields = candidate.rawFields
     .filter((field) => typeof field?.name === 'string' && Number.isFinite(field?.value))
-    .map((field) => ({ name: field.name, value: field.value }));
+    .map(cleanField);
   const referenceRaw = candidate.reference.rawFields
     .filter((field) => typeof field?.name === 'string' && Number.isFinite(field?.value))
-    .map((field) => ({ name: field.name, value: field.value }));
+    .map(cleanField);
 
   const params = deriveParams(rawFields);
   const refParams = deriveParams(referenceRaw);
@@ -455,6 +489,7 @@ function normalizeLoadedSetup(candidate: SavedSetup): SavedSetup | null {
     track: candidate.track || 'Imported setup',
     notes: candidate.notes ?? candidate.stoMeta?.notes ?? '',
     rawFields,
+    svmMeta: candidate.svmMeta ? { ...candidate.svmMeta } : undefined,
     params,
     source: candidate.source ?? { kind: 'json' },
     reference: {
@@ -462,6 +497,7 @@ function normalizeLoadedSetup(candidate: SavedSetup): SavedSetup | null {
       params: refParams,
       rawFields: referenceRaw,
       stoMeta: candidate.reference.stoMeta,
+      svmMeta: candidate.reference.svmMeta ? { ...candidate.reference.svmMeta } : undefined,
       sourceName: candidate.reference.sourceName,
     },
     tempReadings: candidate.tempReadings ?? emptyTempReadings(),
@@ -489,7 +525,9 @@ export function normalizeSetupRecord(candidate: unknown): SavedSetup | null {
 export function loadPersistedState(): PersistedState | null {
   if (typeof window === 'undefined') return null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_STORAGE_KEY);
+    const raw = isLmu()
+      ? window.localStorage.getItem(LMU_STORAGE_KEY)
+      : window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<PersistedState>;
     if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.setups)) return null;
@@ -510,7 +548,7 @@ export function loadPersistedState(): PersistedState | null {
 export function persistState(state: PersistedState): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    window.localStorage.setItem(isLmu() ? LMU_STORAGE_KEY : STORAGE_KEY, JSON.stringify(state));
   } catch {
     // Storage can fail in private mode or when full. The app keeps working in memory.
   }
@@ -540,6 +578,55 @@ function setupFromJsonBackup(text: string, fileName: string): SavedSetup {
     createdAt: now,
     updatedAt: now,
   };
+}
+
+export function setupFromSvmText(text: string, fileName: string): SavedSetup {
+  const parsed = parseSvm(text);
+  const now = Date.now();
+  const car = resolveCar(parsed.vehicleClass || fileName.replace(/^.*?__/, ''));
+  const rawFields = parsed.fields.map((field) => ({ ...field }));
+  return {
+    schema: 1,
+    id: newId('setup'),
+    name: baseNameFromFile(fileName),
+    carId: car.vehicleClass ? resolveLmuCarId(parsed.vehicleClass) ?? parsed.vehicleClass : parsed.vehicleClass,
+    carName: car.name,
+    carClass: car.carClass,
+    track: trackFromFileName(fileName),
+    notes: '',
+    source: { kind: 'svm', fileName },
+    rawFields,
+    svmMeta: { ...parsed.meta },
+    params: deriveParams(rawFields),
+    reference: {
+      label: 'Imported file',
+      params: deriveParams(rawFields),
+      rawFields: cloneRaw(rawFields),
+      svmMeta: { ...parsed.meta },
+      sourceName: fileName,
+    },
+    tempReadings: emptyTempReadings(),
+    debrief: [],
+    appliedRules: [],
+    favorite: false,
+    tags: [],
+    conditions: normalizeConditions(undefined),
+    brief: normalizeBrief(undefined),
+    runs: [],
+    telemetry: null,
+    teamComments: [],
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+function resolveLmuCarId(vehicleClass: string): string | null {
+  const info = resolveCar(vehicleClass);
+  if (!info.vehicleClass) return null;
+  for (const [id, car] of Object.entries(CAR_CATALOG)) {
+    if (car.vehicleClass === info.vehicleClass || car.name === info.name) return id;
+  }
+  return null;
 }
 
 function setupFromStoBytes(bytes: Uint8Array, fileName: string): Promise<SavedSetup> {
@@ -604,9 +691,28 @@ export async function importSetupFile(file: File): Promise<ImportResult> {
     const buffer = await file.arrayBuffer();
     const bytes = new Uint8Array(buffer);
 
-    if (lower.endsWith('.json') || (looksLikeJson(bytes) && !lower.endsWith('.sto'))) {
+    if (lower.endsWith('.json') || (looksLikeJson(bytes) && !lower.endsWith('.sto') && !lower.endsWith('.svm'))) {
       const setup = setupFromJsonBackup(new TextDecoder('utf-8').decode(bytes), file.name);
       return { ok: true, setup };
+    }
+
+    if (isLmu()) {
+      if (lower.endsWith('.svm')) {
+        const text = new TextDecoder('utf-8').decode(bytes);
+        const setup = setupFromSvmText(text, file.name);
+        return { ok: true, setup };
+      }
+      if (lower.endsWith('.csv')) {
+        return {
+          ok: false,
+          error:
+            'CSV setup sheets are for reading and sharing. Import a Le Mans Ultimate .svm setup file or a Stintcraft .json backup instead.',
+        };
+      }
+      return {
+        ok: false,
+        error: 'Unsupported file. Choose a Le Mans Ultimate .svm setup or a Stintcraft .json backup.',
+      };
     }
 
     if (lower.endsWith('.sto') || (bytes.length >= 4 && readMagic(bytes) === 3)) {
@@ -617,8 +723,7 @@ export async function importSetupFile(file: File): Promise<ImportResult> {
     if (lower.endsWith('.csv')) {
       return {
         ok: false,
-        error:
-          'CSV setup sheets are for reading and sharing. Import a .sto setup file or a Stintcraft .json backup instead.',
+        error: 'CSV setup sheets are for reading and sharing. Import a .sto setup file or a Stintcraft .json backup instead.',
       };
     }
 
@@ -629,7 +734,9 @@ export async function importSetupFile(file: File): Promise<ImportResult> {
 
     return {
       ok: false,
-      error: 'Unsupported file. Choose an iRacing .sto (v3) setup or a Stintcraft .json backup.',
+      error: isLmu()
+        ? 'Unsupported file. Choose a Le Mans Ultimate .svm setup or a Stintcraft .json backup.'
+        : 'Unsupported file. Choose an iRacing .sto (v3) setup or a Stintcraft .json backup.',
     };
   } catch (error) {
     if (error instanceof StoDecodeError) return { ok: false, error: error.message };
@@ -644,7 +751,19 @@ function readMagic(bytes: Uint8Array): number {
   return (bytes[0] | (bytes[1] << 8) | (bytes[2] << 16) | (bytes[3] << 24)) >>> 0;
 }
 
+export function buildSvmExportText(setup: SavedSetup): string {
+  if (!setup.svmMeta || !setup.rawFields.length) {
+    throw new Error('This setup has no .svm fields to export.');
+  }
+  return buildSvm(setup.svmMeta, setup.rawFields);
+}
+
+export function buildSvmExport(setup: SavedSetup): Uint8Array {
+  return new TextEncoder().encode(buildSvmExportText(setup));
+}
+
 export async function buildStoExport(setup: SavedSetup): Promise<Uint8Array> {
+  if (isLmu()) return buildSvmExport(setup);
   if (!setup.stoMeta || !setup.rawFields.length) {
     throw new Error('This setup has no raw STO fields to export.');
   }

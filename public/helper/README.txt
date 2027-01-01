@@ -23,8 +23,8 @@ HOW TO USE
 1. Double-click Start-Auto-Drop-Helper.cmd.
    A black window opens. Keep it open while you post setups.
 2. Open Auto Drop in Firefox or Safari:
-   iRacing: https://thibautieplayz.github.io/stintcraft-setup-studio/drop.html
-   LMU:     https://thibautieplayz.github.io/stintcraft-setup-studio/drop-lmu.html
+   https://thibautieplayz.github.io/stintcraft-setup-studio/drop.html
+   Use the Switch sim button at the top to pick iRacing or Le Mans Ultimate.
 3. The page finds the helper and shows: Helper connected.
 4. Drop your .sto (iRacing) or .svm (LMU) files, check the car and track,
    then click Post.

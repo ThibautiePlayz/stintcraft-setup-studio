@@ -118,6 +118,37 @@ code {
   text-transform: uppercase;
 }
 
+.drop-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.drop-top .game-switch-btn {
+  height: 38px;
+  background: var(--drop-accent);
+  border-color: var(--drop-accent-deep);
+  color: #0e1615;
+}
+
+.drop-top .game-switch-btn:hover {
+  background: #82f1ea;
+  border-color: var(--drop-accent);
+  filter: none;
+  box-shadow: 0 0 0 3px rgba(111, 231, 224, 0.22);
+}
+
+.drop-top .game-switch-btn svg,
+.drop-top .game-switch-btn .game-switch-copy strong {
+  color: #0e1615;
+}
+
+.drop-top .game-switch-btn .game-switch-copy small {
+  color: rgba(14, 22, 21, 0.66);
+}
+
 .drop-back {
   display: inline-flex;
   align-items: center;
@@ -731,6 +762,12 @@ code {
 @media (max-width: 620px) {
   .drop-top {
     padding: 12px 16px;
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  .drop-top-actions {
+    gap: 8px;
   }
 
   .drop-back {

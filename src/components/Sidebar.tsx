@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { AppPage, SavedSetup } from '../types';
-import { dropPageHref, GAME_TEXT, isLmu, studioPageHref } from '../lib/game';
+import { dropPageHref, GAME_TEXT } from '../lib/game';
 import { BrandMark } from './BrandMark';
 
 function nameIsTrack(setup: SavedSetup): boolean {
@@ -270,9 +270,6 @@ export function Sidebar({
             <span>Your setups stay in this browser.</span>
           </div>
           <div className="sidebar-tech">{GAME_TEXT.readerLabel}</div>
-          <a className="sidebar-game-link" href={studioPageHref() === 'index.html' ? 'lmu.html' : 'index.html'} style={{ fontSize: 12, marginTop: 6, display: 'inline-block', color: 'inherit', opacity: 0.75 }}>
-            {isLmu() ? 'Switch to iRacing Studio' : 'Switch to LMU Studio'}
-          </a>
         </div>
       </aside>
     </>

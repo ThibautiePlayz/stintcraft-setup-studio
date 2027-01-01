@@ -1,0 +1,211 @@
+/* ---------- Sim switch button ---------- */
+
+.game-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 15px 0 12px;
+  border: 1px solid var(--lime-deep, #3fcfc7);
+  border-radius: 999px;
+  background: var(--lime, #6fe7e0);
+  color: #111411;
+  font-family: var(--font-body, 'DM Sans', system-ui, sans-serif);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: filter 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+}
+
+.game-switch-btn:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb, 111, 231, 224), 0.22);
+}
+
+.game-switch-btn:active {
+  transform: translateY(1px);
+}
+
+.game-switch-btn:focus-visible {
+  outline: 2px solid var(--orange, #ef5b27);
+  outline-offset: 2px;
+}
+
+.game-switch-btn svg {
+  color: #111411;
+  flex-shrink: 0;
+}
+
+.game-switch-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  text-align: left;
+}
+
+.game-switch-copy small {
+  font-family: var(--font-mono, ui-monospace, 'SFMono-Regular', monospace);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: rgba(17, 20, 17, 0.66);
+}
+
+.game-switch-copy strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #111411;
+}
+
+/* ---------- Studio top bar ---------- */
+
+.studio-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 9px clamp(18px, 3vw, 38px);
+  position: sticky;
+  top: 0;
+  z-index: 55;
+  background: var(--topbar-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+.studio-topbar-left,
+.studio-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.studio-topbar-right {
+  flex-shrink: 0;
+}
+
+.studio-topbar-now {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.1;
+  min-width: 0;
+}
+
+.studio-topbar-kicker {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.studio-topbar-sim {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.studio-topbar-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--orange);
+  flex-shrink: 0;
+}
+
+.studio-icon-btn {
+  display: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  place-items: center;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.studio-brand-mobile {
+  display: none;
+  color: var(--ink);
+  padding: 0;
+}
+
+.studio-brand-mobile .brand-mark {
+  width: 29px;
+  height: 29px;
+}
+
+.studio-brand-mobile strong {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: 0.075em;
+  line-height: 1;
+}
+
+@media (max-width: 1100px) {
+  .studio-topbar {
+    padding: 9px 20px;
+  }
+
+  .studio-topbar-now {
+    display: none;
+  }
+
+  .studio-menu-btn,
+  .studio-mobile-action {
+    display: grid;
+  }
+
+  .studio-brand-mobile {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .studio-topbar-left,
+  .studio-topbar-right {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 680px) {
+  .studio-topbar {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .game-switch-btn {
+    height: 38px;
+    padding: 0 12px 0 10px;
+    gap: 7px;
+  }
+}
+
+@media (max-width: 560px) {
+  .studio-brand-mobile strong {
+    display: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .studio-mobile-action {
+    display: none;
+  }
+}

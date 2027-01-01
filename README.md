@@ -1,20 +1,20 @@
 # Stintcraft — Setup Studio (iRacing + Le Mans Ultimate)
 
-A browser tool for setup files from two sims. Choose the page for your sim:
+A browser tool for setup files from two sims on one site. Use the **Switch sim** button at the top to change between iRacing and Le Mans Ultimate.
 
-- **iRacing**: `index.html` (Setup Studio) and `drop.html` (Auto Drop), using `.sto` v3 and `.json`.
-- **Le Mans Ultimate**: `lmu.html` (Setup Studio) and `drop-lmu.html` (Auto Drop), using `.svm`.
+- **iRacing**: `.sto` v3 and `.json` setups.
+- **Le Mans Ultimate**: `.svm` setups.
 
-Both pages share the same code base. The page path selects the game (`src/lib/game.ts`). iRacing stays the default.
+The choice is kept in the URL (`?game=lmu` or `?game=iracing`) and in the browser. iRacing is the default.
 
 The tool reads setup files, shows the balance, suggests fixes, keeps a session brief with season/BoP limits, compares setups, saves setups straight into the sim folder (Chrome or Edge), creates a blank setup from car and track, and stores setups in the browser.
 
 ## Setup pages
 
-- iRacing: https://thibautieplayz.github.io/stintcraft-setup-studio/
-- LMU: https://thibautieplayz.github.io/stintcraft-setup-studio/lmu.html
-- iRacing Auto Drop: https://thibautieplayz.github.io/stintcraft-setup-studio/drop.html
-- LMU Auto Drop: https://thibautieplayz.github.io/stintcraft-setup-studio/drop-lmu.html
+- Setup Studio: https://thibautieplayz.github.io/stintcraft-setup-studio/
+- Auto Drop: https://thibautieplayz.github.io/stintcraft-setup-studio/drop.html
+
+The old `lmu.html` and `drop-lmu.html` links redirect to the same pages in LMU mode.
 
 ## Le Mans Ultimate
 
@@ -44,7 +44,7 @@ npm test             # iRacing + LMU checks
 npm run build:pages  # production build with /stintcraft-setup-studio/ base
 ```
 
-The LMU entry pages are `lmu.html` and `drop-lmu.html` (`vite.config.ts` lists them as inputs). `?game=lmu` also selects LMU mode.
+Both sims use the same entry pages (`index.html` and `drop.html`). The top **Switch sim** button changes the mode in place and updates the `?game=` query. The old `lmu.html` and `drop-lmu.html` files are small redirects for old links.
 
 BoP data source: https://lemansultimate.com/wp-content/uploads/2026/12/LMU_BOP_1.5.0.2_Marked-up.pdf
 

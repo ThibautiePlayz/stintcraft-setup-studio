@@ -4,10 +4,8 @@
  *
  * A small local helper for browsers that cannot write to a folder directly
  * (Firefox, Safari). It listens on 127.0.0.1 only, accepts setup uploads from
- * the Stintcraft Auto Drop page, and writes them into the iRacing setups folder:
- *   <setups>/<car folder>/<track folder>/<file>.sto
- *
- * Requires Node.js 18 or newer. No packages are needed.
+ * the Stintcraft Auto Drop page, and writes them into the iRacing setups folder
+ * or the Le Mans Ultimate Settings folder.
  */
 
 import { createServer } from 'node:http';
@@ -16,7 +14,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const HOST = '127.0.0.1';
 const MAX_BODY_BYTES = 64 * 1024 * 1024;
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -29,12 +27,16 @@ const ALLOWED_ORIGINS = new Set([
 
 let port = Number(process.env.STINTCRAFT_HELPER_PORT || 49321);
 let setupsOverride = '';
+let lmuSetupsOverride = '';
 
 for (let index = 2; index < process.argv.length; index += 1) {
   const arg = process.argv[index];
   const next = process.argv[index + 1];
   if (arg === '--setups' && next) {
     setupsOverride = next;
+    index += 1;
+  } else if (arg === '--lmu-setups' && next) {
+    lmuSetupsOverride = next;
     index += 1;
   } else if (arg === '--port' && next) {
     port = Number(next);
@@ -43,8 +45,8 @@ for (let index = 2; index < process.argv.length; index += 1) {
     ALLOWED_ORIGINS.add(next.replace(/\/+$/, ''));
     index += 1;
   } else if (arg === '--help' || arg === '-h') {
-    console.log('Usage: node stintcraft-helper.mjs [--setups "D:\\path\\to\\iRacing\\setups"] [--port 49321]');
-    console.log('You can also put the folder path in a setups-path.txt file next to this script.');
+    console.log('Usage: node stintcraft-helper.mjs [--setups "D:\\path\\to\\iRacing\\setups"] [--lmu-setups "D:\\path\\to\\UserData\\player\\Settings"] [--port 49321]');
+    console.log('You can also put the folder paths in setups-path.txt and lmu-setups-path.txt next to this script.');
     process.exit(0);
   }
 }
@@ -99,6 +101,113 @@ async function resolveSetupsPath() {
     if (await isDirectory(candidate)) return candidate;
   }
   return path.join(home, 'Documents', 'iRacing', 'setups');
+}
+
+async function readSteamLibraries() {
+  const home = os.homedir();
+  const steamRoots = [
+    process.env.ProgramFiles ? path.join(process.env.ProgramFiles, 'Steam') : '',
+    process.env['ProgramFiles(x86)'] ? path.join(process.env['ProgramFiles(x86)'], 'Steam') : '',
+    'C:\\Steam',
+    'C:\\SteamLibrary',
+    'D:\\SteamLibrary',
+    'D:\\Steam',
+    'E:\\SteamLibrary',
+    'E:\\Steam',
+    path.join(home, '.steam', 'steam'),
+    path.join(home, '.local', 'share', 'Steam'),
+  ].filter(Boolean);
+  const libraries = [];
+  for (const root of steamRoots) {
+    if (!libraries.includes(root)) libraries.push(root);
+    try {
+      const text = await fs.readFile(path.join(root, 'steamapps', 'libraryfolders.vdf'), 'utf8');
+      for (const match of text.matchAll(/"path"\s+"([^"]+)"/g)) {
+        const lib = match[1].replace(/\\\\/g, '\\');
+        if (lib && !libraries.includes(lib)) libraries.push(lib);
+      }
+    } catch {
+      // This Steam root has no readable library list.
+    }
+  }
+  return libraries;
+}
+
+async function resolveLmuSetupsPath() {
+  if (lmuSetupsOverride) return path.resolve(lmuSetupsOverride);
+  const fromEnv = process.env.STINTCRAFT_LMU_SETUPS_PATH;
+  if (fromEnv && fromEnv.trim()) return path.resolve(fromEnv.trim().replace(/^"|"$/g, ''));
+  try {
+    const raw = await fs.readFile(path.join(SCRIPT_DIR, 'lmu-setups-path.txt'), 'utf8');
+    const clean = raw.trim().replace(/^"|"$/g, '');
+    if (clean) return path.resolve(clean);
+  } catch {
+    // No lmu-setups-path.txt file. Auto-detect the Steam install below.
+  }
+  const libraries = await readSteamLibraries();
+  for (const library of libraries) {
+    const candidate = path.join(
+      library,
+      'steamapps',
+      'common',
+      'Le Mans Ultimate',
+      'UserData',
+      'player',
+      'Settings',
+    );
+    if (await isDirectory(candidate)) return candidate;
+  }
+  const fallbackRoot = libraries[0] || 'C:\\Program Files (x86)\\Steam';
+  return path.join(
+    fallbackRoot,
+    'steamapps',
+    'common',
+    'Le Mans Ultimate',
+    'UserData',
+    'player',
+    'Settings',
+  );
+}
+
+/** Track name candidates for existing LMU Settings folders (kept short on purpose). */
+const LMU_TRACK_ALIASES = {
+  spa: ['Spa', 'Spa-Francorchamps', 'Circuit de Spa-Francorchamps', 'Spa WEC', 'Spa ELMS', 'Spa Endurance'],
+  lemans: ['Le Mans', 'Circuit de la Sarthe', 'Circuit des 24 Heures du Mans', 'La Sarthe', '24 Heures du Mans'],
+  'lemansmulsanne': ['Le Mans Mulsanne', 'Mulsanne', 'Le Mans'],
+  monza: ['Monza', 'Autodromo Nazionale Monza'],
+  monzagrande: ['Monza Grande'],
+  cota: ['COTA', 'Circuit of the Americas'],
+  barcelona: ['Barcelona', 'Circuit de Barcelona-Catalunya', 'Catalunya'],
+  interlagos: ['Interlagos', 'Autodromo Jose Carlos Pace', 'Sao Paulo'],
+  portimao: ['Portimao', 'Autodromo do Algarve', 'Algarve'],
+  qatar: ['Qatar', 'Lusail', 'Losail'],
+  fuji: ['Fuji', 'Fuji Speedway'],
+  imola: ['Imola', 'Autodromo Enzo e Dino Ferrari'],
+  'lagunaseca': ['Laguna Seca', 'WeatherTech Raceway Laguna Seca'],
+  'longbeach': ['Long Beach'],
+  'paulricard': ['Paul Ricard', 'Circuit Paul Ricard'],
+  'paulricard1a': ['Paul Ricard 1A', 'Paul Ricard 1A V2', 'Paul Ricard 1A V2 Short'],
+  'roadatlanta': ['Road Atlanta'],
+  sebring: ['Sebring', 'Sebring International Raceway'],
+  silverstone: ['Silverstone', 'Silverstone Circuit'],
+  'watkinsglen': ['Watkins Glen', 'Watkins Glen International'],
+  daytona: ['Daytona', 'Daytona International Speedway'],
+  indianapolis: ['Indianapolis', 'Indianapolis Motor Speedway'],
+  bahrain: ['Bahrain', 'Bahrain International Circuit'],
+};
+
+function normalizeKey(value) {
+  return String(value ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function lmuTrackCandidates(track) {
+  const key = normalizeKey(track);
+  return LMU_TRACK_ALIASES[key] || [track];
+}
+
+function safeTrackFolder(track) {
+  const clean = String(track ?? '').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim();
+  return clean || 'Track';
 }
 
 // ---- Folder matching (kept in sync with the Auto Drop web page) ----
@@ -403,6 +512,99 @@ async function writeEntries(rawEntries) {
   return { rootName, setupsPath: setupsRoot, items, saved, replaced, failed };
 }
 
+async function writeLmuEntries(rawEntries) {
+  const setupsRoot = path.resolve(await resolveLmuSetupsPath());
+  await fs.mkdir(setupsRoot, { recursive: true });
+  const rootName = 'Settings';
+  const entries = Array.isArray(rawEntries) ? rawEntries : [];
+  const items = [];
+  let trackFolders = await listFolders(setupsRoot);
+
+  for (const raw of entries) {
+    const entry = raw && typeof raw === 'object' ? raw : {};
+    const fileName = entry.fileName;
+    const track = typeof entry.track === 'string' ? entry.track.trim() : '';
+    const fail = (error) => ({
+      fileName: typeof fileName === 'string' ? fileName : 'setup.svm',
+      carName: typeof entry.carName === 'string' ? entry.carName : '',
+      track: track || 'Not recognized',
+      carFolder: '',
+      trackFolder: '',
+      relativePath: '',
+      status: 'failed',
+      error,
+    });
+    try {
+      if (typeof fileName !== 'string' || path.basename(fileName) !== fileName || !validSegment(fileName)) {
+        items.push(fail('The setup file name is not valid.'));
+        continue;
+      }
+      if (!/\.svm$/i.test(fileName)) {
+        items.push(fail('Not a .svm setup file.'));
+        continue;
+      }
+      if (!track) {
+        items.push(fail('Track not recognized. Choose a track for this file first.'));
+        continue;
+      }
+      if (typeof entry.dataBase64 !== 'string' || !entry.dataBase64) {
+        items.push(fail('The setup file is empty.'));
+        continue;
+      }
+      const bytes = Buffer.from(entry.dataBase64, 'base64');
+      if (!bytes.length) {
+        items.push(fail('The setup file is empty.'));
+        continue;
+      }
+      const candidates = lmuTrackCandidates(track);
+      const matchedTrack = bestFolderMatch(trackFolders, candidates);
+      const trackFolder = matchedTrack ?? safeTrackFolder(candidates[0] || track);
+      if (!validSegment(trackFolder)) {
+        items.push(fail('The track folder name is not valid.'));
+        continue;
+      }
+      const trackDir = path.join(setupsRoot, trackFolder);
+      if (!insideRoot(setupsRoot, trackDir)) {
+        items.push(fail('The track folder path is not valid.'));
+        continue;
+      }
+      if (!matchedTrack && !trackFolders.includes(trackFolder)) trackFolders.push(trackFolder);
+      await fs.mkdir(trackDir, { recursive: true });
+
+      const target = path.join(trackDir, fileName);
+      if (!insideRoot(setupsRoot, target)) {
+        items.push(fail('The setup path is not valid.'));
+        continue;
+      }
+      let replaced = false;
+      try {
+        await fs.stat(target);
+        replaced = true;
+      } catch {
+        replaced = false;
+      }
+      await fs.writeFile(target, bytes);
+      items.push({
+        fileName,
+        carName: typeof entry.carName === 'string' ? entry.carName : '',
+        track,
+        carFolder: '',
+        trackFolder,
+        relativePath: `${trackFolder}/${fileName}`,
+        status: replaced ? 'replaced' : 'saved',
+        error: null,
+      });
+    } catch (error) {
+      items.push(fail(error instanceof Error ? error.message : 'The setup could not be written.'));
+    }
+  }
+
+  const saved = items.filter((item) => item.status === 'saved').length;
+  const replaced = items.filter((item) => item.status === 'replaced').length;
+  const failed = items.filter((item) => item.status === 'failed').length;
+  return { rootName, setupsPath: setupsRoot, items, saved, replaced, failed };
+}
+
 function originBlocked(req) {
   const origin = req.headers.origin;
   return Boolean(origin) && !isAllowedOrigin(origin);
@@ -425,12 +627,15 @@ const server = createServer(async (req, res) => {
 
   if (req.method === 'GET' && url.pathname === '/ping') {
     const setupsPath = await resolveSetupsPath();
+    const lmuSetupsPath = await resolveLmuSetupsPath();
     sendJson(res, 200, {
       ok: true,
       helper: 'Stintcraft Auto Drop Helper',
       version: VERSION,
       setupsPath,
       setupsExists: await isDirectory(setupsPath),
+      lmuSetupsPath,
+      lmuSetupsExists: await isDirectory(lmuSetupsPath),
     });
     return;
   }
@@ -443,7 +648,10 @@ const server = createServer(async (req, res) => {
     try {
       const raw = await readBody(req);
       const payload = JSON.parse(raw.toString('utf8'));
-      const result = await writeEntries(payload?.entries);
+      const result =
+        payload?.game === 'lmu'
+          ? await writeLmuEntries(payload?.entries)
+          : await writeEntries(payload?.entries);
       if (result.saved + result.replaced > 0) {
         console.log(
           `[Auto Drop] Posted ${result.saved + result.replaced} setup${result.saved + result.replaced === 1 ? '' : 's'} to ${result.setupsPath}`,
@@ -471,9 +679,11 @@ server.on('error', (error) => {
 });
 
 const initialSetupsPath = await resolveSetupsPath();
+const initialLmuSetupsPath = await resolveLmuSetupsPath();
 server.listen(port, HOST, () => {
   console.log(`Stintcraft Auto Drop Helper ${VERSION}`);
   console.log(`Running at http://127.0.0.1:${port}`);
   console.log(`iRacing setups folder: ${initialSetupsPath}`);
+  console.log(`LMU Settings folder: ${initialLmuSetupsPath}`);
   console.log('Keep this window open while you use Auto Drop. Press Ctrl+C to stop.');
 });

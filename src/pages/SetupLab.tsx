@@ -20,7 +20,8 @@ import { BareNumberInput } from '../components/NumberInput';
 import { CornerMatrix, ParamSlider } from '../components/ParamControls';
 import { getParamDiffs, type BalanceResult } from '../lib/analysis';
 import { conditionsAreNeutral, describeConditions } from '../lib/conditions';
-import { formatParamValue, mappedLabelForRawName } from '../lib/params';
+import { formatParamValue, formatParamWithUnit, mappedLabelForRawName } from '../lib/params';
+import { GAME_TEXT, isLmu } from '../lib/game';
 import type { AppPage, ParamKey, SavedSetup } from '../types';
 
 type LabTab = 'tune' | 'fields';
@@ -78,7 +79,8 @@ function StiffnessSplit({ setup }: { setup: SavedSetup }) {
           <div className="split-head">
             <span>Spring rate split</span>
             <span>
-              F {formatParamValue('springFront', springFront)} / R {formatParamValue('springRear', springRear)} N/mm
+              F {formatParamWithUnit('springFront', springFront)} / R{' '}
+              {formatParamWithUnit('springRear', springRear)}
             </span>
           </div>
           <div className="split-bar">
@@ -155,9 +157,10 @@ export function SetupLab({
   const seenRaw = useMemo(() => {
     const counts = new Map<string, number>();
     return setup.rawFields.map((field) => {
-      const count = (counts.get(field.name) ?? 0) + 1;
-      counts.set(field.name, count);
-      return `${field.name}#${count}`;
+      const base = `${field.section ?? ''}.${field.name}`;
+      const count = (counts.get(base) ?? 0) + 1;
+      counts.set(base, count);
+      return `${base}#${count}`;
     });
   }, [setup.rawFields]);
 
@@ -165,9 +168,10 @@ export function SetupLab({
     const counts = new Map<string, number>();
     const map = new Map<string, number>();
     for (const field of setup.reference.rawFields) {
-      const count = (counts.get(field.name) ?? 0) + 1;
-      counts.set(field.name, count);
-      map.set(`${field.name}#${count}`, field.value);
+      const base = `${field.section ?? ''}.${field.name}`;
+      const count = (counts.get(base) ?? 0) + 1;
+      counts.set(base, count);
+      map.set(`${base}#${count}`, field.value);
     }
     return map;
   }, [setup.reference.rawFields]);
@@ -178,13 +182,15 @@ export function SetupLab({
       .map((field, index) => ({
         field,
         index,
-        mapped: mappedLabelForRawName(field.name),
+        mapped: mappedLabelForRawName(field.name, field.section),
         key: seenRaw[index],
       }))
       .filter(({ field, mapped }) => {
         if (!q) return true;
         return (
           field.name.toLowerCase().includes(q) ||
+          (field.section ?? '').toLowerCase().includes(q) ||
+          (field.display ?? '').toLowerCase().includes(q) ||
           (mapped ?? '').toLowerCase().includes(q) ||
           field.value.toFixed(4).includes(q)
         );
@@ -420,7 +426,7 @@ export function SetupLab({
                 </div>
                 <div className="inline-note">
                   Ride heights here are the target values saved in the file. After changing them, confirm the real
-                  value and clearance in the iRacing garage.
+                  value and clearance in the {GAME_TEXT.garageName}.
                 </div>
               </SectionCard>
 
@@ -447,11 +453,12 @@ export function SetupLab({
             <section className="card raw-card">
               <div className="raw-head">
                 <div>
-                  <span className="eyebrow">STO file fields</span>
+                  <span className="eyebrow">{GAME_TEXT.setupExtUpper} file fields</span>
                   <h2>Raw setup values</h2>
                   <p>
-                    Every value written to the setup file. Editing a mapped field updates its garage control and stays
-                    inside its Season/BOP limits. File-only fields stay untouched unless you change them here.
+                    Every {GAME_TEXT.setupExt} value written to the setup file. Editing a mapped field updates its
+                    garage control and stays inside its Season/BOP limits. File-only fields stay untouched unless you
+                    change them here.
                   </p>
                 </div>
                 <label className="search-field">
@@ -481,7 +488,8 @@ export function SetupLab({
                       return (
                         <tr key={`${key}-${index}`} className={changed ? 'is-changed' : ''}>
                           <td>
-                            <code>{field.name}</code>
+                            <code>{field.section && isLmu() ? `${field.section}/` : ''}{field.name}</code>
+                            {isLmu() && field.display ? <small className="raw-display"> · {field.display}</small> : null}
                           </td>
                           <td>
                             {mapped ? (
@@ -514,7 +522,11 @@ export function SetupLab({
               </div>
               <div className="raw-foot">
                 <span>{filteredFields.length} of {setup.rawFields.length} fields shown</span>
-                <span>Values are written to six decimal places, like the source file.</span>
+                <span>
+                  {isLmu()
+                    ? 'Values are setting indexes from the .svm file. Check LMU garage values after edits.'
+                    : 'Values are written to six decimal places, like the source file.'}
+                </span>
               </div>
             </section>
           )}

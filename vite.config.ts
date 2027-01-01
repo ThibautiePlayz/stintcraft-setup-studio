@@ -124,6 +124,8 @@ export default defineConfig({
       input: {
         main: 'index.html',
         drop: 'drop.html',
+        lmu: 'lmu.html',
+        dropLmu: 'drop-lmu.html',
       },
     },
   },

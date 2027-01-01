@@ -34,12 +34,23 @@ export type SetupParams = Record<ParamKey, number | null>;
 export interface RawField {
   name: string;
   value: number;
+  /** LMU .svm section name, for example FRONTLEFT. */
+  section?: string;
+  /** LMU .svm display comment, for example "-1.00 deg". */
+  display?: string;
 }
 
 export interface StoMeta {
   carPath: string;
   contentVersion: string;
   notes: string;
+}
+
+export interface SvmMeta {
+  vehicleClass: string;
+  upgradeSetting: string;
+  /** Original .svm text kept so exports preserve the layout and comments. */
+  rawText: string;
 }
 
 export type CornerId = 'lf' | 'rf' | 'lr' | 'rr';
@@ -72,7 +83,7 @@ export type SymptomId =
   | 'bottoming_front'
   | 'bottoming_rear';
 
-export type SetupSourceKind = 'sample' | 'sto' | 'json' | 'manual';
+export type SetupSourceKind = 'sample' | 'sto' | 'svm' | 'json' | 'manual';
 
 export interface SetupSource {
   kind: SetupSourceKind;
@@ -85,6 +96,7 @@ export interface SetupReference {
   params: SetupParams;
   rawFields: RawField[];
   stoMeta?: StoMeta;
+  svmMeta?: SvmMeta;
   sourceName?: string;
 }
 
@@ -227,6 +239,7 @@ export interface SavedSetup {
   source: SetupSource;
   rawFields: RawField[];
   stoMeta?: StoMeta;
+  svmMeta?: SvmMeta;
   params: SetupParams;
   reference: SetupReference;
   tempReadings: TempReadings;

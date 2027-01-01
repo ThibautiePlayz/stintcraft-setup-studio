@@ -1,81 +1,51 @@
-# Stintcraft — iRacing Setup Studio
+# Stintcraft — Setup Studio (iRacing + Le Mans Ultimate)
 
-A browser tool for iRacing setup files (`.sto` v3 and `.json`). It reads setup files, shows the balance, suggests fixes, keeps a session brief with Season/BOP limits, compares setups, saves setups straight into the iRacing setups folder, creates a blank setup from car and track, and stores setups in the browser.
+A browser tool for setup files from two sims. Choose the page for your sim:
 
-Live site on GitHub Pages: https://thibautieplayz.github.io/stintcraft-setup-studio/
+- **iRacing**: `index.html` (Setup Studio) and `drop.html` (Auto Drop), using `.sto` v3 and `.json`.
+- **Le Mans Ultimate**: `lmu.html` (Setup Studio) and `drop-lmu.html` (Auto Drop), using `.svm`.
 
-## Current season limits
+Both pages share the same code base. The page path selects the game (`src/lib/game.ts`). iRacing stays the default.
+
+The tool reads setup files, shows the balance, suggests fixes, keeps a session brief with season/BoP limits, compares setups, saves setups straight into the sim folder (Chrome or Edge), creates a blank setup from car and track, and stores setups in the browser.
+
+## Setup pages
+
+- iRacing: https://thibautieplayz.github.io/stintcraft-setup-studio/
+- LMU: https://thibautieplayz.github.io/stintcraft-setup-studio/lmu.html
+- iRacing Auto Drop: https://thibautieplayz.github.io/stintcraft-setup-studio/drop.html
+- LMU Auto Drop: https://thibautieplayz.github.io/stintcraft-setup-studio/drop-lmu.html
+
+## Le Mans Ultimate
+
+The LMU page reads and writes `.svm` text files and keeps the original file layout, headers, comments and non-numeric lines. Garage controls use LMU units: tyre pressure in kPa, camber and toe in degrees, ride height in mm, brake bias in front %, and springs, dampers, ARBs, wing, fuel and differential as `.svm` setting indexes. Only pressure, brake bias and ride height display comments are refreshed on edit; unchanged lines keep their original text.
+
+The LMU BoP limits come from the official **Le Mans Ultimate Balance of Performance V1.5.0.2 (15 December 2026)** PDF. Data lives in `src/data/lmuBop.ts` with the source link, date and version. LMGT3 cars get rear wing limits (BoP wing degree range converted to `.svm` wing settings) and minimum ride height limits for front and rear. Hypercars show the BoP note (mass, power, energy, docking) but no slider limits. Cars without a BoP row (LMP2, LMP3, GTE) have no built-in slider limits.
+
+LMU setup files stay in `UserData/player/Settings/<track folder>/<file>.svm`. Export → Save to LMU Settings folder writes there, and Auto Drop bulk-posts `.svm` files by track. The helper script writes both iRacing `.sto` files and LMU `.svm` files.
+
+Sample setups are real `.svm` files. Track list and car classes follow LMU (LMGT3, Hypercar, LMP2, LMP3, GTE).
+
+## iRacing
 
 Built-in limits for the current iRacing season live in `src/lib/seasonLimits.ts`. For 2027 Season 1, every GT3 setup (including imported setups) keeps cold tyre pressures at 23.0 psi or higher, with or without a session brief. The file also lists the GT3 Balance of Performance changes from the iRacing 2027 Season 1 release notes, with the source link and the date checked. Update that file when iRacing starts a new season.
 
-## Save to the iRacing setups folder
+## Save to the setup folder
 
-In Chrome or Edge on desktop, open Export → Save to iRacing folder. Pick `Documents/iRacing/setups` once. Stintcraft writes the `.sto` into the matching car folder and track folder, such as `ferrari488gt3evo/spa/`. The browser asks for folder access again if needed. Other browsers cannot write to a folder, so use the normal `.sto` download there.
+In Chrome or Edge on desktop, open Export → Save to iRacing folder and pick `Documents/iRacing/setups` once, or open Export → Save to LMU Settings folder and pick `UserData/player/Settings` once. Stintcraft writes the file into the matching car/track folder (iRacing) or track folder (LMU). The browser asks for folder access again if needed. Other browsers cannot write to a folder, so use the normal file download there, or use Auto Drop with the helper.
 
-## Create a setup
-
-Open the garage and choose Create setup. Pick the car and the track from the lists. The setup starts empty, so you can tune it from scratch.
-
-## Requirements
-
-- Node.js 20.19+ or 22.12+
-- npm
-
-## Install
+## Development
 
 ```bash
 npm ci
-```
-
-## Run
-
-```bash
-npm run dev
-```
-
-Open http://localhost:3000.
-
-## Build
-
-```bash
+npm run dev          # Vite dev server on http://localhost:3000
 npm run typecheck
-npm run build
+npm test             # iRacing + LMU checks
+npm run build:pages  # production build with /stintcraft-setup-studio/ base
 ```
 
-The build output goes to `dist/`.
+The LMU entry pages are `lmu.html` and `drop-lmu.html` (`vite.config.ts` lists them as inputs). `?game=lmu` also selects LMU mode.
 
-## Test
+BoP data source: https://lemansultimate.com/wp-content/uploads/2026/12/LMU_BOP_1.5.0.2_Marked-up.pdf
 
-```bash
-npm test
-```
-
-The checks in `tests/` cover setup advice, the solver, session brief limits, built-in season limits, iRacing folder matching, exports, packets, team files, telemetry, and preflight.
-
-## Deploy
-
-The site can run as a static site on GitHub Pages, or as a Cloudflare Worker with static assets. The Worker uses a D1 database with binding name `DB` for the encrypted Team garage relay. The worker creates the `team_rooms` table on first use.
-
-### GitHub Pages
-
-The workflow in `.github/workflows/deploy-pages.yml` runs on each push to `main`. It installs packages, runs `npm run build:pages`, and publishes `dist/` to GitHub Pages at https://thibautieplayz.github.io/stintcraft-setup-studio/. In the repository settings, GitHub Pages must use GitHub Actions as the source.
-
-GitHub Pages serves static files only. It does not run the Worker, so the built-in Team relay (`/api/team`) is not available there. In Team & backup, enter a relay URL from another deployment, or use the encrypted team file.
-
-### Freebuff Sites
-
-1. Run `npm run build`.
-2. Deploy with the `freebuff-site.json` manifest.
-3. Attach a D1 database with binding name `DB`.
-4. Publish the production environment.
-
-### Cloudflare Workers (Wrangler)
-
-1. Run `npm run build`.
-2. Create the database: `npx wrangler d1 create stintcraft-team-local`
-3. Put the returned `database_id` in `wrangler.jsonc`.
-4. Run `npx wrangler deploy`.
-
-## Third-party notices
-
-See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and `public/licenses/`.
+The checks in `tests/` cover setup advice, the solver, session brief limits, built-in iRacing and LMU BoP limits, folder matching, `.sto` and `.svm` round trips, imports/exports, Auto Drop previews, packets, team files, telemetry, and preflight.

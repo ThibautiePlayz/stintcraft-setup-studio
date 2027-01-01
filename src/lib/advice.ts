@@ -16,6 +16,7 @@ import {
 import { getEffectiveLimits, normalizeBrief } from './brief';
 import { computeBalance, type Confidence } from './analysis';
 import { applyRawChanges } from './setupOps';
+import { isLmu } from './game';
 
 export type SymptomGroupId = 'entry' | 'mid' | 'exit' | 'ride';
 
@@ -481,7 +482,7 @@ const rules: RuleDef[] = [
     title: 'Reduce rear toe-in by 0.04°',
     why: 'Less rear toe-in frees the rear to rotate on throttle.',
     watch: 'The rear may feel less planted under braking.',
-    changes: [{ key: 'toeRear', delta: -0.04 }],
+    changes: [{ key: 'toeRear', delta: 0.04 }],
   },
   {
     id: 'exit-rear-spring-stiff',
@@ -826,6 +827,48 @@ function unitSuffix(unit: string): string {
   return unit === '%' ? '%' : ` ${unit}`;
 }
 
+function lmuDelta(key: ParamKey, delta: number): number {
+  const sign = Math.sign(delta);
+  if (!sign) return 0;
+  switch (key) {
+    case 'tirePsiLF':
+    case 'tirePsiRF':
+    case 'tirePsiLR':
+    case 'tirePsiRR':
+      return sign * 2; // 2 kPa per step
+    case 'camberLF':
+    case 'camberRF':
+    case 'camberLR':
+    case 'camberRR':
+    case 'toeFront':
+    case 'toeRear':
+    case 'springFront':
+    case 'springRear':
+    case 'driveRamp':
+    case 'coastRamp':
+    case 'diffPreload':
+      return sign;
+    case 'rearWing':
+      // LMU wing limits are setting indexes; one click is a safe step.
+      return sign;
+    default:
+      return delta;
+  }
+}
+
+function lmuRuleTitle(setup: SavedSetup, title: string): string {
+  let out = title
+    .replace(/0\.2 psi/g, '2 kPa')
+    .replace(/0\.04°/g, '1 click')
+    .replace(/0\.1°/g, '1 click')
+    .replace(/10 N\/mm/g, '1 setting')
+    .replace(/by 5°/g, 'by 1 setting');
+  if (setup.carClass === 'Hypercar' || setup.carClass === 'LMP3') {
+    out = out.replace(/rear wing by 1 setting/g, 'rear wing by 1 P step');
+  }
+  return out;
+}
+
 function resolveRule(setup: SavedSetup, rule: RuleDef): RuleAttempt {
   const details: ChangeDetail[] = [];
   const nextParams: SetupParams = { ...setup.params };
@@ -833,8 +876,12 @@ function resolveRule(setup: SavedSetup, rule: RuleDef): RuleAttempt {
   const limitNotes: string[] = [];
   let blockedByLimit = false;
   let clamped = false;
+  const changes = isLmu()
+    ? rule.changes.map((change) => ({ key: change.key, delta: lmuDelta(change.key, change.delta) }))
+    : rule.changes;
+  const baseTitle = isLmu() ? lmuRuleTitle(setup, rule.title) : rule.title;
 
-  for (const change of rule.changes) {
+  for (const change of changes) {
     const before = setup.params[change.key];
     if (before === null) return { resolved: null, blockedByLimit: false };
     const meta = PARAM_META[change.key];
@@ -894,7 +941,7 @@ function resolveRule(setup: SavedSetup, rule: RuleDef): RuleAttempt {
   }
 
   if (!details.length) return { resolved: null, blockedByLimit: false };
-  const signature = ruleSignature(rule.changes);
+  const signature = ruleSignature(changes);
   const sameAfter = details.every(
     (detail) => detail.afterText === details[0].afterText && detail.unit === details[0].unit,
   );
@@ -904,8 +951,8 @@ function resolveRule(setup: SavedSetup, rule: RuleDef): RuleAttempt {
       : clamped && sameAfter
         ? `${details.map((detail) => detail.short).join(' + ')} limited to ${details[0].afterText}${unitSuffix(details[0].unit)} (season/BOP limit)`
         : clamped
-          ? `${rule.title} (stopped at season/BOP limit)`
-          : rule.title;
+          ? `${baseTitle} (stopped at season/BOP limit)`
+          : baseTitle;
   return {
     resolved: {
       rule: { ...rule, title },

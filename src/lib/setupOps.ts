@@ -210,9 +210,13 @@ export function resetParam(setup: SavedSetup, key: ParamKey): SavedSetup {
     : referenceValue;
   const params = { ...setup.params, [key]: value };
   const rawFields = writeParamsToRaw(setup.rawFields, {
-    [key]: value,
+    [key]: clampedSafe(setup, key, value),
   } as Partial<SetupParams>);
   return { ...setup, params, rawFields, updatedAt: Date.now() };
+}
+
+function clampedSafe(setup: SavedSetup, key: ParamKey, value: number): number {
+  return clampToLimits(setup, key, value);
 }
 
 export function resetSetupToBaseline(setup: SavedSetup): SavedSetup {
@@ -723,7 +727,7 @@ export async function importSetupFile(file: File): Promise<ImportResult> {
     if (lower.endsWith('.csv')) {
       return {
         ok: false,
-        error: 'CSV setup sheets are for reading and sharing. Import a .sto setup file or a Stintcraft .json backup instead.',
+        error: `CSV setup sheets are for reading and sharing. Import a ${isLmu() ? '.svm' : '.sto'} setup file or a Stintcraft .json backup instead.`,
       };
     }
 

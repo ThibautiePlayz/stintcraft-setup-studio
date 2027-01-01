@@ -670,7 +670,7 @@ export function Garage({
               </ul>
               <div className="tool-card-foot">
                 <span className="tool-context">
-                  <i className="mini-dot mini-dot-balanced" />
+                  <i className={`mini-dot mini-dot-balanced`} />
                   <span>
                     {setups.length} setup{setups.length === 1 ? '' : 's'} ready to compare
                   </span>
@@ -710,7 +710,7 @@ export function Garage({
               </ul>
               <div className="tool-card-foot">
                 <span className="tool-context">
-                  <i className={`mini-dot mini-dot-balanced`} />
+                  <i className="mini-dot mini-dot-balanced" />
                   <span>
                     {(isLmu() ? setup.svmMeta : setup.stoMeta)
                       ? `${setup.name} can export as a ${GAME_TEXT.setupExt} file`

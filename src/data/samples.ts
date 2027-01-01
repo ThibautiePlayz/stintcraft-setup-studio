@@ -1,4 +1,6 @@
 import rawSamples from './samples.json';
+import { createLmuSampleSetups } from './lmuSamples';
+import { isLmu } from '../lib/game';
 import { DEFAULT_BRIEF } from '../lib/brief';
 import { DEFAULT_CONDITIONS } from '../lib/conditions';
 import { deriveParams, roundParam } from '../lib/params';
@@ -72,6 +74,7 @@ function sampleParams(fields: RawField[]) {
 }
 
 export function createSampleSetups(): SavedSetup[] {
+  if (isLmu()) return createLmuSampleSetups();
   const now = Date.now();
   return SAMPLES.map((sample, index) => {
     const rawFields = sample.fields.map((field) => ({ ...field }));

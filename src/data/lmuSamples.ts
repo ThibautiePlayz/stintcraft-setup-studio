@@ -15,10 +15,18 @@ interface RawLmuSample {
   sourceFile: string;
   credit: string;
   notes: string;
-  svmMeta: SvmMeta;
+  vehicleClass: string;
+  upgradeSetting: string;
+  idx: number[];
 }
 
-const SAMPLES = rawSamples as unknown as RawLmuSample[];
+interface RawLmuSampleFile {
+  dict: string[];
+  samples: RawLmuSample[];
+}
+
+const FILE = rawSamples as unknown as RawLmuSampleFile;
+const SAMPLES = FILE.samples;
 
 function emptyTemps(): TempReadings {
   return {
@@ -49,7 +57,9 @@ export function cloneSvmMeta(meta: SvmMeta | undefined): SvmMeta | undefined {
 export function createLmuSampleSetups(): SavedSetup[] {
   const now = Date.now();
   return SAMPLES.map((sample, index) => {
-    const rawFields = parseSvm(sample.svmMeta.rawText).fields.map((field) => ({ ...field }));
+    const rawText = sample.idx.map((index) => FILE.dict[index]).join('\n');
+    const svmMeta: SvmMeta = { vehicleClass: sample.vehicleClass, upgradeSetting: sample.upgradeSetting, rawText };
+    const rawFields = parseSvm(rawText).fields.map((field) => ({ ...field }));
     const referenceFields = rawFields.map((field) => ({ ...field }));
     const createdAt = now - (SAMPLES.length - index) * 60_000;
     return {
@@ -67,13 +77,13 @@ export function createLmuSampleSetups(): SavedSetup[] {
         credit: sample.credit,
       },
       rawFields,
-      svmMeta: { ...sample.svmMeta },
+      svmMeta,
       params: sampleParams(rawFields),
       reference: {
         label: 'File baseline',
         params: sampleParams(referenceFields),
         rawFields: referenceFields,
-        svmMeta: { ...sample.svmMeta },
+        svmMeta,
         sourceName: 'File baseline',
       },
       tempReadings: emptyTemps(),

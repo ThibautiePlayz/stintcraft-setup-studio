@@ -1,4 +1,5 @@
 import type { IracingDropResult } from './iracingFolder';
+import { isLmu } from './game';
 
 export const DROP_HELPER_URL = 'http://127.0.0.1:49321';
 
@@ -8,6 +9,8 @@ export interface DropHelperInfo {
   version?: string;
   setupsPath?: string;
   setupsExists?: boolean;
+  lmuSetupsPath?: string;
+  lmuSetupsExists?: boolean;
 }
 
 export interface DropSetupHelperEntry {
@@ -36,6 +39,8 @@ export async function pingDropHelper(timeoutMs = 1800): Promise<DropHelperInfo |
       version: data.version,
       setupsPath: data.setupsPath,
       setupsExists: data.setupsExists,
+      lmuSetupsPath: data.lmuSetupsPath,
+      lmuSetupsExists: data.lmuSetupsExists,
     };
   } catch {
     return null;
@@ -64,6 +69,7 @@ export async function postSetupsViaHelper(
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
+      game: isLmu() ? 'lmu' : 'iracing',
       entries: entries.map((entry) => ({
         fileName: entry.fileName,
         track: entry.track,

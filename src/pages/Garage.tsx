@@ -710,7 +710,7 @@ export function Garage({
               </ul>
               <div className="tool-card-foot">
                 <span className="tool-context">
-                  <i className="mini-dot mini-dot-balanced" />
+                  <i className={`mini-dot mini-dot-balanced`} />
                   <span>
                     {(isLmu() ? setup.svmMeta : setup.stoMeta)
                       ? `${setup.name} can export as a ${GAME_TEXT.setupExt} file`
@@ -856,7 +856,7 @@ export function Garage({
           </div>
           <p className="library-credit">
             {isLmu()
-              ? 'The demo setups are real Le Mans Ultimate .svm files. Everything is stored on this device.'
+              ? 'The demo setup is a real Le Mans Ultimate .svm file. Everything is stored on this device.'
               : 'The demo setup is a shared community file from Pavlo Ivanichenko (MIT licence). Everything is stored on this device.'}
           </p>
         </section>

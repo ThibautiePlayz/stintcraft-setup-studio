@@ -11,7 +11,8 @@ import {
   type TempReadings,
 } from '../types';
 import { computeConditionEffect, type ConditionEffect } from './conditions';
-import { MAPPED_RAW_NAMES, PARAM_META, formatParamValue, formatSignedParam } from './params';
+import { MAPPED_RAW_NAMES, PARAM_META, formatParamValue, formatSignedParam, paramKeyForRawName } from './params';
+import { isLmu } from './game';
 
 export type BalanceTone = 'understeer' | 'balanced' | 'oversteer';
 export type Confidence = 'High' | 'Medium' | 'Low';
@@ -178,8 +179,10 @@ export function computeBalance(
     contribute(
       'pressure',
       'Cold pressures',
-      `${signed(relative)} psi front-to-rear`,
-      -5.0 * relative,
+      isLmu()
+        ? `${signed(relative, 1)} kPa front-to-rear`
+        : `${signed(relative)} psi front-to-rear`,
+      (isLmu() ? -5.0 / 6.894757 : -5.0) * relative,
       { entry: 0.45, midLow: 0.95, midHigh: 0.85, exit: 0.4 },
     );
   }
@@ -203,8 +206,10 @@ export function computeBalance(
     contribute(
       'camber',
       'Camber balance',
-      `${signed(advantage, 1)}° front grip vs rear`,
-      5.5 * advantage,
+      isLmu()
+        ? `${signed(advantage, 0)} setting front grip vs rear`
+        : `${signed(advantage, 1)}° front grip vs rear`,
+      (isLmu() ? 0.8 : 5.5) * advantage,
       { entry: 0.3, midLow: 1, midHigh: 0.9, exit: 0.2 },
     );
   }
@@ -252,8 +257,8 @@ export function computeBalance(
     contribute(
       'toeFront',
       'Front toe',
-      `${signed(toeFront, 2)}° toe-in`,
-      -22 * toeFront,
+      isLmu() ? `${signed(toeFront, 0)} setting` : `${signed(toeFront, 2)}° toe-in`,
+      (isLmu() ? -2.5 : -22) * toeFront,
       { entry: 1, midLow: 0.25 },
     );
   }
@@ -264,8 +269,8 @@ export function computeBalance(
     contribute(
       'toeRear',
       'Rear toe',
-      `${signed(toeRear, 2)}° toe-in`,
-      -28 * toeRear,
+      isLmu() ? `${signed(toeRear, 0)} setting` : `${signed(toeRear, 2)}° toe-in`,
+      (isLmu() ? -3.2 : -28) * toeRear,
       { entry: 0.35, midLow: 0.25, exit: 0.7 },
     );
   }
@@ -333,7 +338,7 @@ export function computeBalance(
     contribute(
       'diffPreload',
       'Diff preload',
-      `${signed(preload, 0)} Nm`,
+      isLmu() ? `${signed(preload, 0)} setting` : `${signed(preload, 0)} Nm`,
       clamp(-0.06 * preload, -5, 5),
       { entry: 0.6, midLow: 0.8, exit: 0.3 },
     );
@@ -343,7 +348,7 @@ export function computeBalance(
     contribute(
       'driveRamp',
       'Drive ramp',
-      `${signed(driveRamp, 0)}°`,
+      isLmu() ? `${signed(driveRamp, 0)} setting` : `${signed(driveRamp, 0)}°`,
       clamp(-0.12 * driveRamp, -5, 5),
       { midLow: 0.2, exit: 0.8 },
     );
@@ -353,7 +358,7 @@ export function computeBalance(
     contribute(
       'coastRamp',
       'Coast ramp',
-      `${signed(coastRamp, 0)}°`,
+      isLmu() ? `${signed(coastRamp, 0)} setting` : `${signed(coastRamp, 0)}°`,
       clamp(-0.1 * coastRamp, -4, 4),
       { entry: 0.8 },
     );
@@ -531,7 +536,7 @@ function rawKeyed(fields: RawField[]): Map<string, number> {
   for (const field of fields) {
     const count = (counts.get(field.name) ?? 0) + 1;
     counts.set(field.name, count);
-    map.set(`${field.name}#${count}`, field.value);
+    map.set(`${field.section ?? ''}.${field.name}#${count}`, field.value);
   }
   return map;
 }
@@ -551,14 +556,17 @@ export function getRawDiffs(current: RawField[], reference: RawField[]): {
     const same =
       a !== undefined && b !== undefined && Math.abs(a - b) <= Math.max(1e-6, Math.abs(b) * 1e-9);
     if (same) continue;
-    const name = key.split('#')[0];
+    const path = key.split('#')[0];
+    const dot = path.indexOf('.');
+    const section = dot >= 0 ? path.slice(0, dot) : '';
+    const name = dot >= 0 ? path.slice(dot + 1) : path;
     const item: RawFieldDiff = {
-      name,
+      name: section ? `${section}/${name}` : name,
       before: b ?? null,
       after: a ?? null,
     };
     changed.push(item);
-    if (!MAPPED_RAW_NAMES.has(name)) otherChanged.push(item);
+    if (section ? !paramKeyForRawName(name, section) : !MAPPED_RAW_NAMES.has(name)) otherChanged.push(item);
   }
   changed.sort((x, y) => x.name.localeCompare(y.name));
   otherChanged.sort((x, y) => x.name.localeCompare(y.name));
